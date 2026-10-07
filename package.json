@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "nuxt",
     "dev:fake": "node scripts/dev-fake-db.js",
+    "dev:fake:lan": "node scripts/dev-fake-db.js --hostname 0.0.0.0",
     "build": "nuxt build",
     "start": "nuxt start",
     "generate": "nuxt generate",
