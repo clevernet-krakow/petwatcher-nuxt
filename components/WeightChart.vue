@@ -95,7 +95,7 @@ export default {
   },
   data () {
     return {
-      width: 600,
+      width: 600, // replaced by the real element width, so 1 SVG unit = 1 px and labels keep their size
       height: 220,
       pad: { top: 52, right: 20, bottom: 28, left: 48 },
       hovered: null
@@ -180,8 +180,21 @@ export default {
       return this.hovered === null ? null : this.coords[this.hovered]
     }
   },
+  mounted () {
+    this.measure()
+    window.addEventListener('resize', this.measure)
+  },
+  beforeDestroy () {
+    window.removeEventListener('resize', this.measure)
+  },
   methods: {
     formatDate,
+    measure () {
+      const width = this.$el.clientWidth
+      if (width) {
+        this.width = Math.max(width, 260)
+      }
+    },
     formatKg (kg) {
       return kg.toLocaleString('pl-PL', { maximumFractionDigits: 2 })
     },
