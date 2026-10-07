@@ -1,0 +1,231 @@
+<template>
+  <div>
+    <v-btn text class="mb-4 px-0" to="/main">
+      <v-icon left>
+        {{ $icons.mdiArrowLeft }}
+      </v-icon>
+      Wróć do listy
+    </v-btn>
+
+    <v-progress-linear v-if="loading" indeterminate />
+    <v-alert v-else-if="!pet" type="warning">
+      Nie znaleziono zwierzaka.
+    </v-alert>
+
+    <template v-else>
+      <v-card class="mb-6">
+        <v-row no-gutters>
+          <v-col cols="12" sm="4">
+            <PetPhoto :src="imageUrl" height="100%" min-height="220" />
+          </v-col>
+          <v-col cols="12" sm="8">
+            <v-card-title class="text-h3">
+              {{ pet.petname }}
+            </v-card-title>
+            <v-card-subtitle class="text-subtitle-1">
+              {{ [pet.petkind, pet.petbreed].filter(Boolean).join(' · ') }}
+            </v-card-subtitle>
+            <v-card-text class="text-body-1 pre-line">
+              {{ pet.petinfo || 'Brak dodatkowych informacji.' }}
+            </v-card-text>
+            <v-card-actions>
+              <v-btn color="primary" text @click="editDialog = true">
+                <v-icon left>
+                  {{ $icons.mdiPencil }}
+                </v-icon>
+                Edytuj
+              </v-btn>
+            </v-card-actions>
+          </v-col>
+        </v-row>
+      </v-card>
+
+      <h2 class="text-h5 mb-2">
+        Notatki
+      </h2>
+      <v-alert v-if="error" type="error" dense dismissible>
+        {{ error }}
+      </v-alert>
+
+      <v-tabs v-model="tab" grow>
+        <v-tab v-for="t in noteTypes" :key="t.value">
+          {{ t.label }} ({{ notesOfType(t.value).length }})
+        </v-tab>
+      </v-tabs>
+
+      <v-card flat class="pa-4">
+        <v-form @submit.prevent="addNote">
+          <v-textarea
+            v-model="newNote"
+            :label="`Nowa notatka – ${activeType.label.toLowerCase()}`"
+            rows="2"
+            auto-grow
+          />
+          <v-btn
+            :disabled="!newNote.trim()"
+            :loading="savingNote"
+            type="submit"
+            color="primary"
+          >
+            Dodaj notatkę
+          </v-btn>
+        </v-form>
+
+        <v-text-field
+          v-model="search"
+          class="mt-6"
+          label="Szukaj w notatkach"
+          :prepend-inner-icon="$icons.mdiMagnify"
+          clearable
+          dense
+        />
+
+        <p v-if="!visibleNotes.length" class="mt-2">
+          {{ search ? 'Brak notatek pasujących do wyszukiwania.' : 'Brak notatek w tej kategorii.' }}
+        </p>
+        <v-list>
+          <v-list-item v-for="n in visibleNotes" :key="n._id">
+            <v-list-item-content>
+              <v-list-item-title class="text-wrap pre-line">
+                {{ n.note.content }}
+              </v-list-item-title>
+              <v-list-item-subtitle v-if="n.note.createdAt">
+                {{ new Date(n.note.createdAt).toLocaleString('pl-PL') }}
+              </v-list-item-subtitle>
+            </v-list-item-content>
+            <v-list-item-action>
+              <v-btn icon title="Usuń notatkę" @click="deleteNote(n._id)">
+                <v-icon>{{ $icons.mdiDelete }}</v-icon>
+              </v-btn>
+            </v-list-item-action>
+          </v-list-item>
+        </v-list>
+      </v-card>
+    </template>
+
+    <v-dialog v-model="editDialog" max-width="500">
+      <PetForm
+        v-if="editDialog"
+        :pet="pet"
+        :image-url="imageUrl"
+        :saving="savingPet"
+        @save="updatePet"
+        @cancel="editDialog = false"
+      />
+    </v-dialog>
+  </div>
+</template>
+
+<script>
+
+const NOTE_TYPES = [
+  { value: 'medical', label: 'Medyczne' },
+  { value: 'food care', label: 'Żywienie' },
+  { value: 'rest', label: 'Różne' }
+]
+
+export default {
+  name: 'PetPage',
+  layout: 'newlayout',
+  middleware: 'auth',
+  data () {
+    return {
+      petId: this.$route.params.id,
+      pet: null,
+      imageUrl: null,
+      notes: [],
+      loading: true,
+      error: '',
+      tab: 0,
+      search: '',
+      newNote: '',
+      savingNote: false,
+      editDialog: false,
+      savingPet: false,
+      noteTypes: NOTE_TYPES
+    }
+  },
+  head () {
+    return { title: this.pet ? this.pet.petname : 'Zwierzak' }
+  },
+  computed: {
+    activeType () {
+      return this.noteTypes[this.tab] || this.noteTypes[0]
+    },
+    visibleNotes () {
+      const query = (this.search || '').toLowerCase()
+      return this.notesOfType(this.activeType.value)
+        .filter(n => (n.note.content || '').toLowerCase().includes(query))
+    }
+  },
+  created () {
+    this.loadPet()
+  },
+  methods: {
+    async loadPet () {
+      try {
+        // API returns 404 for pets of other users
+        await this.fetchPet()
+        await this.getNotesList()
+      } catch (e) {
+        this.pet = null
+      } finally {
+        this.loading = false
+      }
+    },
+    async fetchPet () {
+      const doc = await this.$api.pets.get(this.petId)
+      this.pet = doc.pet
+      this.imageUrl = doc.imageUrl
+    },
+    async getNotesList () {
+      try {
+        this.notes = await this.$api.notes.list(this.petId)
+      } catch (e) {
+        this.error = 'Nie udało się pobrać notatek'
+      }
+    },
+    notesOfType (type) {
+      return this.notes.filter(n => n.note.type === type)
+    },
+    async addNote () {
+      this.savingNote = true
+      try {
+        await this.$api.notes.create({ content: this.newNote, type: this.activeType.value, petid: this.petId })
+        this.newNote = ''
+        await this.getNotesList()
+      } catch (e) {
+        this.error = 'Nie udało się dodać notatki'
+      } finally {
+        this.savingNote = false
+      }
+    },
+    async deleteNote (id) {
+      try {
+        await this.$api.notes.remove(id)
+        await this.getNotesList()
+      } catch (e) {
+        this.error = 'Nie udało się usunąć notatki'
+      }
+    },
+    async updatePet (pet, image) {
+      this.savingPet = true
+      try {
+        await this.$api.pets.update(this.petId, pet, image)
+        await this.fetchPet() // new imageUrl when the photo changed
+        this.editDialog = false
+      } catch (e) {
+        this.error = 'Nie udało się zapisać zmian'
+      } finally {
+        this.savingPet = false
+      }
+    }
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.pre-line {
+  white-space: pre-line;
+}
+</style>

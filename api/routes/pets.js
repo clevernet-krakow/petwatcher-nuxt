@@ -1,0 +1,132 @@
+const express = require('express')
+const { getCollection } = require('../db')
+const { parseImageInput, readImage, decodeDataUrl } = require('../images')
+const { asyncHandler, parseId, pickStrings } = require('../utils')
+const router = express.Router()
+
+// userid is never taken from the client - it's always the logged-in user (req.userId)
+const PET_FIELDS = ['petname', 'petkind', 'petbreed', 'petinfo']
+
+const loadPetsCollection = () => getCollection('pets')
+
+// Pets without photo data - adds imageUrl (versioned, so the browser can cache it forever)
+async function findPets (match) {
+  const pets = await loadPetsCollection()
+  const docs = await pets.aggregate([
+    { $match: match },
+    { $sort: { createdAt: 1 } },
+    {
+      $project: {
+        pet: 1,
+        createdAt: 1,
+        imageVersion: '$image.version',
+        hasLegacyImage: { $gt: [{ $strLenBytes: { $ifNull: ['$pet.petimage', ''] } }, 0] }
+      }
+    },
+    { $unset: 'pet.petimage' }
+  ]).toArray()
+
+  return docs.map(({ imageVersion, hasLegacyImage, ...doc }) => {
+    const version = imageVersion || (hasLegacyImage ? 'legacy' : null)
+    return { ...doc, imageUrl: version ? `/api/pets/${doc._id}/image?v=${version}` : null }
+  })
+}
+
+// get pets of the logged-in user
+router.get('/', asyncHandler(async (req, res) => {
+  res.send(await findPets({ 'pet.userid': req.userId }))
+}))
+
+// get single pet
+router.get('/:id', asyncHandler(async (req, res) => {
+  const id = parseId(req, res)
+  if (!id) { return }
+  const [pet] = await findPets({ _id: id, 'pet.userid': req.userId })
+  if (!pet) {
+    return res.sendStatus(404)
+  }
+  res.send(pet)
+}))
+
+// get pet photo
+router.get('/:id/image', asyncHandler(async (req, res) => {
+  const id = parseId(req, res)
+  if (!id) { return }
+  const pets = await loadPetsCollection()
+  const doc = await pets.findOne({ _id: id, 'pet.userid': req.userId }, { projection: { image: 1, 'pet.petimage': 1 } })
+  const image = doc && readImage(doc)
+  if (!image) {
+    return res.sendStatus(404)
+  }
+  // URL contains the image version, so it never changes for a given photo
+  res.set('Cache-Control', 'private, max-age=31536000, immutable')
+  res.type(image.contentType).send(image.data)
+}))
+
+// add pet
+router.post('/', asyncHandler(async (req, res) => {
+  const pet = pickStrings(req.body.pet, PET_FIELDS)
+  if (!pet.petname) {
+    return res.status(400).json({ error: 'Pet name is required' })
+  }
+  const imageInput = parseImageInput(req.body.image)
+  if (imageInput.error) {
+    return res.status(400).json({ error: imageInput.error })
+  }
+  const pets = await loadPetsCollection()
+  const result = await pets.insertOne({
+    pet: { ...pet, userid: req.userId },
+    ...(imageInput.image && { image: imageInput.image }),
+    createdAt: new Date()
+  })
+  res.status(201).json({ _id: result.insertedId })
+}))
+
+// edit pet
+router.post('/:id', asyncHandler(async (req, res) => {
+  const id = parseId(req, res)
+  if (!id) { return }
+  const pet = pickStrings(req.body.pet, PET_FIELDS)
+  if (!pet.petname) {
+    return res.status(400).json({ error: 'Pet name is required' })
+  }
+  const imageInput = parseImageInput(req.body.image)
+  if (imageInput.error) {
+    return res.status(400).json({ error: imageInput.error })
+  }
+  const pets = await loadPetsCollection()
+  const existing = await pets.findOne({ _id: id, 'pet.userid': req.userId }, { projection: { image: 1, 'pet.petimage': 1 } })
+  if (!existing) {
+    return res.sendStatus(404)
+  }
+
+  // $set of "pet" drops the legacy pet.petimage - move a kept legacy photo to the new format
+  const update = { $set: { pet: { ...pet, userid: req.userId } } }
+  if (imageInput.image) {
+    update.$set.image = imageInput.image
+  } else if (imageInput.remove) {
+    update.$unset = { image: '' }
+  } else if (!existing.image && existing.pet && existing.pet.petimage) {
+    const legacy = decodeDataUrl(existing.pet.petimage)
+    if (legacy) {
+      update.$set.image = { ...legacy, version: Date.now() }
+    }
+  }
+  await pets.updateOne({ _id: id }, update)
+  res.sendStatus(200)
+}))
+
+// delete pet together with its notes
+router.delete('/:id', asyncHandler(async (req, res) => {
+  const id = parseId(req, res)
+  if (!id) { return }
+  const pets = await loadPetsCollection()
+  const result = await pets.deleteOne({ _id: id, 'pet.userid': req.userId })
+  if (result.deletedCount) {
+    const notes = await getCollection('notes')
+    await notes.deleteMany({ 'note.petid': req.params.id })
+  }
+  res.sendStatus(result.deletedCount ? 200 : 404)
+}))
+
+module.exports = router

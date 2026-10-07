@@ -1,0 +1,27 @@
+// Thin wrapper over the /api endpoints - injected as this.$api by plugins/api.js
+export default $axios => ({
+  auth: {
+    login: (login, password) => $axios.$post('/api/auth/login', { login, password }),
+    register: user => $axios.$post('/api/auth/register', user),
+    logout: () => $axios.$post('/api/auth/logout'),
+    me: () => $axios.$get('/api/auth/me')
+  },
+  pets: {
+    list: () => $axios.$get('/api/pets'),
+    get: id => $axios.$get(`/api/pets/${id}`),
+    // image: data URL = new photo, null = remove, undefined = keep
+    create: (pet, image) => $axios.$post('/api/pets', { pet, image }),
+    update: (id, pet, image) => $axios.$post(`/api/pets/${id}`, { pet, image }),
+    remove: id => $axios.$delete(`/api/pets/${id}`)
+  },
+  notes: {
+    list: petid => $axios.$get('/api/notes', { params: { petid } }),
+    create: note => $axios.$post('/api/notes', { note }),
+    remove: id => $axios.$delete(`/api/notes/${id}`)
+  },
+  events: {
+    list: () => $axios.$get('/api/events'),
+    create: event => $axios.$post('/api/events', { event }),
+    remove: id => $axios.$delete(`/api/events/${id}`)
+  }
+})

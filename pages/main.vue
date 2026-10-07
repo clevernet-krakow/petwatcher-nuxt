@@ -1,0 +1,126 @@
+<template>
+  <div>
+    <h1 class="text-h4 mb-4">
+      Cześć, {{ session.login }}!
+    </h1>
+
+    <v-row>
+      <v-col cols="12" md="7">
+        <div class="d-flex align-center mb-3">
+          <h2 class="text-h5">
+            Twoje zwierzaki
+          </h2>
+          <v-spacer />
+          <v-btn color="primary" @click="petDialog = true">
+            <v-icon left>
+              {{ $icons.mdiPlus }}
+            </v-icon>
+            Dodaj zwierzaka
+          </v-btn>
+        </div>
+
+        <v-alert v-if="error" type="error" dense dismissible>
+          {{ error }}
+        </v-alert>
+        <v-progress-linear v-if="loading" indeterminate />
+        <p v-else-if="!pets.length">
+          Nie masz jeszcze żadnych zwierzaków – dodaj pierwszego!
+        </p>
+
+        <v-row>
+          <v-col v-for="animal in pets" :key="animal._id" cols="12" sm="6">
+            <v-card :to="`/pets/${animal._id}`" class="fill-height">
+              <PetPhoto :src="animal.imageUrl" height="180" />
+              <v-card-title>{{ animal.pet.petname }}</v-card-title>
+              <v-card-subtitle>
+                {{ [animal.pet.petkind, animal.pet.petbreed].filter(Boolean).join(' · ') || '&nbsp;' }}
+              </v-card-subtitle>
+              <v-card-actions>
+                <v-btn text color="primary" :to="`/pets/${animal._id}`">
+                  Szczegóły
+                </v-btn>
+                <v-spacer />
+                <v-btn icon title="Usuń zwierzaka" @click.prevent.stop="deletePet(animal)">
+                  <v-icon>{{ $icons.mdiDelete }}</v-icon>
+                </v-btn>
+              </v-card-actions>
+            </v-card>
+          </v-col>
+        </v-row>
+      </v-col>
+
+      <v-col cols="12" md="5">
+        <EventsCalendar />
+      </v-col>
+    </v-row>
+
+    <v-dialog v-model="petDialog" max-width="500">
+      <PetForm
+        v-if="petDialog"
+        :saving="saving"
+        @save="addPet"
+        @cancel="petDialog = false"
+      />
+    </v-dialog>
+  </div>
+</template>
+
+<script>
+import { getSession } from '~/utils/session'
+
+export default {
+  name: 'MainPage',
+  layout: 'newlayout',
+  middleware: 'auth',
+  data () {
+    return {
+      session: getSession() || {},
+      pets: [],
+      loading: true,
+      saving: false,
+      petDialog: false,
+      error: ''
+    }
+  },
+  head: {
+    title: 'Twoje zwierzaki'
+  },
+  created () {
+    this.getPetsList()
+  },
+  methods: {
+    async getPetsList () {
+      try {
+        this.pets = await this.$api.pets.list()
+      } catch (e) {
+        this.error = 'Nie udało się pobrać listy zwierzaków'
+      } finally {
+        this.loading = false
+      }
+    },
+    async addPet (pet, image) {
+      this.saving = true
+      try {
+        await this.$api.pets.create(pet, image)
+        this.petDialog = false
+        await this.getPetsList()
+      } catch (e) {
+        this.error = 'Nie udało się dodać zwierzaka'
+      } finally {
+        this.saving = false
+      }
+    },
+    async deletePet (animal) {
+      if (!window.confirm(`Usunąć ${animal.pet.petname} razem z notatkami?`)) {
+        return
+      }
+      try {
+        await this.$api.pets.remove(animal._id)
+        await this.getPetsList()
+      } catch (e) {
+        this.error = 'Nie udało się usunąć zwierzaka'
+      }
+    }
+  }
+}
+</script>

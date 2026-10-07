@@ -1,0 +1,45 @@
+{
+  "name": "petwatcher-nuxt",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "nuxt",
+    "dev:fake": "node scripts/dev-fake-db.js",
+    "build": "nuxt build",
+    "start": "nuxt start",
+    "generate": "nuxt generate",
+    "lint:js": "eslint --ext \".js,.vue\" --ignore-path .gitignore .",
+    "lint": "npm run lint:js",
+    "lintfix": "npm run lint:js -- --fix"
+  },
+  "dependencies": {
+    "@nuxtjs/axios": "^5.13.6",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "core-js": "^3.25.3",
+    "express": "^4.21.1",
+    "express-router": "^0.0.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^6.10.0",
+    "mongoose": "^8.8.2",
+    "nuxt": "^2.15.8",
+    "serverless-http": "^3.2.0",
+    "vue": "^2.7.10",
+    "vue-server-renderer": "^2.7.10",
+    "vue-template-compiler": "^2.7.10",
+    "vuetify": "^2.6.10"
+  },
+  "devDependencies": {
+    "@babel/eslint-parser": "^7.19.1",
+    "@mdi/js": "^7.4.47",
+    "@nuxtjs/eslint-config": "^11.0.0",
+    "@nuxtjs/eslint-module": "^3.1.0",
+    "@nuxtjs/vuetify": "^1.12.3",
+    "eslint": "^8.24.0",
+    "eslint-plugin-nuxt": "^4.0.0",
+    "eslint-plugin-vue": "^9.5.1",
+    "mongodb-memory-server": "^10.4.3",
+    "sass": "^1.80.7",
+    "sass-loader": "^10.1.1"
+  }
+}

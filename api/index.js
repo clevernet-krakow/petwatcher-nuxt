@@ -1,0 +1,33 @@
+const express = require('express')
+const cookieParser = require('cookie-parser')
+const { requireAuth } = require('./auth')
+
+const app = express()
+
+// Middleware
+app.use(express.json({ limit: '2mb' })) // pet images are sent as data URLs
+app.use(cookieParser())
+
+const auth = require('./routes/auth')
+app.use('/auth', auth)
+
+// everything below requires a logged-in user
+app.use(requireAuth)
+
+const pets = require('./routes/pets')
+app.use('/pets', pets)
+
+const notes = require('./routes/notes')
+app.use('/notes', notes)
+
+const events = require('./routes/events')
+app.use('/events', events)
+
+// Error handler - logs and returns JSON instead of leaving the request hanging
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error(err) // eslint-disable-line no-console
+  res.status(500).json({ error: 'Internal server error' })
+})
+
+module.exports = app

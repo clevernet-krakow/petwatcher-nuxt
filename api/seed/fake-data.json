@@ -1,0 +1,35 @@
+{
+  "users": [
+    { "_id": { "$oid": "665f1a000000000000000001" }, "login": "anna", "email": "anna@example.com", "password": "anna123" },
+    { "_id": { "$oid": "665f1a000000000000000002" }, "login": "tomek", "email": "tomek@example.com", "password": "tomek123" }
+  ],
+  "pets": [
+    {
+      "_id": { "$oid": "665f1b000000000000000001" },
+      "pet": { "petname": "Azor", "petkind": "pies", "petbreed": "Owczarek niemiecki", "petinfo": "5 lat, 32 kg. Uwielbia aportować.", "userid": "665f1a000000000000000001" },
+      "createdAt": { "$date": "2024-11-10T10:00:00.000Z" }
+    },
+    {
+      "_id": { "$oid": "665f1b000000000000000002" },
+      "pet": { "petname": "Mruczek", "petkind": "kot", "petbreed": "Kot europejski", "petinfo": "3 lata, alergia na kurczaka.", "userid": "665f1a000000000000000001" },
+      "createdAt": { "$date": "2024-11-12T08:30:00.000Z" }
+    },
+    {
+      "_id": { "$oid": "665f1b000000000000000003" },
+      "pet": { "petname": "Burek", "petkind": "pies", "petbreed": "Kundelek", "petinfo": "8 lat, po operacji łapy.", "userid": "665f1a000000000000000002" },
+      "createdAt": { "$date": "2024-11-14T16:45:00.000Z" }
+    }
+  ],
+  "notes": [
+    { "_id": { "$oid": "665f1c000000000000000001" }, "note": { "type": "medical", "content": "Szczepienie przeciw wściekliźnie – następne w marcu", "petid": "665f1b000000000000000001", "createdAt": { "$date": "2024-11-11T09:00:00.000Z" } } },
+    { "_id": { "$oid": "665f1c000000000000000002" }, "note": { "type": "food care", "content": "Karma: 2x dziennie po 300 g", "petid": "665f1b000000000000000001", "createdAt": { "$date": "2024-11-11T09:05:00.000Z" } } },
+    { "_id": { "$oid": "665f1c000000000000000003" }, "note": { "type": "food care", "content": "Zmiana karmy na bezdrobiową", "petid": "665f1b000000000000000002", "createdAt": { "$date": "2024-11-13T12:00:00.000Z" } } },
+    { "_id": { "$oid": "665f1c000000000000000004" }, "note": { "type": "rest", "content": "Ulubiona zabawka: wędka z piórkiem", "petid": "665f1b000000000000000002", "createdAt": { "$date": "2024-11-13T12:10:00.000Z" } } },
+    { "_id": { "$oid": "665f1c000000000000000005" }, "note": { "type": "medical", "content": "Kontrola łapy po operacji", "petid": "665f1b000000000000000003", "createdAt": { "$date": "2024-11-15T10:00:00.000Z" } } }
+  ],
+  "events": [
+    { "_id": { "$oid": "665f1d000000000000000001" }, "note": { "date": "2026-10-15", "event": "Weterynarz – szczepienie Azora", "userid": "665f1a000000000000000001" } },
+    { "_id": { "$oid": "665f1d000000000000000002" }, "note": { "date": "2026-10-22", "event": "Odrobaczanie – Azor i Mruczek", "userid": "665f1a000000000000000001" } },
+    { "_id": { "$oid": "665f1d000000000000000003" }, "note": { "date": "2026-10-18", "event": "Kontrola łapy Burka", "userid": "665f1a000000000000000002" } }
+  ]
+}
