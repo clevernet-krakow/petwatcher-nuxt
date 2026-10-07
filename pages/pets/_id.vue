@@ -52,7 +52,14 @@
         </v-row>
       </v-card>
 
-      <TreatmentsCard :pet-id="petId" :pet-kind="pet.petkind || ''" @changed="$refs.calendar.getEventsList()" />
+      <v-row>
+        <v-col cols="12" lg="7">
+          <TreatmentsCard :pet-id="petId" :pet-kind="pet.petkind || ''" @changed="$refs.calendar.getEventsList()" />
+        </v-col>
+        <v-col cols="12" lg="5">
+          <WeightCard :pet-id="petId" @changed="fetchPet" />
+        </v-col>
+      </v-row>
 
       <v-row>
         <v-col cols="12" md="7">

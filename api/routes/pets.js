@@ -1,6 +1,7 @@
 const express = require('express')
 const { getCollection } = require('../db')
 const { parseImageInput, readImage, decodeDataUrl } = require('../images')
+const { recordProfileWeight, syncPetWeight } = require('../weights')
 const { asyncHandler, parseId, pickStrings } = require('../utils')
 const router = express.Router()
 
@@ -120,6 +121,8 @@ router.post('/', asyncHandler(async (req, res) => {
     ...(imageInput.image && { image: imageInput.image }),
     createdAt: new Date()
   })
+  // the weight from the form starts the weight history
+  await recordProfileWeight(String(result.insertedId), req.userId, pet.weight)
   res.status(201).json({ _id: result.insertedId })
 }))
 
@@ -154,18 +157,25 @@ router.post('/:id', asyncHandler(async (req, res) => {
     }
   }
   await pets.updateOne({ _id: id }, update)
+  if (pet.weight === undefined) {
+    // weight left empty in the form - keep showing the latest measurement
+    await syncPetWeight(req.params.id)
+  } else {
+    await recordProfileWeight(req.params.id, req.userId, pet.weight)
+  }
   res.sendStatus(200)
 }))
 
-// delete pet together with its notes, events and treatments
+// delete pet together with its notes, events, treatments and weight history
 router.delete('/:id', asyncHandler(async (req, res) => {
   const id = parseId(req, res)
   if (!id) { return }
   const pets = await loadPetsCollection()
   const result = await pets.deleteOne({ _id: id, 'pet.userid': req.userId })
   if (result.deletedCount) {
-    const [notes, events, treatments] = await Promise.all(['notes', 'events', 'treatments'].map(getCollection))
+    const [notes, events, treatments, weights] = await Promise.all(['notes', 'events', 'treatments', 'weights'].map(getCollection))
     await Promise.all([
+      weights.deleteMany({ 'weight.petid': req.params.id }),
       notes.deleteMany({ 'note.petid': req.params.id }),
       events.deleteMany({ 'note.petid': req.params.id }),
       treatments.deleteMany({ 'treatment.petid': req.params.id })

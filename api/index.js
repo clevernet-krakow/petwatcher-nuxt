@@ -26,8 +26,16 @@ app.use('/events', events)
 const treatments = require('./routes/treatments')
 app.use('/treatments', treatments)
 
+const weights = require('./routes/weights')
+app.use('/weights', weights)
+
 const account = require('./routes/account')
 app.use('/account', account)
+
+// Unknown /api/* route - JSON 404 instead of falling through to the Nuxt app page
+app.use((req, res) => {
+  res.status(404).json({ error: 'Not found' })
+})
 
 // Error handler - logs and returns JSON instead of leaving the request hanging
 // eslint-disable-next-line no-unused-vars

@@ -12,6 +12,12 @@ export default $axios => ({
     update: (id, treatment) => $axios.$post(`/api/treatments/${id}`, { treatment }),
     remove: id => $axios.$delete(`/api/treatments/${id}`)
   },
+  weights: {
+    list: petid => $axios.$get('/api/weights', { params: { petid } }),
+    create: weight => $axios.$post('/api/weights', { weight }),
+    update: (id, weight) => $axios.$post(`/api/weights/${id}`, { weight }),
+    remove: id => $axios.$delete(`/api/weights/${id}`)
+  },
   account: {
     updateEmail: email => $axios.$post('/api/account/email', { email }),
     changePassword: (currentPassword, newPassword) => $axios.$post('/api/account/password', { currentPassword, newPassword }),

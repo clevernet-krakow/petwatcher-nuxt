@@ -9,7 +9,8 @@ const INDEXES = {
   pets: [[{ 'pet.userid': 1, createdAt: 1 }]],
   notes: [[{ 'note.petid': 1 }]],
   events: [[{ 'note.userid': 1, 'note.date': 1 }], [{ 'note.petid': 1 }], [{ 'note.treatmentId': 1 }]],
-  treatments: [[{ 'treatment.userid': 1, 'treatment.petid': 1, 'treatment.date': -1 }]]
+  treatments: [[{ 'treatment.userid': 1, 'treatment.petid': 1, 'treatment.date': -1 }]],
+  weights: [[{ 'weight.petid': 1, 'weight.date': 1 }]]
 }
 
 async function ensureIndexes (db) {
