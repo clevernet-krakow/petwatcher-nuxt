@@ -1,6 +1,6 @@
 <template>
   <v-card :flat="flat" class="mb-6">
-    <v-card-title :class="{ 'px-0 pt-0': flat }">
+    <v-card-title :class="{ 'px-0 pt-0 text-subtitle-1': flat }">
       {{ title }}
       <v-spacer />
       <span v-if="items.length" class="text-body-2 grey--text">
@@ -48,7 +48,7 @@
             <v-list-item-subtitle v-if="item.given">
               podano o {{ givenTime(item) }}
             </v-list-item-subtitle>
-            <v-list-item-subtitle v-else-if="isLate(item.time)" class="error--text">
+            <v-list-item-subtitle v-else-if="isLate(item)" class="error--text">
               spóźnione
             </v-list-item-subtitle>
           </v-list-item-content>
@@ -117,8 +117,8 @@ export default {
     petName (petid) {
       return petName(this.pets, petid)
     },
-    isLate (time) {
-      return isLate(time, this.now)
+    isLate (item) {
+      return isLate(item.time, this.now, item.medicationCreatedAt)
     },
     givenTime (item) {
       return item.givenAt ? new Date(item.givenAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : ''

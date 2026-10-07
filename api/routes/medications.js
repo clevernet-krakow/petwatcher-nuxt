@@ -109,7 +109,9 @@ router.get('/today', asyncHandler(async (req, res) => {
         dose: m.medication.dose || '',
         time,
         given: givenAt.has(key),
-        givenAt: givenAt.get(key) || null
+        givenAt: givenAt.get(key) || null,
+        // lets the browser skip "late" for doses planned before the medication was added
+        medicationCreatedAt: m.createdAt || null
       })
     }
   }

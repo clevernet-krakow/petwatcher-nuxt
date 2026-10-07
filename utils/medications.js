@@ -41,8 +41,17 @@ export const STATUS_CHIPS = {
   finished: { text: 'Zakończony', color: 'grey' }
 }
 
-// HH:MM of a dose is more than an hour ago (and it's not given)
-export function isLate (time, now = new Date()) {
+// A dose of today (HH:MM) is late: more than an hour has passed - unless the medication
+// was only added after that time today (nobody could have given it then)
+export function isLate (time, now = new Date(), medicationCreatedAt = null) {
   const [h, m] = time.split(':').map(Number)
-  return now.getHours() * 60 + now.getMinutes() > h * 60 + m + LATE_AFTER_MINUTES
+  const doseMinutes = h * 60 + m
+  if (medicationCreatedAt) {
+    const created = new Date(medicationCreatedAt)
+    const createdToday = created.toDateString() === now.toDateString()
+    if (createdToday && created.getHours() * 60 + created.getMinutes() > doseMinutes) {
+      return false
+    }
+  }
+  return now.getHours() * 60 + now.getMinutes() > doseMinutes + LATE_AFTER_MINUTES
 }
