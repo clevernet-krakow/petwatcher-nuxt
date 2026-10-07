@@ -64,6 +64,12 @@
           class="mt-0"
           hide-details
         />
+        <v-text-field
+          v-model="form.allergies"
+          class="mt-4"
+          label="Alergie i nietolerancje"
+          placeholder="np. kurczak, penicylina"
+        />
         <v-textarea
           v-model="form.petinfo"
           label="Informacje"
@@ -171,6 +177,7 @@ export default {
         petkind: '',
         petbreed: '',
         petinfo: '',
+        allergies: '',
         birthdate: '',
         sex: null,
         weight: '',

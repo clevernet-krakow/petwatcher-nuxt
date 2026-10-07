@@ -36,6 +36,9 @@
                   </div>
                 </v-col>
               </v-row>
+              <v-alert v-if="pet.allergies" type="warning" dense text class="mb-3">
+                <strong>Alergie:</strong> {{ pet.allergies }}
+              </v-alert>
               <div class="text-body-1 pre-line">
                 {{ pet.petinfo || 'Brak dodatkowych informacji.' }}
               </div>
@@ -46,6 +49,12 @@
                   {{ $icons.mdiPencil }}
                 </v-icon>
                 Edytuj
+              </v-btn>
+              <v-btn color="primary" text :to="`/health-card/${petId}`">
+                <v-icon left>
+                  {{ $icons.mdiFileDocumentOutline }}
+                </v-icon>
+                Karta zdrowia
               </v-btn>
             </v-card-actions>
           </v-col>

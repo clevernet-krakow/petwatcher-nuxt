@@ -46,12 +46,13 @@
         "petname": "Mruczek",
         "petkind": "kot",
         "petbreed": "Kot europejski",
-        "petinfo": "Alergia na kurczaka.",
+        "petinfo": "Lubi spać na parapecie. Boi się odkurzacza.",
         "userid": "665f1a000000000000000001",
         "birthdate": "2023-08-01",
         "sex": "male",
         "weight": 4.6,
-        "neutered": true
+        "neutered": true,
+        "allergies": "kurczak (białko drobiowe)"
       },
       "createdAt": {
         "$date": "2024-11-12T08:30:00.000Z"
@@ -1150,7 +1151,7 @@
       },
       "expense": {
         "userid": "665f1a000000000000000001",
-        "date": "2026-10-10",
+        "date": "2026-10-06",
         "category": "vet",
         "amount": 250,
         "petid": "665f1b000000000000000001",
@@ -1166,7 +1167,7 @@
       },
       "expense": {
         "userid": "665f1a000000000000000001",
-        "date": "2026-10-18",
+        "date": "2026-10-02",
         "category": "grooming",
         "amount": 150,
         "petid": "665f1b000000000000000001",

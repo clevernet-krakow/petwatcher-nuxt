@@ -6,7 +6,7 @@ const { asyncHandler, parseId, pickStrings } = require('../utils')
 const router = express.Router()
 
 // userid is never taken from the client - it's always the logged-in user (req.userId)
-const PET_TEXT_FIELDS = ['petname', 'petkind', 'petbreed', 'petinfo', 'chip']
+const PET_TEXT_FIELDS = ['petname', 'petkind', 'petbreed', 'petinfo', 'chip', 'allergies']
 const SEXES = ['male', 'female']
 const MAX_WEIGHT_KG = 500
 
