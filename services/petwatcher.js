@@ -17,11 +17,13 @@ export default $axios => ({
   notes: {
     list: petid => $axios.$get('/api/notes', { params: { petid } }),
     create: note => $axios.$post('/api/notes', { note }),
+    update: (id, note) => $axios.$post(`/api/notes/${id}`, { note }),
     remove: id => $axios.$delete(`/api/notes/${id}`)
   },
   events: {
     list: petid => $axios.$get('/api/events', { params: { petid } }),
     create: event => $axios.$post('/api/events', { event }),
+    update: (id, event) => $axios.$post(`/api/events/${id}`, { event }),
     remove: id => $axios.$delete(`/api/events/${id}`)
   }
 })

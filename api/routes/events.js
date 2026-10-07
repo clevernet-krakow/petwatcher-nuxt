@@ -16,24 +16,49 @@ router.get('/', asyncHandler(async (req, res) => {
   res.send(await events.find(filter).sort({ 'note.date': 1 }).toArray())
 }))
 
-// add event (petid is optional - events without it are general)
-router.post('/', asyncHandler(async (req, res) => {
-  const event = pickStrings(req.body.event, ['date', 'event', 'petid'])
+// Validates event data; petid is optional - events without it are general.
+// Returns { event } or { status, error }
+async function parseEvent (input, userId) {
+  const event = pickStrings(input, ['date', 'event', 'petid'])
   if (!event.event || !/^\d{4}-\d{2}-\d{2}$/.test(event.date)) {
-    return res.status(400).json({ error: 'Event text and date (YYYY-MM-DD) are required' })
+    return { status: 400, error: 'Event text and date (YYYY-MM-DD) are required' }
   }
   if (event.petid) {
-    if (!await isOwnPet(event.petid, req.userId)) {
-      return res.status(404).json({ error: 'Pet not found' })
+    if (!await isOwnPet(event.petid, userId)) {
+      return { status: 404, error: 'Pet not found' }
     }
   } else {
     delete event.petid
+  }
+  return { event }
+}
+
+// add event
+router.post('/', asyncHandler(async (req, res) => {
+  const { event, status, error } = await parseEvent(req.body.event, req.userId)
+  if (error) {
+    return res.status(status).json({ error })
   }
   const events = await loadEventsCollection()
   const result = await events.insertOne({
     note: { ...event, userid: req.userId }
   })
   res.status(201).json({ _id: result.insertedId })
+}))
+
+// edit event
+router.post('/:id', asyncHandler(async (req, res) => {
+  const id = parseId(req, res)
+  if (!id) { return }
+  const { event, status, error } = await parseEvent(req.body.event, req.userId)
+  if (error) {
+    return res.status(status).json({ error })
+  }
+  const events = await loadEventsCollection()
+  const result = await events.updateOne({ _id: id, 'note.userid': req.userId }, {
+    $set: { note: { ...event, userid: req.userId } }
+  })
+  res.sendStatus(result.matchedCount ? 200 : 404)
 }))
 
 // delete event

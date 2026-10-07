@@ -52,35 +52,78 @@
         <v-list-item v-if="!events.length">
           <v-list-item-content>Brak wydarzeń</v-list-item-content>
         </v-list-item>
-        <v-list-item
-          v-for="ev in events"
-          :key="ev._id"
-          :input-value="ev.note.date === date"
-          @click="date = ev.note.date"
-        >
-          <v-list-item-content>
-            <v-list-item-title>
-              {{ formatDate(ev.note.date) }}
-              <v-chip
-                v-if="!petId && ev.note.petid"
-                :color="petColor(ev.note.petid)"
-                class="ml-2"
-                x-small
-                dark
-              >
-                {{ petName(ev.note.petid) }}
-              </v-chip>
-            </v-list-item-title>
-            <v-list-item-subtitle class="text-wrap">
-              {{ ev.note.event }}
-            </v-list-item-subtitle>
-          </v-list-item-content>
-          <v-list-item-action>
-            <v-btn icon title="Usuń wydarzenie" @click.stop="deleteEvent(ev._id)">
-              <v-icon>{{ $icons.mdiDelete }}</v-icon>
-            </v-btn>
-          </v-list-item-action>
-        </v-list-item>
+        <template v-for="ev in events">
+          <v-list-item v-if="editedEvent && editedEvent.id === ev._id" :key="ev._id">
+            <v-list-item-content>
+              <v-form @submit.prevent="saveEvent">
+                <v-text-field
+                  v-model="editedEvent.date"
+                  label="Data"
+                  type="date"
+                  dense
+                />
+                <v-select
+                  v-if="!petId"
+                  v-model="editedEvent.petid"
+                  :items="petOptions"
+                  label="Którego zwierzaka dotyczy?"
+                  dense
+                />
+                <v-textarea
+                  v-model="editedEvent.event"
+                  label="Opis"
+                  rows="2"
+                  auto-grow
+                  dense
+                />
+                <v-btn
+                  :disabled="!editedEvent.event.trim() || !editedEvent.date"
+                  :loading="saving"
+                  type="submit"
+                  color="primary"
+                  small
+                >
+                  Zapisz
+                </v-btn>
+                <v-btn text small @click="editedEvent = null">
+                  Anuluj
+                </v-btn>
+              </v-form>
+            </v-list-item-content>
+          </v-list-item>
+          <v-list-item
+            v-else
+            :key="ev._id"
+            :input-value="ev.note.date === date"
+            @click="date = ev.note.date"
+          >
+            <v-list-item-content>
+              <v-list-item-title>
+                {{ formatDate(ev.note.date) }}
+                <v-chip
+                  v-if="!petId && ev.note.petid"
+                  :color="petColor(ev.note.petid)"
+                  class="ml-2"
+                  x-small
+                  dark
+                >
+                  {{ petName(ev.note.petid) }}
+                </v-chip>
+              </v-list-item-title>
+              <v-list-item-subtitle class="text-wrap">
+                {{ ev.note.event }}
+              </v-list-item-subtitle>
+            </v-list-item-content>
+            <v-list-item-action class="flex-row">
+              <v-btn icon title="Edytuj wydarzenie" @click.stop="editEvent(ev)">
+                <v-icon>{{ $icons.mdiPencil }}</v-icon>
+              </v-btn>
+              <v-btn icon title="Usuń wydarzenie" @click.stop="deleteEvent(ev._id)">
+                <v-icon>{{ $icons.mdiDelete }}</v-icon>
+              </v-btn>
+            </v-list-item-action>
+          </v-list-item>
+        </template>
       </v-list>
     </v-card-text>
   </v-card>
@@ -112,6 +155,7 @@ export default {
       date: toIsoDate(),
       text: '',
       selectedPetId: '',
+      editedEvent: null, // { id, date, event, petid } of the event being edited
       events: [],
       saving: false,
       error: ''
@@ -171,6 +215,24 @@ export default {
       try {
         await this.$api.events.create({ date: this.date, event: this.text, petid: this.petId || this.selectedPetId })
         this.text = ''
+        await this.getEventsList()
+      } catch (e) {
+        this.error = 'Nie udało się zapisać wydarzenia'
+      } finally {
+        this.saving = false
+      }
+    },
+    editEvent (ev) {
+      this.editedEvent = { id: ev._id, date: ev.note.date, event: ev.note.event, petid: ev.note.petid || '' }
+    },
+    async saveEvent () {
+      this.saving = true
+      this.error = ''
+      try {
+        const { id, date, event, petid } = this.editedEvent
+        await this.$api.events.update(id, { date, event, petid: this.petId || petid })
+        this.editedEvent = null
+        this.date = date // show the (possibly moved) event in the calendar
         await this.getEventsList()
       } catch (e) {
         this.error = 'Nie udało się zapisać wydarzenia'

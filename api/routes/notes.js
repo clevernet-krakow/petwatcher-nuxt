@@ -34,6 +34,25 @@ router.post('/', asyncHandler(async (req, res) => {
   res.status(201).json({ _id: result.insertedId })
 }))
 
+// edit note (content and category; the pet stays the same)
+router.post('/:id', asyncHandler(async (req, res) => {
+  const id = parseId(req, res)
+  if (!id) { return }
+  const changes = pickStrings(req.body.note, ['content', 'type'])
+  if (!changes.content || !NOTE_TYPES.includes(changes.type)) {
+    return res.status(400).json({ error: 'Note content and type are required' })
+  }
+  const notes = await loadNotesCollection()
+  const note = await notes.findOne({ _id: id })
+  if (!note || !await isOwnPet(note.note.petid, req.userId)) {
+    return res.sendStatus(404)
+  }
+  await notes.updateOne({ _id: id }, {
+    $set: { 'note.content': changes.content, 'note.type': changes.type, 'note.updatedAt': new Date() }
+  })
+  res.sendStatus(200)
+}))
+
 // delete note
 router.delete('/:id', asyncHandler(async (req, res) => {
   const id = parseId(req, res)

@@ -98,21 +98,60 @@
               {{ search ? 'Brak notatek pasujących do wyszukiwania.' : 'Brak notatek w tej kategorii.' }}
             </p>
             <v-list>
-              <v-list-item v-for="n in visibleNotes" :key="n._id">
-                <v-list-item-content>
-                  <v-list-item-title class="text-wrap pre-line">
-                    {{ n.note.content }}
-                  </v-list-item-title>
-                  <v-list-item-subtitle v-if="n.note.createdAt">
-                    {{ new Date(n.note.createdAt).toLocaleString('pl-PL') }}
-                  </v-list-item-subtitle>
-                </v-list-item-content>
-                <v-list-item-action>
-                  <v-btn icon title="Usuń notatkę" @click="deleteNote(n._id)">
-                    <v-icon>{{ $icons.mdiDelete }}</v-icon>
-                  </v-btn>
-                </v-list-item-action>
-              </v-list-item>
+              <template v-for="n in visibleNotes">
+                <v-list-item v-if="editedNote && editedNote.id === n._id" :key="n._id">
+                  <v-list-item-content>
+                    <v-form @submit.prevent="saveNote">
+                      <v-textarea
+                        v-model="editedNote.content"
+                        label="Treść notatki"
+                        rows="2"
+                        auto-grow
+                        autofocus
+                      />
+                      <v-select
+                        v-model="editedNote.type"
+                        :items="noteTypes"
+                        item-text="label"
+                        item-value="value"
+                        label="Kategoria"
+                        dense
+                      />
+                      <v-btn
+                        :disabled="!editedNote.content.trim()"
+                        :loading="savingNote"
+                        type="submit"
+                        color="primary"
+                        small
+                      >
+                        Zapisz
+                      </v-btn>
+                      <v-btn text small @click="editedNote = null">
+                        Anuluj
+                      </v-btn>
+                    </v-form>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item v-else :key="n._id">
+                  <v-list-item-content>
+                    <v-list-item-title class="text-wrap pre-line">
+                      {{ n.note.content }}
+                    </v-list-item-title>
+                    <v-list-item-subtitle v-if="n.note.createdAt">
+                      {{ new Date(n.note.createdAt).toLocaleString('pl-PL') }}
+                      <span v-if="n.note.updatedAt">(edytowano {{ new Date(n.note.updatedAt).toLocaleString('pl-PL') }})</span>
+                    </v-list-item-subtitle>
+                  </v-list-item-content>
+                  <v-list-item-action class="flex-row">
+                    <v-btn icon title="Edytuj notatkę" @click="editNote(n)">
+                      <v-icon>{{ $icons.mdiPencil }}</v-icon>
+                    </v-btn>
+                    <v-btn icon title="Usuń notatkę" @click="deleteNote(n._id)">
+                      <v-icon>{{ $icons.mdiDelete }}</v-icon>
+                    </v-btn>
+                  </v-list-item-action>
+                </v-list-item>
+              </template>
             </v-list>
           </v-card>
         </v-col>
@@ -160,6 +199,7 @@ export default {
       search: '',
       newNote: '',
       savingNote: false,
+      editedNote: null, // { id, content, type } of the note being edited
       editDialog: false,
       savingPet: false,
       noteTypes: NOTE_TYPES
@@ -238,6 +278,22 @@ export default {
         await this.getNotesList()
       } catch (e) {
         this.error = 'Nie udało się dodać notatki'
+      } finally {
+        this.savingNote = false
+      }
+    },
+    editNote (n) {
+      this.editedNote = { id: n._id, content: n.note.content, type: n.note.type }
+    },
+    async saveNote () {
+      this.savingNote = true
+      try {
+        const { id, content, type } = this.editedNote
+        await this.$api.notes.update(id, { content, type })
+        this.editedNote = null
+        await this.getNotesList()
+      } catch (e) {
+        this.error = 'Nie udało się zapisać notatki'
       } finally {
         this.savingNote = false
       }
