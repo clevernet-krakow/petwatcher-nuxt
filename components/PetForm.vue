@@ -21,6 +21,49 @@
           hint="Wybierz z listy albo wpisz własną"
           persistent-hint
         />
+        <v-row dense class="mt-2">
+          <v-col cols="12" sm="6">
+            <v-text-field
+              v-model="form.birthdate"
+              :rules="[birthdateRule]"
+              :max="today"
+              label="Data urodzenia"
+              type="date"
+            />
+          </v-col>
+          <v-col cols="12" sm="6">
+            <v-select
+              v-model="form.sex"
+              :items="sexes"
+              label="Płeć"
+              clearable
+            />
+          </v-col>
+          <v-col cols="12" sm="6">
+            <v-text-field
+              v-model="form.weight"
+              :rules="[weightRule]"
+              label="Waga"
+              type="number"
+              min="0"
+              step="0.1"
+              suffix="kg"
+            />
+          </v-col>
+          <v-col cols="12" sm="6">
+            <v-text-field
+              v-model="form.chip"
+              label="Numer chipa"
+              placeholder="15 cyfr"
+            />
+          </v-col>
+        </v-row>
+        <v-checkbox
+          v-model="form.neutered"
+          label="Wykastrowany / wysterylizowana"
+          class="mt-0"
+          hide-details
+        />
         <v-textarea
           v-model="form.petinfo"
           label="Informacje"
@@ -60,6 +103,8 @@
 </template>
 
 <script>
+import { toIsoDate } from '~/utils/date'
+
 // Photos are scaled down in the browser before upload: a phone photo (several MB)
 // becomes a ~50-150 KB JPEG, which is plenty for the card and details page.
 const MAX_FILE_SIZE = 20 * 1024 * 1024
@@ -126,8 +171,18 @@ export default {
         petkind: '',
         petbreed: '',
         petinfo: '',
+        birthdate: '',
+        sex: null,
+        weight: '',
+        chip: '',
+        neutered: false,
         ...this.pet
       },
+      sexes: [
+        { value: 'male', text: 'Samiec' },
+        { value: 'female', text: 'Samica' }
+      ],
+      today: toIsoDate(),
       breeds: ['Jamnik', 'Spaniel', 'Wilczur', 'Beagle', 'Owczarek niemiecki', 'Kundelek', 'Kot europejski']
     }
   },
@@ -139,6 +194,12 @@ export default {
   methods: {
     required (v) {
       return !!(v && v.trim()) || 'Pole wymagane'
+    },
+    birthdateRule (v) {
+      return !v || v <= this.today || 'Data nie może być z przyszłości'
+    },
+    weightRule (v) {
+      return v === '' || v === null || (Number(v) > 0 && Number(v) <= 500) || 'Podaj wagę od 0 do 500 kg'
     },
     async onImageSelected (file) {
       this.imageError = ''
@@ -176,7 +237,13 @@ export default {
       } else if (this.imageRemoved) {
         image = null
       }
-      this.$emit('save', { ...this.form, petbreed: this.form.petbreed || '' }, image)
+      const pet = {
+        ...this.form,
+        petbreed: this.form.petbreed || '',
+        sex: this.form.sex || '',
+        weight: this.form.weight === '' || this.form.weight === null ? '' : Number(this.form.weight)
+      }
+      this.$emit('save', pet, image)
     }
   }
 }

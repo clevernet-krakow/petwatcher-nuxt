@@ -5,7 +5,48 @@ const { asyncHandler, parseId, pickStrings } = require('../utils')
 const router = express.Router()
 
 // userid is never taken from the client - it's always the logged-in user (req.userId)
-const PET_FIELDS = ['petname', 'petkind', 'petbreed', 'petinfo']
+const PET_TEXT_FIELDS = ['petname', 'petkind', 'petbreed', 'petinfo', 'chip']
+const SEXES = ['male', 'female']
+const MAX_WEIGHT_KG = 500
+
+// Validates and normalizes pet data from the client; returns { pet } or { error }
+function parsePet (input) {
+  const source = input || {}
+  const pet = pickStrings(source, PET_TEXT_FIELDS)
+  if (!pet.petname) {
+    return { error: 'Pet name is required' }
+  }
+
+  if (source.birthdate) {
+    const birthdate = String(source.birthdate)
+    const date = new Date(birthdate)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(birthdate) || isNaN(date) || date > new Date()) {
+      return { error: 'Invalid birth date' }
+    }
+    pet.birthdate = birthdate
+  }
+
+  if (source.sex) {
+    if (!SEXES.includes(source.sex)) {
+      return { error: 'Invalid sex' }
+    }
+    pet.sex = source.sex
+  }
+
+  if (source.weight !== undefined && source.weight !== null && source.weight !== '') {
+    const weight = Number(source.weight)
+    if (!isFinite(weight) || weight <= 0 || weight > MAX_WEIGHT_KG) {
+      return { error: 'Invalid weight' }
+    }
+    pet.weight = Math.round(weight * 100) / 100
+  }
+
+  if (source.neutered !== undefined) {
+    pet.neutered = source.neutered === true
+  }
+
+  return { pet }
+}
 
 const loadPetsCollection = () => getCollection('pets')
 
@@ -65,9 +106,9 @@ router.get('/:id/image', asyncHandler(async (req, res) => {
 
 // add pet
 router.post('/', asyncHandler(async (req, res) => {
-  const pet = pickStrings(req.body.pet, PET_FIELDS)
-  if (!pet.petname) {
-    return res.status(400).json({ error: 'Pet name is required' })
+  const { pet, error } = parsePet(req.body.pet)
+  if (error) {
+    return res.status(400).json({ error })
   }
   const imageInput = parseImageInput(req.body.image)
   if (imageInput.error) {
@@ -86,9 +127,9 @@ router.post('/', asyncHandler(async (req, res) => {
 router.post('/:id', asyncHandler(async (req, res) => {
   const id = parseId(req, res)
   if (!id) { return }
-  const pet = pickStrings(req.body.pet, PET_FIELDS)
-  if (!pet.petname) {
-    return res.status(400).json({ error: 'Pet name is required' })
+  const { pet, error } = parsePet(req.body.pet)
+  if (error) {
+    return res.status(400).json({ error })
   }
   const imageInput = parseImageInput(req.body.image)
   if (imageInput.error) {

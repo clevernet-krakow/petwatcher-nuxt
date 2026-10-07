@@ -25,8 +25,20 @@
             <v-card-subtitle class="text-subtitle-1">
               {{ [pet.petkind, pet.petbreed].filter(Boolean).join(' · ') }}
             </v-card-subtitle>
-            <v-card-text class="text-body-1 pre-line">
-              {{ pet.petinfo || 'Brak dodatkowych informacji.' }}
+            <v-card-text>
+              <v-row v-if="facts.length" dense class="mb-2">
+                <v-col v-for="fact in facts" :key="fact.label" cols="6" md="4">
+                  <div class="text-caption grey--text">
+                    {{ fact.label }}
+                  </div>
+                  <div class="text-body-1">
+                    {{ fact.value }}
+                  </div>
+                </v-col>
+              </v-row>
+              <div class="text-body-1 pre-line">
+                {{ pet.petinfo || 'Brak dodatkowych informacji.' }}
+              </div>
             </v-card-text>
             <v-card-actions>
               <v-btn color="primary" text @click="editDialog = true">
@@ -117,6 +129,7 @@
 </template>
 
 <script>
+import { formatAge, formatDate } from '~/utils/date'
 
 const NOTE_TYPES = [
   { value: 'medical', label: 'Medyczne' },
@@ -149,6 +162,28 @@ export default {
     return { title: this.pet ? this.pet.petname : 'Zwierzak' }
   },
   computed: {
+    // profile fields that are filled in, ready to display
+    facts () {
+      const p = this.pet
+      const facts = []
+      if (p.birthdate) {
+        facts.push({ label: 'Wiek', value: formatAge(p.birthdate) || '—' })
+        facts.push({ label: 'Data urodzenia', value: formatDate(p.birthdate) })
+      }
+      if (p.sex) {
+        facts.push({ label: 'Płeć', value: p.sex === 'male' ? 'Samiec' : 'Samica' })
+      }
+      if (p.weight) {
+        facts.push({ label: 'Waga', value: `${String(p.weight).replace('.', ',')} kg` })
+      }
+      if (p.chip) {
+        facts.push({ label: 'Chip', value: p.chip })
+      }
+      if (p.neutered !== undefined) {
+        facts.push({ label: 'Kastracja', value: p.neutered ? 'Tak' : 'Nie' })
+      }
+      return facts
+    },
     activeType () {
       return this.noteTypes[this.tab] || this.noteTypes[0]
     },

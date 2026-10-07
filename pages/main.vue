@@ -33,7 +33,7 @@
               <PetPhoto :src="animal.imageUrl" height="180" />
               <v-card-title>{{ animal.pet.petname }}</v-card-title>
               <v-card-subtitle>
-                {{ [animal.pet.petkind, animal.pet.petbreed].filter(Boolean).join(' · ') || '&nbsp;' }}
+                {{ [animal.pet.petkind, animal.pet.petbreed, formatAge(animal.pet.birthdate)].filter(Boolean).join(' · ') || '&nbsp;' }}
               </v-card-subtitle>
               <v-card-actions>
                 <v-btn text color="primary" :to="`/pets/${animal._id}`">
@@ -67,6 +67,7 @@
 
 <script>
 import { getSession } from '~/utils/session'
+import { formatAge } from '~/utils/date'
 
 export default {
   name: 'MainPage',
@@ -89,6 +90,7 @@ export default {
     this.getPetsList()
   },
   methods: {
+    formatAge,
     async getPetsList () {
       try {
         this.pets = await this.$api.pets.list()
