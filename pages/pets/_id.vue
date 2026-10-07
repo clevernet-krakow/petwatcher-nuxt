@@ -56,6 +56,7 @@
       <v-row>
         <v-col cols="12" md="7">
           <TreatmentsCard :pet-id="petId" :pet-kind="pet.petkind || ''" @changed="$refs.calendar.getEventsList()" />
+          <MedicationsCard :pet-id="petId" />
 
           <h2 class="text-h5 mb-2">
             Notatki

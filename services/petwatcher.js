@@ -18,6 +18,15 @@ export default $axios => ({
     update: (id, weight) => $axios.$post(`/api/weights/${id}`, { weight }),
     remove: id => $axios.$delete(`/api/weights/${id}`)
   },
+  medications: {
+    list: petid => $axios.$get('/api/medications', { params: { petid } }),
+    today: (date, petid) => $axios.$get('/api/medications/today', { params: { date, petid } }),
+    create: medication => $axios.$post('/api/medications', { medication }),
+    update: (id, medication) => $axios.$post(`/api/medications/${id}`, { medication }),
+    remove: id => $axios.$delete(`/api/medications/${id}`),
+    markGiven: (id, date, time) => $axios.$post(`/api/medications/${id}/doses`, { date, time }),
+    unmarkGiven: (id, date, time) => $axios.$delete(`/api/medications/${id}/doses`, { params: { date, time } })
+  },
   account: {
     updateEmail: email => $axios.$post('/api/account/email', { email }),
     changePassword: (currentPassword, newPassword) => $axios.$post('/api/account/password', { currentPassword, newPassword }),

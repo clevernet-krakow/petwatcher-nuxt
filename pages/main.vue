@@ -4,7 +4,15 @@
       Cześć, {{ session.login }}!
     </h1>
 
-    <UpcomingEvents ref="upcoming" :pets="pets" />
+    <v-row>
+      <v-col cols="12" :md="hasDosesToday ? 6 : 12" class="pb-0">
+        <UpcomingEvents ref="upcoming" :pets="pets" />
+      </v-col>
+      <!-- shown only when some medication has doses today -->
+      <v-col v-show="hasDosesToday" cols="12" md="6" class="pb-0">
+        <TodayDoses :pets="pets" @loaded="count => hasDosesToday = count > 0" />
+      </v-col>
+    </v-row>
 
     <v-row>
       <v-col cols="12" md="7">
@@ -82,6 +90,7 @@ export default {
       loading: true,
       saving: false,
       petDialog: false,
+      hasDosesToday: false,
       error: ''
     }
   },

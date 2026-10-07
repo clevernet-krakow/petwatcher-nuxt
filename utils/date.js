@@ -76,3 +76,9 @@ export function addMonths (isoDate, months) {
   target.setDate(Math.min(day, lastDay))
   return toIsoDate(target)
 }
+
+// YYYY-MM-DD shifted by whole days
+export function addDays (isoDate, days) {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  return toIsoDate(new Date(year, month - 1, day + days))
+}

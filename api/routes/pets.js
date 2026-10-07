@@ -166,15 +166,19 @@ router.post('/:id', asyncHandler(async (req, res) => {
   res.sendStatus(200)
 }))
 
-// delete pet together with its notes, events, treatments and weight history
+// delete pet together with its notes, events, treatments, weight history and medications
 router.delete('/:id', asyncHandler(async (req, res) => {
   const id = parseId(req, res)
   if (!id) { return }
   const pets = await loadPetsCollection()
   const result = await pets.deleteOne({ _id: id, 'pet.userid': req.userId })
   if (result.deletedCount) {
-    const [notes, events, treatments, weights] = await Promise.all(['notes', 'events', 'treatments', 'weights'].map(getCollection))
+    const [notes, events, treatments, weights, medications, doses] = await Promise.all(
+      ['notes', 'events', 'treatments', 'weights', 'medications', 'medicationDoses'].map(getCollection)
+    )
     await Promise.all([
+      medications.deleteMany({ 'medication.petid': req.params.id }),
+      doses.deleteMany({ 'dose.petid': req.params.id }),
       weights.deleteMany({ 'weight.petid': req.params.id }),
       notes.deleteMany({ 'note.petid': req.params.id }),
       events.deleteMany({ 'note.petid': req.params.id }),

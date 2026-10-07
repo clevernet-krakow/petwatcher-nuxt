@@ -10,7 +10,12 @@ const INDEXES = {
   notes: [[{ 'note.petid': 1 }]],
   events: [[{ 'note.userid': 1, 'note.date': 1 }], [{ 'note.petid': 1 }], [{ 'note.treatmentId': 1 }]],
   treatments: [[{ 'treatment.userid': 1, 'treatment.petid': 1, 'treatment.date': -1 }]],
-  weights: [[{ 'weight.petid': 1, 'weight.date': 1 }]]
+  weights: [[{ 'weight.petid': 1, 'weight.date': 1 }]],
+  medications: [[{ 'medication.userid': 1, 'medication.petid': 1 }]],
+  medicationDoses: [
+    [{ 'dose.medicationId': 1, 'dose.date': 1, 'dose.time': 1 }, { unique: true }],
+    [{ 'dose.userid': 1, 'dose.date': 1 }]
+  ]
 }
 
 async function ensureIndexes (db) {

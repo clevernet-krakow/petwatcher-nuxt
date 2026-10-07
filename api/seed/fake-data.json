@@ -437,5 +437,132 @@
         "userid": "665f1a000000000000000002"
       }
     }
+  ],
+  "medications": [
+    {
+      "_id": {
+        "$oid": "665f20000000000000000001"
+      },
+      "medication": {
+        "petid": "665f1b000000000000000002",
+        "name": "Synulox 50 mg",
+        "dose": "1 tabletka",
+        "schedule": {
+          "type": "daily",
+          "times": [
+            "08:00",
+            "20:00"
+          ]
+        },
+        "startDate": "2026-10-03",
+        "endDate": "2026-10-12",
+        "notes": "Antybiotyk – podawać z jedzeniem",
+        "userid": "665f1a000000000000000001"
+      },
+      "createdAt": {
+        "$date": "2026-10-03T08:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f20000000000000000002"
+      },
+      "medication": {
+        "petid": "665f1b000000000000000001",
+        "name": "Previcox 227 mg",
+        "dose": "½ tabletki",
+        "schedule": {
+          "type": "daily",
+          "times": [
+            "08:00"
+          ]
+        },
+        "startDate": "2026-09-15",
+        "notes": "Na stawy",
+        "userid": "665f1a000000000000000001"
+      },
+      "createdAt": {
+        "$date": "2026-09-15T08:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f20000000000000000003"
+      },
+      "medication": {
+        "petid": "665f1b000000000000000001",
+        "name": "Krople do uszu Otomax",
+        "dose": "5 kropli do każdego ucha",
+        "schedule": {
+          "type": "asNeeded"
+        },
+        "startDate": "2026-06-01",
+        "userid": "665f1a000000000000000001"
+      },
+      "createdAt": {
+        "$date": "2026-06-01T08:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f20000000000000000004"
+      },
+      "medication": {
+        "petid": "665f1b000000000000000002",
+        "name": "Probiotyk",
+        "dose": "1 saszetka",
+        "schedule": {
+          "type": "daily",
+          "times": [
+            "09:00"
+          ]
+        },
+        "startDate": "2026-09-01",
+        "endDate": "2026-09-10",
+        "userid": "665f1a000000000000000001"
+      },
+      "createdAt": {
+        "$date": "2026-09-01T08:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f20000000000000000005"
+      },
+      "medication": {
+        "petid": "665f1b000000000000000003",
+        "name": "Kropelki na stawy",
+        "dose": "10 kropli",
+        "schedule": {
+          "type": "interval",
+          "everyDays": 2,
+          "times": [
+            "19:00"
+          ]
+        },
+        "startDate": "2026-10-01",
+        "userid": "665f1a000000000000000002"
+      },
+      "createdAt": {
+        "$date": "2026-10-01T08:00:00.000Z"
+      }
+    }
+  ],
+  "medicationDoses": [
+    {
+      "_id": {
+        "$oid": "665f21000000000000000001"
+      },
+      "dose": {
+        "medicationId": "665f20000000000000000001",
+        "petid": "665f1b000000000000000002",
+        "userid": "665f1a000000000000000001",
+        "date": "2026-10-07",
+        "time": "08:00",
+        "givenAt": {
+          "$date": "2026-10-07T06:05:00.000Z"
+        }
+      }
+    }
   ]
 }
