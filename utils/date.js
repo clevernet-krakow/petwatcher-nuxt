@@ -50,3 +50,29 @@ export function formatAge (birthdate, now = new Date()) {
   }
   return parts.join(' ')
 }
+
+// Whole days from today to a YYYY-MM-DD date (negative = in the past)
+export function daysUntil (isoDate, today = new Date()) {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  const target = Date.UTC(year, month - 1, day)
+  const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
+  return Math.round((target - start) / (24 * 60 * 60 * 1000))
+}
+
+// "dziś", "jutro", "za 5 dni", "wczoraj", "3 dni temu"
+export function formatRelativeDay (isoDate, today = new Date()) {
+  const days = daysUntil(isoDate, today)
+  if (days === 0) { return 'dziś' }
+  if (days === 1) { return 'jutro' }
+  if (days === -1) { return 'wczoraj' }
+  return days > 0 ? `za ${days} dni` : `${-days} dni temu`
+}
+
+// YYYY-MM-DD shifted by whole months (end of month is clamped: 31.01 + 1 month = 28/29.02)
+export function addMonths (isoDate, months) {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  const target = new Date(year, month - 1 + months, 1)
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate()
+  target.setDate(Math.min(day, lastDay))
+  return toIsoDate(target)
+}

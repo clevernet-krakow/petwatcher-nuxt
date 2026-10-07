@@ -131,10 +131,7 @@
 
 <script>
 import { formatDate, toIsoDate } from '~/utils/date'
-
-// one color per pet (in list order); general events are grey
-const PET_COLORS = ['#42A5F5', '#66BB6A', '#FFA726', '#AB47BC', '#EF5350', '#26C6DA', '#D4E157', '#8D6E63']
-const GENERAL_COLOR = '#9E9E9E'
+import { GENERAL_COLOR, PET_COLORS, petColor, petName } from '~/utils/petColors'
 
 export default {
   name: 'EventsCalendar',
@@ -195,12 +192,10 @@ export default {
       return this.colorsByDate[date] || false
     },
     petColor (petid) {
-      const option = this.petOptions.find(p => p.value === petid)
-      return option ? option.color : GENERAL_COLOR
+      return petColor(this.pets, petid)
     },
     petName (petid) {
-      const option = this.petOptions.find(p => p.value === petid)
-      return option ? option.text : ''
+      return petName(this.pets, petid)
     },
     async getEventsList () {
       try {
@@ -216,6 +211,7 @@ export default {
         await this.$api.events.create({ date: this.date, event: this.text, petid: this.petId || this.selectedPetId })
         this.text = ''
         await this.getEventsList()
+        this.$emit('changed')
       } catch (e) {
         this.error = 'Nie udało się zapisać wydarzenia'
       } finally {
@@ -234,6 +230,7 @@ export default {
         this.editedEvent = null
         this.date = date // show the (possibly moved) event in the calendar
         await this.getEventsList()
+        this.$emit('changed')
       } catch (e) {
         this.error = 'Nie udało się zapisać wydarzenia'
       } finally {
@@ -244,6 +241,7 @@ export default {
       try {
         await this.$api.events.remove(id)
         await this.getEventsList()
+        this.$emit('changed')
       } catch (e) {
         this.error = 'Nie udało się usunąć wydarzenia'
       }

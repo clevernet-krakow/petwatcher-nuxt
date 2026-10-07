@@ -4,6 +4,8 @@
       Cześć, {{ session.login }}!
     </h1>
 
+    <UpcomingEvents ref="upcoming" :pets="pets" />
+
     <v-row>
       <v-col cols="12" md="7">
         <div class="d-flex align-center mb-3">
@@ -50,7 +52,7 @@
       </v-col>
 
       <v-col cols="12" md="5">
-        <EventsCalendar :pets="pets" />
+        <EventsCalendar :pets="pets" @changed="$refs.upcoming.refresh()" />
       </v-col>
     </v-row>
 
@@ -119,6 +121,7 @@ export default {
       try {
         await this.$api.pets.remove(animal._id)
         await this.getPetsList()
+        this.$refs.upcoming.refresh() // the pet's events are gone too
       } catch (e) {
         this.error = 'Nie udało się usunąć zwierzaka'
       }
