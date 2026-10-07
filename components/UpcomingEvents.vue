@@ -3,10 +3,27 @@
     <v-card-title>Najbliższe</v-card-title>
     <v-card-text>
       <v-progress-linear v-if="loading" indeterminate />
-      <p v-else-if="!items.length" class="mb-0">
-        Nic zaplanowanego na najbliższe {{ days }} dni.
-      </p>
-      <v-list v-else dense class="py-0">
+      <template v-else>
+        <v-alert
+          v-for="t in overdue"
+          :key="t._id"
+          type="error"
+          dense
+          text
+          class="mb-2"
+        >
+          <strong>Zaległe:</strong> {{ typeLabel(t.treatment.type) }} – {{ t.treatment.name }}
+          <span v-if="petName(t.treatment.petid)">({{ petName(t.treatment.petid) }})</span>,
+          termin minął {{ formatRelativeDay(t.treatment.nextDate) }}
+          <NuxtLink :to="`/pets/${t.treatment.petid}`">
+            zobacz
+          </NuxtLink>
+        </v-alert>
+        <p v-if="!items.length" class="mb-0">
+          Nic zaplanowanego na najbliższe {{ days }} dni.
+        </p>
+      </template>
+      <v-list v-if="!loading && items.length" dense class="py-0">
         <v-list-item v-for="item in items" :key="item.id" class="px-0">
           <v-list-item-content>
             <v-list-item-title class="text-wrap">
@@ -35,6 +52,7 @@
 <script>
 import { daysUntil, formatDate, formatRelativeDay } from '~/utils/date'
 import { petColor, petName } from '~/utils/petColors'
+import { treatmentTypeLabel, withStatus } from '~/utils/treatments'
 
 const MAX_ITEMS = 8
 
@@ -54,10 +72,15 @@ export default {
   data () {
     return {
       events: [],
+      treatments: [],
       loading: true
     }
   },
   computed: {
+    // latest doses whose next date has passed
+    overdue () {
+      return withStatus(this.treatments).filter(t => t.status === 'overdue')
+    },
     items () {
       return this.events
         .map(ev => ({
@@ -78,6 +101,8 @@ export default {
   },
   methods: {
     formatDate,
+    formatRelativeDay,
+    typeLabel: treatmentTypeLabel,
     petColor (petid) {
       return petColor(this.pets, petid)
     },
@@ -86,9 +111,10 @@ export default {
     },
     async refresh () {
       try {
-        this.events = await this.$api.events.list()
+        [this.events, this.treatments] = await Promise.all([this.$api.events.list(), this.$api.treatments.list()])
       } catch (e) {
         this.events = []
+        this.treatments = []
       } finally {
         this.loading = false
       }

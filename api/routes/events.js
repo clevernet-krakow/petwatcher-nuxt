@@ -55,9 +55,14 @@ router.post('/:id', asyncHandler(async (req, res) => {
     return res.status(status).json({ error })
   }
   const events = await loadEventsCollection()
-  const result = await events.updateOne({ _id: id, 'note.userid': req.userId }, {
-    $set: { note: { ...event, userid: req.userId } }
-  })
+  // field-by-field update keeps note.treatmentId of treatment reminders
+  const update = { $set: { 'note.date': event.date, 'note.event': event.event } }
+  if (event.petid) {
+    update.$set['note.petid'] = event.petid
+  } else {
+    update.$unset = { 'note.petid': '' }
+  }
+  const result = await events.updateOne({ _id: id, 'note.userid': req.userId }, update)
   res.sendStatus(result.matchedCount ? 200 : 404)
 }))
 

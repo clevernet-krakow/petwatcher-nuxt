@@ -176,6 +176,121 @@
         "userid": "665f1a000000000000000002",
         "petid": "665f1b000000000000000003"
       }
+    },
+    {
+      "_id": {
+        "$oid": "665f1d000000000000000010"
+      },
+      "note": {
+        "date": "2026-10-01",
+        "event": "Szczepienie: Wścieklizna – kolejna dawka",
+        "petid": "665f1b000000000000000001",
+        "userid": "665f1a000000000000000001",
+        "treatmentId": "665f1e000000000000000001"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f1d000000000000000011"
+      },
+      "note": {
+        "date": "2026-11-01",
+        "event": "Odrobaczanie: Odrobaczanie – kolejna dawka",
+        "petid": "665f1b000000000000000001",
+        "userid": "665f1a000000000000000001",
+        "treatmentId": "665f1e000000000000000002"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f1d000000000000000012"
+      },
+      "note": {
+        "date": "2027-03-10",
+        "event": "Szczepienie: RCP (katar koci, panleukopenia) – kolejna dawka",
+        "petid": "665f1b000000000000000002",
+        "userid": "665f1a000000000000000001",
+        "treatmentId": "665f1e000000000000000003"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f1d000000000000000013"
+      },
+      "note": {
+        "date": "2027-02-01",
+        "event": "Szczepienie: Wścieklizna – kolejna dawka",
+        "petid": "665f1b000000000000000003",
+        "userid": "665f1a000000000000000002",
+        "treatmentId": "665f1e000000000000000004"
+      }
+    }
+  ],
+  "treatments": [
+    {
+      "_id": {
+        "$oid": "665f1e000000000000000001"
+      },
+      "treatment": {
+        "petid": "665f1b000000000000000001",
+        "type": "vaccination",
+        "name": "Wścieklizna",
+        "date": "2025-10-01",
+        "nextDate": "2026-10-01",
+        "notes": "Nobivac Rabies",
+        "userid": "665f1a000000000000000001"
+      },
+      "createdAt": {
+        "$date": "2025-10-01T10:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f1e000000000000000002"
+      },
+      "treatment": {
+        "petid": "665f1b000000000000000001",
+        "type": "deworming",
+        "name": "Odrobaczanie",
+        "date": "2026-08-01",
+        "nextDate": "2026-11-01",
+        "userid": "665f1a000000000000000001"
+      },
+      "createdAt": {
+        "$date": "2026-08-01T10:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f1e000000000000000003"
+      },
+      "treatment": {
+        "petid": "665f1b000000000000000002",
+        "type": "vaccination",
+        "name": "RCP (katar koci, panleukopenia)",
+        "date": "2026-03-10",
+        "nextDate": "2027-03-10",
+        "userid": "665f1a000000000000000001"
+      },
+      "createdAt": {
+        "$date": "2026-03-10T10:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f1e000000000000000004"
+      },
+      "treatment": {
+        "petid": "665f1b000000000000000003",
+        "type": "vaccination",
+        "name": "Wścieklizna",
+        "date": "2026-02-01",
+        "nextDate": "2027-02-01",
+        "userid": "665f1a000000000000000002"
+      },
+      "createdAt": {
+        "$date": "2026-02-01T10:00:00.000Z"
+      }
     }
   ]
 }

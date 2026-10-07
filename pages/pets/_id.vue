@@ -52,6 +52,8 @@
         </v-row>
       </v-card>
 
+      <TreatmentsCard :pet-id="petId" :pet-kind="pet.petkind || ''" @changed="$refs.calendar.getEventsList()" />
+
       <v-row>
         <v-col cols="12" md="7">
           <h2 class="text-h5 mb-2">
@@ -156,7 +158,7 @@
           </v-card>
         </v-col>
         <v-col cols="12" md="5">
-          <EventsCalendar :pet-id="petId" />
+          <EventsCalendar ref="calendar" :pet-id="petId" />
         </v-col>
       </v-row>
     </template>

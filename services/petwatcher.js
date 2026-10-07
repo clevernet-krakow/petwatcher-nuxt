@@ -6,6 +6,12 @@ export default $axios => ({
     logout: () => $axios.$post('/api/auth/logout'),
     me: () => $axios.$get('/api/auth/me')
   },
+  treatments: {
+    list: petid => $axios.$get('/api/treatments', { params: { petid } }),
+    create: treatment => $axios.$post('/api/treatments', { treatment }),
+    update: (id, treatment) => $axios.$post(`/api/treatments/${id}`, { treatment }),
+    remove: id => $axios.$delete(`/api/treatments/${id}`)
+  },
   account: {
     updateEmail: email => $axios.$post('/api/account/email', { email }),
     changePassword: (currentPassword, newPassword) => $axios.$post('/api/account/password', { currentPassword, newPassword }),

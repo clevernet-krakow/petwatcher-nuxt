@@ -23,6 +23,9 @@ app.use('/notes', notes)
 const events = require('./routes/events')
 app.use('/events', events)
 
+const treatments = require('./routes/treatments')
+app.use('/treatments', treatments)
+
 const account = require('./routes/account')
 app.use('/account', account)
 
