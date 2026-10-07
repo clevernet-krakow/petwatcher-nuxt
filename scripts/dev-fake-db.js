@@ -70,7 +70,9 @@ async function main () {
   console.log(`MongoDB running at ${uri}${dbDir ? ` (data kept in ${dbDir})` : ' (throwaway - data lost on stop)'}`)
 
   // env set here takes precedence over .env (Nuxt only fills in missing keys)
-  const nuxt = spawn('npx', ['nuxt', ...nuxtArgs], {
+  // nuxt started directly (not via npx), so stop signals reach it and nothing is left running
+  const nuxtBin = path.join(__dirname, '..', 'node_modules', 'nuxt', 'bin', 'nuxt.js')
+  const nuxt = spawn(process.execPath, [nuxtBin, ...nuxtArgs], {
     stdio: 'inherit',
     env: { ...process.env, MONGODB_URI: uri }
   })
