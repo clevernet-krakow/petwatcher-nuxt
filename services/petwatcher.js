@@ -27,6 +27,12 @@ export default $axios => ({
     markGiven: (id, date, time) => $axios.$post(`/api/medications/${id}/doses`, { date, time }),
     unmarkGiven: (id, date, time) => $axios.$delete(`/api/medications/${id}/doses`, { params: { date, time } })
   },
+  contacts: {
+    list: petid => $axios.$get('/api/contacts', { params: { petid } }),
+    create: contact => $axios.$post('/api/contacts', { contact }),
+    update: (id, contact) => $axios.$post(`/api/contacts/${id}`, { contact }),
+    remove: id => $axios.$delete(`/api/contacts/${id}`)
+  },
   account: {
     updateEmail: email => $axios.$post('/api/account/email', { email }),
     changePassword: (currentPassword, newPassword) => $axios.$post('/api/account/password', { currentPassword, newPassword }),

@@ -564,5 +564,87 @@
         }
       }
     }
+  ],
+  "contacts": [
+    {
+      "_id": {
+        "$oid": "665f22000000000000000001"
+      },
+      "contact": {
+        "type": "vet",
+        "name": "Przychodnia Weterynaryjna Pod Lipami – dr Anna Nowak",
+        "phone": "+48 12 345 67 89",
+        "email": "rejestracja@podlipami.example.com",
+        "address": "ul. Lipowa 12, 30-001 Kraków",
+        "notes": "Pn–Pt 8–20, sob. 9–14. Dyżur nocny: 600 100 200",
+        "petids": [
+          "665f1b000000000000000001",
+          "665f1b000000000000000002"
+        ],
+        "userid": "665f1a000000000000000001",
+        "allPets": false
+      },
+      "createdAt": {
+        "$date": "2026-09-01T10:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f22000000000000000002"
+      },
+      "contact": {
+        "type": "groomer",
+        "name": "Psi Fryzjer Kudłacz",
+        "phone": "600 200 300",
+        "address": "ul. Długa 5, Kraków",
+        "notes": "Strzyżenie Azora co ok. 8 tygodni",
+        "petids": [
+          "665f1b000000000000000001"
+        ],
+        "userid": "665f1a000000000000000001",
+        "allPets": false
+      },
+      "createdAt": {
+        "$date": "2026-09-01T10:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f22000000000000000003"
+      },
+      "contact": {
+        "type": "hotel",
+        "name": "Hotel dla zwierząt Przystań",
+        "phone": "+48 601 300 400",
+        "email": "kontakt@przystan.example.com",
+        "address": "Zielonki, ul. Polna 3",
+        "notes": "Wymagane aktualne szczepienia",
+        "petids": [],
+        "userid": "665f1a000000000000000001",
+        "allPets": true
+      },
+      "createdAt": {
+        "$date": "2026-09-01T10:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f22000000000000000004"
+      },
+      "contact": {
+        "type": "vet",
+        "name": "Lecznica Całodobowa VetPlus",
+        "phone": "12 400 50 60",
+        "address": "al. Pokoju 44, Kraków",
+        "petids": [
+          "665f1b000000000000000003"
+        ],
+        "userid": "665f1a000000000000000002",
+        "allPets": false
+      },
+      "createdAt": {
+        "$date": "2026-09-01T10:00:00.000Z"
+      }
+    }
   ]
 }

@@ -7,14 +7,24 @@
         </NuxtLink>
       </v-toolbar-title>
       <v-spacer />
-      <v-btn text to="/account">
-        <v-icon left>
+      <!-- on phones only icons, so the bar fits -->
+      <v-btn text to="/contacts" title="Kontakty" class="px-2 px-sm-4">
+        <v-icon :left="wide">
+          {{ $icons.mdiPhone }}
+        </v-icon>
+        <span class="d-none d-sm-inline">Kontakty</span>
+      </v-btn>
+      <v-btn text to="/account" title="Konto" class="px-2 px-sm-4">
+        <v-icon :left="wide">
           {{ $icons.mdiAccount }}
         </v-icon>
-        {{ login }}
+        <span class="d-none d-sm-inline">{{ login }}</span>
       </v-btn>
-      <v-btn text @click="logOut">
-        Wyloguj
+      <v-btn text title="Wyloguj" class="px-2 px-sm-4" @click="logOut">
+        <v-icon :left="wide">
+          {{ $icons.mdiLogout }}
+        </v-icon>
+        <span class="d-none d-sm-inline">Wyloguj</span>
       </v-btn>
     </v-app-bar>
     <v-main>
@@ -36,6 +46,11 @@ export default {
   data () {
     return {
       login: (getSession() || {}).login
+    }
+  },
+  computed: {
+    wide () {
+      return this.$vuetify.breakpoint.smAndUp
     }
   },
   methods: {

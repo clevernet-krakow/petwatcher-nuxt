@@ -173,10 +173,12 @@ router.delete('/:id', asyncHandler(async (req, res) => {
   const pets = await loadPetsCollection()
   const result = await pets.deleteOne({ _id: id, 'pet.userid': req.userId })
   if (result.deletedCount) {
-    const [notes, events, treatments, weights, medications, doses] = await Promise.all(
-      ['notes', 'events', 'treatments', 'weights', 'medications', 'medicationDoses'].map(getCollection)
+    const [notes, events, treatments, weights, medications, doses, contacts] = await Promise.all(
+      ['notes', 'events', 'treatments', 'weights', 'medications', 'medicationDoses', 'contacts'].map(getCollection)
     )
     await Promise.all([
+      // contacts stay (a vet is still a vet) - just unlinked from this pet
+      contacts.updateMany({ 'contact.petids': req.params.id }, { $pull: { 'contact.petids': req.params.id } }),
       medications.deleteMany({ 'medication.petid': req.params.id }),
       doses.deleteMany({ 'dose.petid': req.params.id }),
       weights.deleteMany({ 'weight.petid': req.params.id }),

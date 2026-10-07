@@ -32,6 +32,9 @@ app.use('/weights', weights)
 const medications = require('./routes/medications')
 app.use('/medications', medications)
 
+const contacts = require('./routes/contacts')
+app.use('/contacts', contacts)
+
 const account = require('./routes/account')
 app.use('/account', account)
 

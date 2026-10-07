@@ -161,6 +161,7 @@
         </v-col>
         <v-col cols="12" md="5">
           <WeightCard :pet-id="petId" @changed="fetchPet" />
+          <ContactsManager :pet-id="petId" />
           <EventsCalendar ref="calendar" :pet-id="petId" />
         </v-col>
       </v-row>

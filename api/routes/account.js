@@ -41,7 +41,7 @@ router.post('/password', asyncHandler(async (req, res) => {
   res.sendStatus(204)
 }))
 
-// delete account with all pets (and their photos), notes, events, treatments, weight history and medications
+// delete account with all pets (and their photos), notes, events, treatments, weight history, medications and contacts
 router.delete('/', asyncHandler(async (req, res) => {
   const { password } = pickStrings(req.body, ['password'])
   const users = await loadUsersCollection()
@@ -50,8 +50,8 @@ router.delete('/', asyncHandler(async (req, res) => {
     return res.status(403).json({ error: 'Nieprawidłowe hasło' })
   }
 
-  const [pets, notes, events, treatments, weights, medications, doses] = await Promise.all(
-    ['pets', 'notes', 'events', 'treatments', 'weights', 'medications', 'medicationDoses'].map(getCollection)
+  const [pets, notes, events, treatments, weights, medications, doses, contacts] = await Promise.all(
+    ['pets', 'notes', 'events', 'treatments', 'weights', 'medications', 'medicationDoses', 'contacts'].map(getCollection)
   )
   const petIds = (await pets.find({ 'pet.userid': req.userId }, { projection: { _id: 1 } }).toArray())
     .map(p => String(p._id))
@@ -62,6 +62,7 @@ router.delete('/', asyncHandler(async (req, res) => {
     weights.deleteMany({ 'weight.userid': req.userId }),
     medications.deleteMany({ 'medication.userid': req.userId }),
     doses.deleteMany({ 'dose.userid': req.userId }),
+    contacts.deleteMany({ 'contact.userid': req.userId }),
     pets.deleteMany({ 'pet.userid': req.userId })
   ])
   await users.deleteOne({ _id: user._id })

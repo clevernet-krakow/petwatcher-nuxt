@@ -12,6 +12,7 @@ const INDEXES = {
   treatments: [[{ 'treatment.userid': 1, 'treatment.petid': 1, 'treatment.date': -1 }]],
   weights: [[{ 'weight.petid': 1, 'weight.date': 1 }]],
   medications: [[{ 'medication.userid': 1, 'medication.petid': 1 }]],
+  contacts: [[{ 'contact.userid': 1, 'contact.petids': 1 }]],
   medicationDoses: [
     [{ 'dose.medicationId': 1, 'dose.date': 1, 'dose.time': 1 }, { unique: true }],
     [{ 'dose.userid': 1, 'dose.date': 1 }]
