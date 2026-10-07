@@ -23,6 +23,9 @@ app.use('/notes', notes)
 const events = require('./routes/events')
 app.use('/events', events)
 
+const account = require('./routes/account')
+app.use('/account', account)
+
 // Error handler - logs and returns JSON instead of leaving the request hanging
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {

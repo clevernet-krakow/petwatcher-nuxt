@@ -1,4 +1,6 @@
 const jwt = require('jsonwebtoken')
+const { ObjectId } = require('mongodb')
+const { getCollection } = require('./db')
 
 const COOKIE_NAME = 'petwatcher_token'
 const TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60
@@ -27,19 +29,34 @@ function clearAuthCookie (res) {
   res.clearCookie(COOKIE_NAME, { path: '/' })
 }
 
-// Rejects requests without a valid token; sets req.userId for the route handlers
-function requireAuth (req, res, next) {
+// Rejects requests without a valid token; sets req.userId for the route handlers.
+// Also rejects tokens of deleted accounts and tokens issued before the last password change.
+async function requireAuth (req, res, next) {
   const token = req.cookies && req.cookies[COOKIE_NAME]
   if (!token) {
     return res.status(401).json({ error: 'Not logged in' })
   }
+  let payload
   try {
-    const payload = jwt.verify(token, getSecret())
-    req.userId = payload.sub
-    next()
+    payload = jwt.verify(token, getSecret())
   } catch (e) {
     clearAuthCookie(res)
-    res.status(401).json({ error: 'Session expired' })
+    return res.status(401).json({ error: 'Session expired' })
+  }
+  try {
+    const users = await getCollection('users')
+    const user = ObjectId.isValid(payload.sub) &&
+      await users.findOne({ _id: new ObjectId(payload.sub) }, { projection: { passwordChangedAt: 1 } })
+    // iat has 1 s resolution - compare in whole seconds so the token issued right after the change stays valid
+    const changedAt = user && user.passwordChangedAt && Math.floor(user.passwordChangedAt.getTime() / 1000)
+    if (!user || (changedAt && payload.iat < changedAt)) {
+      clearAuthCookie(res)
+      return res.status(401).json({ error: 'Session expired' })
+    }
+    req.userId = payload.sub
+    next()
+  } catch (err) {
+    next(err)
   }
 }
 

@@ -1,0 +1,67 @@
+const express = require('express')
+const { ObjectId } = require('mongodb')
+const { getCollection } = require('../db')
+const { setAuthCookie, clearAuthCookie } = require('../auth')
+const { hashPassword, publicUser, validateEmail, validateNewPassword, verifyPassword } = require('../users')
+const { asyncHandler, pickStrings } = require('../utils')
+const router = express.Router()
+
+const loadUsersCollection = () => getCollection('users')
+const findCurrentUser = (req, users) => users.findOne({ _id: new ObjectId(req.userId) })
+
+// change e-mail (empty string removes it)
+router.post('/email', asyncHandler(async (req, res) => {
+  const { email = '' } = pickStrings(req.body, ['email'])
+  const error = validateEmail(email)
+  if (error) {
+    return res.status(400).json({ error })
+  }
+  const users = await loadUsersCollection()
+  await users.updateOne({ _id: new ObjectId(req.userId) }, { $set: { email } })
+  res.json(publicUser(await findCurrentUser(req, users)))
+}))
+
+// change password - requires the current one; logs out other devices
+router.post('/password', asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = pickStrings(req.body, ['currentPassword', 'newPassword'])
+  const users = await loadUsersCollection()
+  const user = await findCurrentUser(req, users)
+  if (!await verifyPassword(user, currentPassword, users)) {
+    return res.status(403).json({ error: 'Obecne hasło jest nieprawidłowe' })
+  }
+  const error = validateNewPassword(newPassword)
+  if (error) {
+    return res.status(400).json({ error })
+  }
+  await users.updateOne({ _id: user._id }, {
+    $set: { password: await hashPassword(newPassword), passwordChangedAt: new Date() }
+  })
+  // tokens issued before passwordChangedAt are rejected - give this browser a fresh one
+  setAuthCookie(res, user)
+  res.sendStatus(204)
+}))
+
+// delete account with all pets (and their photos), notes and events
+router.delete('/', asyncHandler(async (req, res) => {
+  const { password } = pickStrings(req.body, ['password'])
+  const users = await loadUsersCollection()
+  const user = await findCurrentUser(req, users)
+  if (!await verifyPassword(user, password, users)) {
+    return res.status(403).json({ error: 'Nieprawidłowe hasło' })
+  }
+
+  const [pets, notes, events] = await Promise.all(['pets', 'notes', 'events'].map(getCollection))
+  const petIds = (await pets.find({ 'pet.userid': req.userId }, { projection: { _id: 1 } }).toArray())
+    .map(p => String(p._id))
+  await Promise.all([
+    notes.deleteMany({ 'note.petid': { $in: petIds } }),
+    events.deleteMany({ 'note.userid': req.userId }),
+    pets.deleteMany({ 'pet.userid': req.userId })
+  ])
+  await users.deleteOne({ _id: user._id })
+
+  clearAuthCookie(res)
+  res.sendStatus(204)
+}))
+
+module.exports = router
