@@ -646,5 +646,583 @@
         "$date": "2026-09-01T10:00:00.000Z"
       }
     }
+  ],
+  "expenses": [
+    {
+      "_id": {
+        "$oid": "665f23000000000000000001"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2025-11-03",
+        "category": "food",
+        "amount": 189.99,
+        "petid": "",
+        "description": "Karma sucha 12 kg"
+      },
+      "createdAt": {
+        "$date": "2025-11-03T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000002"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2025-11-05",
+        "category": "food",
+        "amount": 64.5,
+        "petid": "665f1b000000000000000002",
+        "description": "Karma mokra dla Mruczka"
+      },
+      "createdAt": {
+        "$date": "2025-11-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000003"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2025-11-14",
+        "category": "accessories",
+        "amount": 59.14,
+        "petid": "665f1b000000000000000001",
+        "description": "Zabawki / smycz"
+      },
+      "createdAt": {
+        "$date": "2025-11-14T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000004"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2025-12-03",
+        "category": "food",
+        "amount": 189.99,
+        "petid": "",
+        "description": "Karma sucha 12 kg"
+      },
+      "createdAt": {
+        "$date": "2025-12-03T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000005"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2025-12-05",
+        "category": "food",
+        "amount": 64.5,
+        "petid": "665f1b000000000000000002",
+        "description": "Karma mokra dla Mruczka"
+      },
+      "createdAt": {
+        "$date": "2025-12-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000006"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-01-03",
+        "category": "food",
+        "amount": 189.99,
+        "petid": "",
+        "description": "Karma sucha 12 kg"
+      },
+      "createdAt": {
+        "$date": "2026-01-03T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000007"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-01-05",
+        "category": "food",
+        "amount": 64.5,
+        "petid": "665f1b000000000000000002",
+        "description": "Karma mokra dla Mruczka"
+      },
+      "createdAt": {
+        "$date": "2026-01-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000008"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-01-10",
+        "category": "vet",
+        "amount": 180,
+        "petid": "665f1b000000000000000001",
+        "description": "Wizyta kontrolna"
+      },
+      "createdAt": {
+        "$date": "2026-01-10T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000009"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-02-03",
+        "category": "food",
+        "amount": 189.99,
+        "petid": "",
+        "description": "Karma sucha 12 kg"
+      },
+      "createdAt": {
+        "$date": "2026-02-03T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000010"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-02-05",
+        "category": "food",
+        "amount": 64.5,
+        "petid": "665f1b000000000000000002",
+        "description": "Karma mokra dla Mruczka"
+      },
+      "createdAt": {
+        "$date": "2026-02-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000011"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-02-14",
+        "category": "accessories",
+        "amount": 43.58,
+        "petid": "665f1b000000000000000001",
+        "description": "Zabawki / smycz"
+      },
+      "createdAt": {
+        "$date": "2026-02-14T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000012"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-03-03",
+        "category": "food",
+        "amount": 189.99,
+        "petid": "",
+        "description": "Karma sucha 12 kg"
+      },
+      "createdAt": {
+        "$date": "2026-03-03T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000013"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-03-05",
+        "category": "food",
+        "amount": 64.5,
+        "petid": "665f1b000000000000000002",
+        "description": "Karma mokra dla Mruczka"
+      },
+      "createdAt": {
+        "$date": "2026-03-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000014"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-04-03",
+        "category": "food",
+        "amount": 189.99,
+        "petid": "",
+        "description": "Karma sucha 12 kg"
+      },
+      "createdAt": {
+        "$date": "2026-04-03T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000015"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-04-05",
+        "category": "food",
+        "amount": 64.5,
+        "petid": "665f1b000000000000000002",
+        "description": "Karma mokra dla Mruczka"
+      },
+      "createdAt": {
+        "$date": "2026-04-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000016"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-05-03",
+        "category": "food",
+        "amount": 189.99,
+        "petid": "",
+        "description": "Karma sucha 12 kg"
+      },
+      "createdAt": {
+        "$date": "2026-05-03T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000017"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-05-05",
+        "category": "food",
+        "amount": 64.5,
+        "petid": "665f1b000000000000000002",
+        "description": "Karma mokra dla Mruczka"
+      },
+      "createdAt": {
+        "$date": "2026-05-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000018"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-05-14",
+        "category": "accessories",
+        "amount": 88.58,
+        "petid": "665f1b000000000000000001",
+        "description": "Zabawki / smycz"
+      },
+      "createdAt": {
+        "$date": "2026-05-14T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000019"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-05-18",
+        "category": "grooming",
+        "amount": 150,
+        "petid": "665f1b000000000000000001",
+        "description": "Strzyżenie"
+      },
+      "createdAt": {
+        "$date": "2026-05-18T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000020"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-06-03",
+        "category": "food",
+        "amount": 189.99,
+        "petid": "",
+        "description": "Karma sucha 12 kg"
+      },
+      "createdAt": {
+        "$date": "2026-06-03T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000021"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-06-05",
+        "category": "food",
+        "amount": 64.5,
+        "petid": "665f1b000000000000000002",
+        "description": "Karma mokra dla Mruczka"
+      },
+      "createdAt": {
+        "$date": "2026-06-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000022"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-06-10",
+        "category": "vet",
+        "amount": 320,
+        "petid": "665f1b000000000000000002",
+        "description": "Wizyta kontrolna"
+      },
+      "createdAt": {
+        "$date": "2026-06-10T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000023"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-07-03",
+        "category": "food",
+        "amount": 189.99,
+        "petid": "",
+        "description": "Karma sucha 12 kg"
+      },
+      "createdAt": {
+        "$date": "2026-07-03T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000024"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-07-05",
+        "category": "food",
+        "amount": 64.5,
+        "petid": "665f1b000000000000000002",
+        "description": "Karma mokra dla Mruczka"
+      },
+      "createdAt": {
+        "$date": "2026-07-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000025"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-08-03",
+        "category": "food",
+        "amount": 189.99,
+        "petid": "",
+        "description": "Karma sucha 12 kg"
+      },
+      "createdAt": {
+        "$date": "2026-08-03T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000026"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-08-05",
+        "category": "food",
+        "amount": 64.5,
+        "petid": "665f1b000000000000000002",
+        "description": "Karma mokra dla Mruczka"
+      },
+      "createdAt": {
+        "$date": "2026-08-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000027"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-08-14",
+        "category": "accessories",
+        "amount": 36.52,
+        "petid": "665f1b000000000000000001",
+        "description": "Zabawki / smycz"
+      },
+      "createdAt": {
+        "$date": "2026-08-14T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000028"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-09-03",
+        "category": "food",
+        "amount": 189.99,
+        "petid": "",
+        "description": "Karma sucha 12 kg"
+      },
+      "createdAt": {
+        "$date": "2026-09-03T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000029"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-09-05",
+        "category": "food",
+        "amount": 64.5,
+        "petid": "665f1b000000000000000002",
+        "description": "Karma mokra dla Mruczka"
+      },
+      "createdAt": {
+        "$date": "2026-09-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000030"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-10-03",
+        "category": "food",
+        "amount": 189.99,
+        "petid": "",
+        "description": "Karma sucha 12 kg"
+      },
+      "createdAt": {
+        "$date": "2026-10-03T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000031"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-10-05",
+        "category": "food",
+        "amount": 64.5,
+        "petid": "665f1b000000000000000002",
+        "description": "Karma mokra dla Mruczka"
+      },
+      "createdAt": {
+        "$date": "2026-10-05T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000032"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-10-10",
+        "category": "vet",
+        "amount": 250,
+        "petid": "665f1b000000000000000001",
+        "description": "Wizyta kontrolna"
+      },
+      "createdAt": {
+        "$date": "2026-10-10T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000033"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-10-18",
+        "category": "grooming",
+        "amount": 150,
+        "petid": "665f1b000000000000000001",
+        "description": "Strzyżenie"
+      },
+      "createdAt": {
+        "$date": "2026-10-18T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000034"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-10-04",
+        "category": "medicine",
+        "amount": 86.4,
+        "petid": "665f1b000000000000000002",
+        "description": "Synulox – antybiotyk"
+      },
+      "createdAt": {
+        "$date": "2026-10-04T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000035"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000001",
+        "date": "2026-01-20",
+        "category": "insurance",
+        "amount": 420,
+        "petid": "665f1b000000000000000001",
+        "description": "Ubezpieczenie roczne"
+      },
+      "createdAt": {
+        "$date": "2026-01-20T12:00:00.000Z"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "665f23000000000000000036"
+      },
+      "expense": {
+        "userid": "665f1a000000000000000002",
+        "date": "2026-10-02",
+        "category": "food",
+        "amount": 159,
+        "petid": "665f1b000000000000000003",
+        "description": "Karma"
+      },
+      "createdAt": {
+        "$date": "2026-10-02T12:00:00.000Z"
+      }
+    }
   ]
 }

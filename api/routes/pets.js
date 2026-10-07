@@ -171,12 +171,18 @@ router.delete('/:id', asyncHandler(async (req, res) => {
   const id = parseId(req, res)
   if (!id) { return }
   const pets = await loadPetsCollection()
+  const deleted = await pets.findOne({ _id: id, 'pet.userid': req.userId }, { projection: { 'pet.petname': 1 } })
   const result = await pets.deleteOne({ _id: id, 'pet.userid': req.userId })
   if (result.deletedCount) {
-    const [notes, events, treatments, weights, medications, doses, contacts] = await Promise.all(
-      ['notes', 'events', 'treatments', 'weights', 'medications', 'medicationDoses', 'contacts'].map(getCollection)
+    const [notes, events, treatments, weights, medications, doses, contacts, expenses] = await Promise.all(
+      ['notes', 'events', 'treatments', 'weights', 'medications', 'medicationDoses', 'contacts', 'expenses'].map(getCollection)
     )
     await Promise.all([
+      // expenses stay in the totals - they become general, remembering the pet's name
+      expenses.updateMany(
+        { 'expense.petid': req.params.id },
+        { $set: { 'expense.petid': '', 'expense.deletedPetName': deleted.pet.petname } }
+      ),
       // contacts stay (a vet is still a vet) - just unlinked from this pet
       contacts.updateMany({ 'contact.petids': req.params.id }, { $pull: { 'contact.petids': req.params.id } }),
       medications.deleteMany({ 'medication.petid': req.params.id }),

@@ -33,6 +33,13 @@ export default $axios => ({
     update: (id, contact) => $axios.$post(`/api/contacts/${id}`, { contact }),
     remove: id => $axios.$delete(`/api/contacts/${id}`)
   },
+  expenses: {
+    list: (month, petid) => $axios.$get('/api/expenses', { params: { month, petid } }),
+    summary: (to, months, petid) => $axios.$get('/api/expenses/summary', { params: { to, months, petid } }),
+    create: expense => $axios.$post('/api/expenses', { expense }),
+    update: (id, expense) => $axios.$post(`/api/expenses/${id}`, { expense }),
+    remove: id => $axios.$delete(`/api/expenses/${id}`)
+  },
   account: {
     updateEmail: email => $axios.$post('/api/account/email', { email }),
     changePassword: (currentPassword, newPassword) => $axios.$post('/api/account/password', { currentPassword, newPassword }),
