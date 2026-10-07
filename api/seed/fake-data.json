@@ -152,7 +152,8 @@
       "note": {
         "date": "2026-10-15",
         "event": "Weterynarz – szczepienie Azora",
-        "userid": "665f1a000000000000000001"
+        "userid": "665f1a000000000000000001",
+        "petid": "665f1b000000000000000001"
       }
     },
     {
@@ -172,7 +173,8 @@
       "note": {
         "date": "2026-10-18",
         "event": "Kontrola łapy Burka",
-        "userid": "665f1a000000000000000002"
+        "userid": "665f1a000000000000000002",
+        "petid": "665f1b000000000000000003"
       }
     }
   ]

@@ -52,67 +52,74 @@
         </v-row>
       </v-card>
 
-      <h2 class="text-h5 mb-2">
-        Notatki
-      </h2>
-      <v-alert v-if="error" type="error" dense dismissible>
-        {{ error }}
-      </v-alert>
+      <v-row>
+        <v-col cols="12" md="7">
+          <h2 class="text-h5 mb-2">
+            Notatki
+          </h2>
+          <v-alert v-if="error" type="error" dense dismissible>
+            {{ error }}
+          </v-alert>
 
-      <v-tabs v-model="tab" grow>
-        <v-tab v-for="t in noteTypes" :key="t.value">
-          {{ t.label }} ({{ notesOfType(t.value).length }})
-        </v-tab>
-      </v-tabs>
+          <v-tabs v-model="tab" grow>
+            <v-tab v-for="t in noteTypes" :key="t.value">
+              {{ t.label }} ({{ notesOfType(t.value).length }})
+            </v-tab>
+          </v-tabs>
 
-      <v-card flat class="pa-4">
-        <v-form @submit.prevent="addNote">
-          <v-textarea
-            v-model="newNote"
-            :label="`Nowa notatka – ${activeType.label.toLowerCase()}`"
-            rows="2"
-            auto-grow
-          />
-          <v-btn
-            :disabled="!newNote.trim()"
-            :loading="savingNote"
-            type="submit"
-            color="primary"
-          >
-            Dodaj notatkę
-          </v-btn>
-        </v-form>
-
-        <v-text-field
-          v-model="search"
-          class="mt-6"
-          label="Szukaj w notatkach"
-          :prepend-inner-icon="$icons.mdiMagnify"
-          clearable
-          dense
-        />
-
-        <p v-if="!visibleNotes.length" class="mt-2">
-          {{ search ? 'Brak notatek pasujących do wyszukiwania.' : 'Brak notatek w tej kategorii.' }}
-        </p>
-        <v-list>
-          <v-list-item v-for="n in visibleNotes" :key="n._id">
-            <v-list-item-content>
-              <v-list-item-title class="text-wrap pre-line">
-                {{ n.note.content }}
-              </v-list-item-title>
-              <v-list-item-subtitle v-if="n.note.createdAt">
-                {{ new Date(n.note.createdAt).toLocaleString('pl-PL') }}
-              </v-list-item-subtitle>
-            </v-list-item-content>
-            <v-list-item-action>
-              <v-btn icon title="Usuń notatkę" @click="deleteNote(n._id)">
-                <v-icon>{{ $icons.mdiDelete }}</v-icon>
+          <v-card flat class="pa-4">
+            <v-form @submit.prevent="addNote">
+              <v-textarea
+                v-model="newNote"
+                :label="`Nowa notatka – ${activeType.label.toLowerCase()}`"
+                rows="2"
+                auto-grow
+              />
+              <v-btn
+                :disabled="!newNote.trim()"
+                :loading="savingNote"
+                type="submit"
+                color="primary"
+              >
+                Dodaj notatkę
               </v-btn>
-            </v-list-item-action>
-          </v-list-item>
-        </v-list>
-      </v-card>
+            </v-form>
+
+            <v-text-field
+              v-model="search"
+              class="mt-6"
+              label="Szukaj w notatkach"
+              :prepend-inner-icon="$icons.mdiMagnify"
+              clearable
+              dense
+            />
+
+            <p v-if="!visibleNotes.length" class="mt-2">
+              {{ search ? 'Brak notatek pasujących do wyszukiwania.' : 'Brak notatek w tej kategorii.' }}
+            </p>
+            <v-list>
+              <v-list-item v-for="n in visibleNotes" :key="n._id">
+                <v-list-item-content>
+                  <v-list-item-title class="text-wrap pre-line">
+                    {{ n.note.content }}
+                  </v-list-item-title>
+                  <v-list-item-subtitle v-if="n.note.createdAt">
+                    {{ new Date(n.note.createdAt).toLocaleString('pl-PL') }}
+                  </v-list-item-subtitle>
+                </v-list-item-content>
+                <v-list-item-action>
+                  <v-btn icon title="Usuń notatkę" @click="deleteNote(n._id)">
+                    <v-icon>{{ $icons.mdiDelete }}</v-icon>
+                  </v-btn>
+                </v-list-item-action>
+              </v-list-item>
+            </v-list>
+          </v-card>
+        </v-col>
+        <v-col cols="12" md="5">
+          <EventsCalendar :pet-id="petId" />
+        </v-col>
+      </v-row>
     </template>
 
     <v-dialog v-model="editDialog" max-width="500">

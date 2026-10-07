@@ -157,15 +157,18 @@ router.post('/:id', asyncHandler(async (req, res) => {
   res.sendStatus(200)
 }))
 
-// delete pet together with its notes
+// delete pet together with its notes and events
 router.delete('/:id', asyncHandler(async (req, res) => {
   const id = parseId(req, res)
   if (!id) { return }
   const pets = await loadPetsCollection()
   const result = await pets.deleteOne({ _id: id, 'pet.userid': req.userId })
   if (result.deletedCount) {
-    const notes = await getCollection('notes')
-    await notes.deleteMany({ 'note.petid': req.params.id })
+    const [notes, events] = await Promise.all([getCollection('notes'), getCollection('events')])
+    await Promise.all([
+      notes.deleteMany({ 'note.petid': req.params.id }),
+      events.deleteMany({ 'note.petid': req.params.id })
+    ])
   }
   res.sendStatus(result.deletedCount ? 200 : 404)
 }))

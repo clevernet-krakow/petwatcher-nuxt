@@ -20,7 +20,7 @@ export default $axios => ({
     remove: id => $axios.$delete(`/api/notes/${id}`)
   },
   events: {
-    list: () => $axios.$get('/api/events'),
+    list: petid => $axios.$get('/api/events', { params: { petid } }),
     create: event => $axios.$post('/api/events', { event }),
     remove: id => $axios.$delete(`/api/events/${id}`)
   }

@@ -1,21 +1,12 @@
 const express = require('express')
-const { ObjectId } = require('mongodb')
 const { getCollection } = require('../db')
+const { isOwnPet } = require('../ownership')
 const { asyncHandler, parseId, pickStrings } = require('../utils')
 const router = express.Router()
 
 const NOTE_TYPES = ['medical', 'food care', 'rest']
 
 const loadNotesCollection = () => getCollection('notes')
-
-// notes belong to pets - a user may only touch notes of their own pets
-async function isOwnPet (petid, userId) {
-  if (!ObjectId.isValid(petid)) {
-    return false
-  }
-  const pets = await getCollection('pets')
-  return !!(await pets.findOne({ _id: new ObjectId(petid), 'pet.userid': userId }, { projection: { _id: 1 } }))
-}
 
 // get notes of one pet (?petid=)
 router.get('/', asyncHandler(async (req, res) => {

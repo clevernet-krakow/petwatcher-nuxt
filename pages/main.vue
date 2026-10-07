@@ -50,7 +50,7 @@
       </v-col>
 
       <v-col cols="12" md="5">
-        <EventsCalendar />
+        <EventsCalendar :pets="pets" />
       </v-col>
     </v-row>
 
