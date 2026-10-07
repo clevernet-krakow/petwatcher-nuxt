@@ -52,17 +52,11 @@
         </v-row>
       </v-card>
 
-      <v-row>
-        <v-col cols="12" lg="7">
-          <TreatmentsCard :pet-id="petId" :pet-kind="pet.petkind || ''" @changed="$refs.calendar.getEventsList()" />
-        </v-col>
-        <v-col cols="12" lg="5">
-          <WeightCard :pet-id="petId" @changed="fetchPet" />
-        </v-col>
-      </v-row>
-
+      <!-- two independent columns, so a tall card on one side leaves no gap on the other -->
       <v-row>
         <v-col cols="12" md="7">
+          <TreatmentsCard :pet-id="petId" :pet-kind="pet.petkind || ''" @changed="$refs.calendar.getEventsList()" />
+
           <h2 class="text-h5 mb-2">
             Notatki
           </h2>
@@ -165,6 +159,7 @@
           </v-card>
         </v-col>
         <v-col cols="12" md="5">
+          <WeightCard :pet-id="petId" @changed="fetchPet" />
           <EventsCalendar ref="calendar" :pet-id="petId" />
         </v-col>
       </v-row>
