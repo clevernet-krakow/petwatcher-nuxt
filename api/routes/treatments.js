@@ -34,7 +34,12 @@ async function parseTreatment (input, userId) {
   return { treatment: { ...t, userid: userId } }
 }
 
-const reminderText = t => `${TYPE_LABELS[t.type]}: ${t.name} – kolejna dawka`
+// "Szczepienie: Wścieklizna – kolejna dawka"; "Odrobaczanie – kolejna dawka" when the name repeats the type
+const reminderText = (t) => {
+  const label = TYPE_LABELS[t.type]
+  const what = t.name.toLowerCase() === label.toLowerCase() ? label : `${label}: ${t.name}`
+  return `${what} – kolejna dawka`
+}
 
 // Only the latest dose of a given treatment (same pet, type and name) has a calendar
 // reminder - earlier doses are fulfilled. Recomputed after every change in the group,

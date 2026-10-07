@@ -33,7 +33,7 @@
             <td class="py-2">
               <div>{{ t.treatment.name }}</div>
               <div class="text-caption">
-                {{ typeLabel(t.treatment.type) }}<span v-if="t.treatment.notes"> · {{ t.treatment.notes }}</span>
+                {{ [sameAsType(t.treatment) ? '' : typeLabel(t.treatment.type), t.treatment.notes].filter(Boolean).join(' · ') }}
               </div>
             </td>
             <td>{{ formatDate(t.treatment.date) }}</td>
@@ -188,6 +188,9 @@ export default {
     formatDate,
     formatRelativeDay,
     typeLabel: treatmentTypeLabel,
+    sameAsType (treatment) {
+      return treatment.name.toLowerCase() === treatmentTypeLabel(treatment.type).toLowerCase()
+    },
     required (v) {
       return !!(v && String(v).trim()) || 'Pole wymagane'
     },
