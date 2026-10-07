@@ -71,6 +71,9 @@ typings/
 # Nuxt generate
 dist
 
+# Local development database (npm run dev:local)
+.data
+
 # vuepress build output
 .vuepress/dist
 
