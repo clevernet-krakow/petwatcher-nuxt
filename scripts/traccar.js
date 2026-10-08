@@ -11,26 +11,13 @@ const fs = require('fs')
 const path = require('path')
 const { execSync, spawn } = require('child_process')
 const { request } = require('../api/http')
+const { loadEnv } = require('./load-env')
 
 const VERSION = '6.16.0'
 const ROOT = path.join(__dirname, '..', '.traccar')
 const APP = path.join(ROOT, 'app')
 const WEB_PORT = 8082
 const OSMAND_PORT = 5055
-
-function loadEnv () {
-  const envFile = path.join(__dirname, '..', '.env')
-  const env = {}
-  if (fs.existsSync(envFile)) {
-    for (const line of fs.readFileSync(envFile, 'utf-8').split('\n')) {
-      const m = /^([A-Z_]+)=(.*)$/.exec(line.trim())
-      if (m) {
-        env[m[1]] = m[2].replace(/^["']|["']$/g, '')
-      }
-    }
-  }
-  return { ...env, ...process.env }
-}
 
 // The Linux release is a self-extracting installer (makeself) that wants root and installs
 // to /opt; we only need its files, so the gzip payload is extracted into .traccar/app.

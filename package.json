@@ -9,6 +9,7 @@
     "dev:fake": "node scripts/dev-fake-db.js",
     "traccar": "node scripts/traccar.js",
     "gps:sim": "node scripts/gps-simulator.js",
+    "gps:sim:auto": "node scripts/gps-simulator.js --auto",
     "build": "nuxt build",
     "start": "nuxt start",
     "generate": "nuxt generate",
