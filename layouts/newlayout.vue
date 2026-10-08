@@ -27,7 +27,7 @@
         <span class="d-none d-sm-inline">Kontakty</span>
       </v-btn>
       <v-btn text to="/account" title="Konto" class="px-2 px-sm-3">
-        <UserAvatar :avatar="user.avatar" :size="28" :class="{ 'mr-2': wide }" />
+        <UserAvatar :avatar="user.avatar" :login="user.login" :size="28" :class="{ 'mr-2': wide }" />
         <span class="d-none d-sm-inline">{{ user.login }}</span>
       </v-btn>
       <v-btn text title="Wyloguj" class="px-2 px-sm-4" @click="logOut">

@@ -1,7 +1,7 @@
 <template>
   <div>
     <h1 class="text-h4 mb-4 d-flex align-center">
-      <UserAvatar :avatar="user.avatar" :size="48" class="mr-3" />
+      <UserAvatar :avatar="user.avatar" :login="user.login" :size="48" class="mr-3" />
       Cześć, {{ user.login }}!
     </h1>
 

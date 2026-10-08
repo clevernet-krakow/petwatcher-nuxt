@@ -1,0 +1,422 @@
+{
+  "styles": [
+    {
+      "value": "icon",
+      "text": "Ikona"
+    },
+    {
+      "value": "gradient",
+      "text": "Gradient"
+    },
+    {
+      "value": "outline",
+      "text": "Kontur"
+    },
+    {
+      "value": "emoji",
+      "text": "Emoji"
+    },
+    {
+      "value": "pixel",
+      "text": "Pixel-art"
+    },
+    {
+      "value": "initials",
+      "text": "Inicjały"
+    }
+  ],
+  "icons": [
+    {
+      "value": "paw",
+      "icon": "mdiPaw",
+      "text": "Łapa"
+    },
+    {
+      "value": "dog",
+      "icon": "mdiDog",
+      "text": "Pies"
+    },
+    {
+      "value": "cat",
+      "icon": "mdiCat",
+      "text": "Kot"
+    },
+    {
+      "value": "rabbit",
+      "icon": "mdiRabbit",
+      "text": "Królik"
+    },
+    {
+      "value": "rodent",
+      "icon": "mdiRodent",
+      "text": "Gryzoń"
+    },
+    {
+      "value": "horse",
+      "icon": "mdiHorseVariant",
+      "text": "Koń"
+    },
+    {
+      "value": "bird",
+      "icon": "mdiBird",
+      "text": "Ptak"
+    },
+    {
+      "value": "owl",
+      "icon": "mdiOwl",
+      "text": "Sowa"
+    },
+    {
+      "value": "duck",
+      "icon": "mdiDuck",
+      "text": "Kaczka"
+    },
+    {
+      "value": "penguin",
+      "icon": "mdiPenguin",
+      "text": "Pingwin"
+    },
+    {
+      "value": "fish",
+      "icon": "mdiFish",
+      "text": "Ryba"
+    },
+    {
+      "value": "dolphin",
+      "icon": "mdiDolphin",
+      "text": "Delfin"
+    },
+    {
+      "value": "turtle",
+      "icon": "mdiTurtle",
+      "text": "Żółw"
+    },
+    {
+      "value": "snake",
+      "icon": "mdiSnake",
+      "text": "Wąż"
+    },
+    {
+      "value": "panda",
+      "icon": "mdiPanda",
+      "text": "Panda"
+    },
+    {
+      "value": "koala",
+      "icon": "mdiKoala",
+      "text": "Koala"
+    },
+    {
+      "value": "elephant",
+      "icon": "mdiElephant",
+      "text": "Słoń"
+    },
+    {
+      "value": "pig",
+      "icon": "mdiPig",
+      "text": "Świnka"
+    },
+    {
+      "value": "cow",
+      "icon": "mdiCow",
+      "text": "Krowa"
+    },
+    {
+      "value": "bee",
+      "icon": "mdiBee",
+      "text": "Pszczoła"
+    },
+    {
+      "value": "butterfly",
+      "icon": "mdiButterfly",
+      "text": "Motyl"
+    },
+    {
+      "value": "ladybug",
+      "icon": "mdiLadybug",
+      "text": "Biedronka"
+    }
+  ],
+  "emoji": [
+    "🐶",
+    "🐱",
+    "🐭",
+    "🐹",
+    "🐰",
+    "🦊",
+    "🐻",
+    "🐼",
+    "🐨",
+    "🐯",
+    "🦁",
+    "🐮",
+    "🐷",
+    "🐸",
+    "🐵",
+    "🐔",
+    "🐧",
+    "🦉",
+    "🦄",
+    "🐴",
+    "🐢",
+    "🐙",
+    "🐠",
+    "🐬",
+    "🦋",
+    "🐝",
+    "🦔",
+    "🦜",
+    "🐾",
+    "🦮"
+  ],
+  "sprites": {
+    "dog": {
+      "text": "Pies",
+      "colors": {
+        "a": "#d7a86e",
+        "b": "#3e2723",
+        "c": "#f48fb1",
+        "d": "#8d6e63"
+      },
+      "rows": [
+        "............",
+        ".dd......dd.",
+        ".dda....add.",
+        ".ddaaaaaadd.",
+        "..aaaaaaaa..",
+        "..abaaaaba..",
+        "..aaaaaaaa..",
+        "..aaabbaaa..",
+        "...aaaaaa...",
+        "....acca....",
+        ".....cc.....",
+        "............"
+      ]
+    },
+    "cat": {
+      "text": "Kot",
+      "colors": {
+        "a": "#ffb74d",
+        "b": "#263238",
+        "c": "#f48fb1",
+        "d": "#e65100"
+      },
+      "rows": [
+        "............",
+        ".a........a.",
+        ".ac......ca.",
+        ".aaaaaaaaaa.",
+        ".adaaddaada.",
+        ".abbaaaabba.",
+        ".aaaaaaaaaa.",
+        ".aaaaccaaaa.",
+        ".daaaaaaaad.",
+        "..aaaaaaaa..",
+        "...aaaaaa...",
+        "............"
+      ]
+    },
+    "rabbit": {
+      "text": "Królik",
+      "colors": {
+        "a": "#eceff1",
+        "b": "#37474f",
+        "c": "#f48fb1",
+        "d": "#b0bec5"
+      },
+      "rows": [
+        "...a....a...",
+        "..aca..aca..",
+        "..aca..aca..",
+        "..aca..aca..",
+        "..aaaaaaaa..",
+        ".aaaaaaaaaa.",
+        ".aabaaaabaa.",
+        ".aaaaccaaaa.",
+        ".daaaaaaaad.",
+        "..aaaaaaaa..",
+        "...aaaaaa...",
+        "............"
+      ]
+    },
+    "bear": {
+      "text": "Miś",
+      "colors": {
+        "a": "#8d6e63",
+        "b": "#212121",
+        "c": "#d7ccc8",
+        "d": "#5d4037"
+      },
+      "rows": [
+        "............",
+        ".dd......dd.",
+        ".dcd....dcd.",
+        ".ddaaaaaadd.",
+        "..aaaaaaaa..",
+        "..abaaaaba..",
+        "..aaacccaa..",
+        "..aaccbcca..",
+        "..aaacccaa..",
+        "...aaaaaa...",
+        "............",
+        "............"
+      ]
+    },
+    "fish": {
+      "text": "Ryba",
+      "colors": {
+        "a": "#ff8f00",
+        "b": "#212121",
+        "c": "#ffffff",
+        "d": "#e65100"
+      },
+      "rows": [
+        "............",
+        "............",
+        "....aaaa....",
+        "..aaaaaaa..d",
+        ".acbaaaaaadd",
+        ".aaaadaaaddd",
+        ".aaaadaaaadd",
+        "..aaaaaaa..d",
+        "....aaaa....",
+        "............",
+        "............",
+        "............"
+      ]
+    },
+    "frog": {
+      "text": "Żaba",
+      "colors": {
+        "a": "#66bb6a",
+        "b": "#212121",
+        "c": "#ffffff",
+        "d": "#e57373"
+      },
+      "rows": [
+        "............",
+        "..cc....cc..",
+        ".cbbc..cbbc.",
+        ".cbbc..cbbc.",
+        ".aaaaaaaaaa.",
+        "aaaaaaaaaaaa",
+        "aaaaaaaaaaaa",
+        "aaddddddddaa",
+        ".aaaaaaaaaa.",
+        "..aaaaaaaa..",
+        "............",
+        "............"
+      ]
+    },
+    "chick": {
+      "text": "Kurczak",
+      "colors": {
+        "a": "#fdd835",
+        "b": "#212121",
+        "c": "#ff7043",
+        "d": "#f9a825"
+      },
+      "rows": [
+        "............",
+        ".....aa.....",
+        "....aaaa....",
+        "...aaaaaa...",
+        "...abaaba...",
+        "...aaccaa...",
+        "..daaccaad..",
+        ".ddaaaaaadd.",
+        "..aaaaaaaa..",
+        "...aaaaaa...",
+        "....c..c....",
+        "...cc..cc..."
+      ]
+    },
+    "ghost": {
+      "text": "Duszek",
+      "colors": {
+        "a": "#f5f5f5",
+        "b": "#263238",
+        "c": "#f48fb1",
+        "d": "#cfd8dc"
+      },
+      "rows": [
+        "............",
+        "....aaaa....",
+        "...aaaaaa...",
+        "..aaaaaaaa..",
+        "..abbaabba..",
+        "..abbaabba..",
+        "..aaaaaaaa..",
+        "..acaaaaca..",
+        "..aaaaaaaa..",
+        "..aaaaaaaa..",
+        "..a.aa.aa.a.",
+        "............"
+      ]
+    }
+  },
+  "colors": [
+    "#1976D2",
+    "#00897B",
+    "#43A047",
+    "#F9A825",
+    "#EF6C00",
+    "#E53935",
+    "#D81B60",
+    "#8E24AA",
+    "#5E35B1",
+    "#6D4C41",
+    "#546E7A",
+    "#263238"
+  ],
+  "gradients": {
+    "sunset": [
+      "#f12711",
+      "#f5af19"
+    ],
+    "ocean": [
+      "#2193b0",
+      "#6dd5ed"
+    ],
+    "forest": [
+      "#134e5e",
+      "#71b280"
+    ],
+    "berry": [
+      "#8e2de2",
+      "#4a00e0"
+    ],
+    "candy": [
+      "#ec008c",
+      "#fc6767"
+    ],
+    "aurora": [
+      "#00c9ff",
+      "#92fe9d"
+    ],
+    "night": [
+      "#0f2027",
+      "#2c5364"
+    ],
+    "flame": [
+      "#ff416c",
+      "#ff4b2b"
+    ],
+    "lime": [
+      "#56ab2f",
+      "#a8e063"
+    ],
+    "royal": [
+      "#141e30",
+      "#243b55"
+    ],
+    "peach": [
+      "#ed4264",
+      "#ffb88c"
+    ],
+    "sky": [
+      "#4776e6",
+      "#8e54e9"
+    ]
+  }
+}

@@ -102,40 +102,52 @@
           <v-card-title>
             Avatar
             <v-spacer />
-            <UserAvatar :avatar="avatarDraft" :size="56" />
+            <UserAvatar :avatar="avatarDraft" :login="user.login" :size="64" />
           </v-card-title>
           <v-card-text>
+            <v-chip-group v-model="avatarDraft.style" mandatory active-class="primary--text" class="mb-2" @change="onStyleChange">
+              <v-chip v-for="st in avatarStyles" :key="st.value" :value="st.value" small outlined>
+                {{ st.text }}
+              </v-chip>
+            </v-chip-group>
+
+            <template v-if="avatarDraft.style !== 'initials'">
+              <div class="text-caption mb-1">
+                {{ avatarDraft.style === 'emoji' ? 'Emoji' : avatarDraft.style === 'pixel' ? 'Postać' : 'Zwierzak' }}
+              </div>
+              <div class="avatar-grid mb-3">
+                <button
+                  v-for="opt in valueOptions"
+                  :key="opt.value"
+                  type="button"
+                  class="avatar-option"
+                  :class="{ selected: avatarDraft.value === opt.value }"
+                  :title="opt.text"
+                  @click="avatarDraft = { ...avatarDraft, value: opt.value }"
+                >
+                  <UserAvatar :avatar="{ ...avatarDraft, value: opt.value }" :login="user.login" :size="36" />
+                </button>
+              </div>
+            </template>
+            <p v-else class="text-body-2">
+              Pierwsza litera Twojego loginu: <strong>{{ (user.login || '?').charAt(0).toUpperCase() }}</strong>
+            </p>
+
             <div class="text-caption mb-1">
-              Zwierzak
-            </div>
-            <div class="avatar-grid mb-3">
-              <v-btn
-                v-for="a in avatarIcons"
-                :key="a.value"
-                :title="a.text"
-                :outlined="avatarDraft.icon === a.value"
-                :color="avatarDraft.icon === a.value ? 'primary' : undefined"
-                icon
-                @click="avatarDraft = { ...avatarDraft, icon: a.value }"
-              >
-                <v-icon>{{ $icons[a.icon] }}</v-icon>
-              </v-btn>
-            </div>
-            <div class="text-caption mb-1">
-              Kolor
+              {{ avatarDraft.style === 'gradient' ? 'Gradient' : avatarDraft.style === 'outline' ? 'Kolor' : 'Tło' }}
             </div>
             <div class="d-flex flex-wrap mb-3">
               <button
-                v-for="c in avatarColors"
-                :key="c"
+                v-for="c in colorOptions"
+                :key="c.value"
                 type="button"
                 class="color-dot"
-                :class="{ selected: avatarDraft.color === c }"
-                :style="{ background: c }"
-                :title="c"
-                @click="avatarDraft = { ...avatarDraft, color: c }"
+                :class="{ selected: avatarDraft.color === c.value }"
+                :style="{ background: c.css }"
+                :title="c.value"
+                @click="avatarDraft = { ...avatarDraft, color: c.value }"
               >
-                <v-icon v-if="avatarDraft.color === c" small dark>
+                <v-icon v-if="avatarDraft.color === c.value" small dark>
                   {{ $icons.mdiCheck }}
                 </v-icon>
               </button>
@@ -205,7 +217,7 @@
 
 <script>
 import { clearSession, setSession } from '~/utils/session'
-import { AVATAR_COLORS, AVATAR_ICONS, DEFAULT_AVATAR } from '~/utils/avatars'
+import { AVATAR_COLORS, AVATAR_EMOJI, AVATAR_GRADIENTS, AVATAR_ICONS, AVATAR_SPRITES, AVATAR_STYLES, DEFAULT_AVATAR, defaultsFor, gradientCss, normalizeAvatar } from '~/utils/avatars'
 
 // keep in sync with api/users.js
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -234,8 +246,7 @@ export default {
       savingPassword: false,
       passwordMessage: null,
 
-      avatarIcons: AVATAR_ICONS,
-      avatarColors: AVATAR_COLORS,
+      avatarStyles: AVATAR_STYLES,
       avatarDraft: { ...DEFAULT_AVATAR },
       savingAvatar: false,
       avatarMessage: null,
@@ -251,8 +262,24 @@ export default {
   },
   computed: {
     avatarUnchanged () {
-      const saved = this.user.avatar || DEFAULT_AVATAR
-      return saved.icon === this.avatarDraft.icon && saved.color === this.avatarDraft.color
+      const saved = normalizeAvatar(this.user.avatar)
+      return ['style', 'value', 'color'].every(k => saved[k] === this.avatarDraft[k])
+    },
+    // what can be picked for the current style
+    valueOptions () {
+      switch (this.avatarDraft.style) {
+        case 'emoji':
+          return AVATAR_EMOJI.map(e => ({ value: e, text: e }))
+        case 'pixel':
+          return Object.entries(AVATAR_SPRITES).map(([value, s]) => ({ value, text: s.text }))
+        default:
+          return AVATAR_ICONS
+      }
+    },
+    colorOptions () {
+      return this.avatarDraft.style === 'gradient'
+        ? Object.keys(AVATAR_GRADIENTS).map(value => ({ value, css: gradientCss(value) }))
+        : AVATAR_COLORS.map(value => ({ value, css: value }))
     }
   },
   watch: {
@@ -267,7 +294,7 @@ export default {
     try {
       this.user = await this.$api.auth.me()
       this.email = this.user.email
-      this.avatarDraft = { ...(this.user.avatar || DEFAULT_AVATAR) }
+      this.avatarDraft = { ...normalizeAvatar(this.user.avatar) }
     } catch (e) {
       this.loadError = 'Nie udało się pobrać danych konta'
     } finally {
@@ -283,6 +310,20 @@ export default {
     },
     passwordRule (v) {
       return (v || '').length >= MIN_PASSWORD_LENGTH || `Co najmniej ${MIN_PASSWORD_LENGTH} znaków`
+    },
+    // keep the animal when switching between icon styles, pick sensible defaults otherwise
+    onStyleChange (style) {
+      const iconStyles = ['icon', 'outline', 'gradient']
+      const keepIcon = iconStyles.includes(style) && AVATAR_ICONS.some(i => i.value === this.avatarDraft.value)
+      const defaults = defaultsFor(style)
+      this.avatarDraft = {
+        style,
+        value: keepIcon ? this.avatarDraft.value : defaults.value,
+        color: (style === 'gradient') === (this.colorIsGradient()) ? this.avatarDraft.color : defaults.color
+      }
+    },
+    colorIsGradient () {
+      return Object.keys(AVATAR_GRADIENTS).includes(this.avatarDraft.color)
     },
     async saveAvatar () {
       this.savingAvatar = true
@@ -346,8 +387,22 @@ export default {
 <style scoped>
 .avatar-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 6px;
+}
+
+.avatar-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.avatar-option.selected {
+  border-color: var(--v-primary-base, #1976d2);
 }
 
 .color-dot {

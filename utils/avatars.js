@@ -1,32 +1,49 @@
-// User avatars to pick from: an animal icon on a colored circle.
-// keep in sync with AVATAR_ICONS / AVATAR_COLORS in api/users.js
-export const AVATAR_ICONS = [
-  { value: 'paw', icon: 'mdiPaw', text: 'Łapa' },
-  { value: 'dog', icon: 'mdiDog', text: 'Pies' },
-  { value: 'cat', icon: 'mdiCat', text: 'Kot' },
-  { value: 'rabbit', icon: 'mdiRabbit', text: 'Królik' },
-  { value: 'rodent', icon: 'mdiRodent', text: 'Gryzoń' },
-  { value: 'horse', icon: 'mdiHorseVariant', text: 'Koń' },
-  { value: 'bird', icon: 'mdiBird', text: 'Ptak' },
-  { value: 'owl', icon: 'mdiOwl', text: 'Sowa' },
-  { value: 'duck', icon: 'mdiDuck', text: 'Kaczka' },
-  { value: 'penguin', icon: 'mdiPenguin', text: 'Pingwin' },
-  { value: 'fish', icon: 'mdiFish', text: 'Ryba' },
-  { value: 'dolphin', icon: 'mdiDolphin', text: 'Delfin' },
-  { value: 'turtle', icon: 'mdiTurtle', text: 'Żółw' },
-  { value: 'snake', icon: 'mdiSnake', text: 'Wąż' },
-  { value: 'panda', icon: 'mdiPanda', text: 'Panda' },
-  { value: 'koala', icon: 'mdiKoala', text: 'Koala' },
-  { value: 'elephant', icon: 'mdiElephant', text: 'Słoń' },
-  { value: 'pig', icon: 'mdiPig', text: 'Świnka' },
-  { value: 'cow', icon: 'mdiCow', text: 'Krowa' },
-  { value: 'bee', icon: 'mdiBee', text: 'Pszczoła' },
-  { value: 'butterfly', icon: 'mdiButterfly', text: 'Motyl' },
-  { value: 'ladybug', icon: 'mdiLadybug', text: 'Biedronka' }
-]
+import OPTIONS from '~/utils/avatarOptions.json'
 
-export const AVATAR_COLORS = ['#1976D2', '#00897B', '#43A047', '#F9A825', '#EF6C00', '#E53935', '#D81B60', '#8E24AA', '#5E35B1', '#6D4C41', '#546E7A']
+// User avatars in several styles. The option lists live in avatarOptions.json,
+// shared with the API (api/users.js) which validates the choice.
+// Avatar = { style, value, color }:
+//   icon / outline - value: icon key, color: one of colors
+//   gradient       - value: icon key, color: gradient key
+//   emoji          - value: emoji, color: background
+//   pixel          - value: sprite key, color: background
+//   initials       - value: '' (first letter of the login), color: background
 
-export const DEFAULT_AVATAR = { icon: 'paw', color: AVATAR_COLORS[0] }
+export const AVATAR_STYLES = OPTIONS.styles
+export const AVATAR_ICONS = OPTIONS.icons
+export const AVATAR_EMOJI = OPTIONS.emoji
+export const AVATAR_SPRITES = OPTIONS.sprites
+export const AVATAR_COLORS = OPTIONS.colors
+export const AVATAR_GRADIENTS = OPTIONS.gradients
+
+export const DEFAULT_AVATAR = { style: 'icon', value: 'paw', color: OPTIONS.colors[0] }
+
+// avatars saved before styles existed were { icon, color }
+export function normalizeAvatar (avatar) {
+  if (!avatar) {
+    return DEFAULT_AVATAR
+  }
+  if (!avatar.style && avatar.icon) {
+    return { style: 'icon', value: avatar.icon, color: avatar.color }
+  }
+  return avatar
+}
 
 export const avatarIcon = value => (AVATAR_ICONS.find(a => a.value === value) || AVATAR_ICONS[0]).icon
+
+export const gradientCss = (key) => {
+  const [from, to] = AVATAR_GRADIENTS[key] || AVATAR_GRADIENTS.sunset
+  return `linear-gradient(135deg, ${from}, ${to})`
+}
+
+// first value / color that fits a style - used when switching styles in the picker
+export function defaultsFor (style) {
+  return {
+    icon: { value: 'paw', color: AVATAR_COLORS[0] },
+    outline: { value: 'paw', color: AVATAR_COLORS[0] },
+    gradient: { value: 'paw', color: Object.keys(AVATAR_GRADIENTS)[0] },
+    emoji: { value: AVATAR_EMOJI[0], color: AVATAR_COLORS[3] },
+    pixel: { value: Object.keys(AVATAR_SPRITES)[0], color: AVATAR_COLORS[0] },
+    initials: { value: '', color: AVATAR_COLORS[0] }
+  }[style]
+}

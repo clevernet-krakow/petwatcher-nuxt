@@ -9,22 +9,41 @@ const isBcryptHash = value => typeof value === 'string' && /^\$2[aby]\$\d{2}\$/.
 
 const hashPassword = password => bcrypt.hash(password, BCRYPT_ROUNDS)
 
-// keep in sync with utils/avatars.js
-const AVATAR_ICONS = ['paw', 'dog', 'cat', 'rabbit', 'rodent', 'horse', 'bird', 'owl', 'duck', 'penguin', 'fish', 'dolphin',
-  'turtle', 'snake', 'panda', 'koala', 'elephant', 'pig', 'cow', 'bee', 'butterfly', 'ladybug']
-const AVATAR_COLORS = ['#1976D2', '#00897B', '#43A047', '#F9A825', '#EF6C00', '#E53935', '#D81B60', '#8E24AA', '#5E35B1', '#6D4C41', '#546E7A']
-const DEFAULT_AVATAR = { icon: 'paw', color: AVATAR_COLORS[0] }
+// Avatar options shared with the browser (utils/avatarOptions.json)
+const AVATAR = require('../utils/avatarOptions.json')
+const ICON_KEYS = AVATAR.icons.map(i => i.value)
+const DEFAULT_AVATAR = { style: 'icon', value: 'paw', color: AVATAR.colors[0] }
+
+// valid values and backgrounds per style
+const AVATAR_RULES = {
+  icon: { values: ICON_KEYS, colors: AVATAR.colors },
+  outline: { values: ICON_KEYS, colors: AVATAR.colors },
+  gradient: { values: ICON_KEYS, colors: Object.keys(AVATAR.gradients) },
+  emoji: { values: AVATAR.emoji, colors: AVATAR.colors },
+  pixel: { values: Object.keys(AVATAR.sprites), colors: AVATAR.colors },
+  initials: { values: [''], colors: AVATAR.colors }
+}
 
 // null when the input isn't one of the offered avatars
 function parseAvatar (input) {
-  const avatar = input || {}
-  return AVATAR_ICONS.includes(avatar.icon) && AVATAR_COLORS.includes(avatar.color)
-    ? { icon: avatar.icon, color: avatar.color }
+  const a = input || {}
+  const rules = AVATAR_RULES[a.style]
+  const value = a.value === undefined ? '' : a.value
+  return rules && rules.values.includes(value) && rules.colors.includes(a.color)
+    ? { style: a.style, value, color: a.color }
     : null
 }
 
+// avatars saved before styles existed were { icon, color }
+const storedAvatar = (avatar) => {
+  if (!avatar) {
+    return DEFAULT_AVATAR
+  }
+  return avatar.style ? avatar : { style: 'icon', value: avatar.icon, color: avatar.color }
+}
+
 // Only fields that are safe to send to the browser
-const publicUser = user => ({ _id: user._id, login: user.login, email: user.email || '', avatar: user.avatar || DEFAULT_AVATAR })
+const publicUser = user => ({ _id: user._id, login: user.login, email: user.email || '', avatar: storedAvatar(user.avatar) })
 
 const validateEmail = email => !email || EMAIL_PATTERN.test(email) ? null : 'Nieprawidłowy adres e-mail'
 
