@@ -36,6 +36,7 @@ export default $axios => ({
   expenses: {
     list: (month, petid) => $axios.$get('/api/expenses', { params: { month, petid } }),
     summary: (to, months, petid) => $axios.$get('/api/expenses/summary', { params: { to, months, petid } }),
+    totals: petid => $axios.$get('/api/expenses/totals', { params: { petid } }),
     create: expense => $axios.$post('/api/expenses', { expense }),
     update: (id, expense) => $axios.$post(`/api/expenses/${id}`, { expense }),
     remove: id => $axios.$delete(`/api/expenses/${id}`)

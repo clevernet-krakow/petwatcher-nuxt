@@ -103,6 +103,54 @@ router.get('/summary', asyncHandler(async (req, res) => {
   res.send(result)
 }))
 
+// all-time totals (optional ?petid=): sum, count, period, per category / pet / year, the largest expense
+router.get('/totals', asyncHandler(async (req, res) => {
+  const match = { 'expense.userid': req.userId }
+  if (req.query.petid !== undefined) {
+    match['expense.petid'] = String(req.query.petid)
+  }
+  const expenses = await loadExpenses()
+  const [result] = await expenses.aggregate([
+    { $match: match },
+    {
+      $facet: {
+        overall: [{
+          $group: {
+            _id: null,
+            total: { $sum: '$expense.amount' },
+            count: { $sum: 1 },
+            firstDate: { $min: '$expense.date' },
+            lastDate: { $max: '$expense.date' }
+          }
+        }],
+        byCategory: [{ $group: { _id: '$expense.category', total: { $sum: '$expense.amount' }, count: { $sum: 1 } } }],
+        byPet: [{
+          $group: {
+            _id: '$expense.petid',
+            total: { $sum: '$expense.amount' },
+            count: { $sum: 1 },
+            deletedPetName: { $max: '$expense.deletedPetName' }
+          }
+        }],
+        byYear: [{ $group: { _id: { $substrBytes: ['$expense.date', 0, 4] }, total: { $sum: '$expense.amount' } } }, { $sort: { _id: 1 } }],
+        largest: [{ $sort: { 'expense.amount': -1, 'expense.date': -1 } }, { $limit: 1 }]
+      }
+    }
+  ]).toArray()
+
+  const overall = result.overall[0] || { total: 0, count: 0, firstDate: null, lastDate: null }
+  res.send({
+    total: round2(overall.total),
+    count: overall.count,
+    firstDate: overall.firstDate,
+    lastDate: overall.lastDate,
+    byCategory: Object.fromEntries(result.byCategory.map(c => [c._id, { total: round2(c.total), count: c.count }])),
+    byPet: result.byPet.map(p => ({ petid: p._id, total: round2(p.total), count: p.count, deletedPetName: p.deletedPetName || null })),
+    byYear: result.byYear.map(y => ({ year: y._id, total: round2(y.total) })),
+    largest: result.largest[0] ? { _id: result.largest[0]._id, ...result.largest[0].expense, userid: undefined } : null
+  })
+}))
+
 // add
 router.post('/', asyncHandler(async (req, res) => {
   const { expense, status, error } = await parseExpense(req.body.expense, req.userId)

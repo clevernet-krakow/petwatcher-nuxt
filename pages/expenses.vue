@@ -86,6 +86,8 @@
             </template>
           </v-card-text>
         </v-card>
+
+        <ExpensesTotals ref="totals" :pet-filter="petFilter" :pets="pets" />
       </v-col>
 
       <v-col cols="12" md="7">
@@ -374,6 +376,7 @@ export default {
           await this.loadMonth()
         }
         await this.loadSummary()
+        this.$refs.totals.refresh()
       } catch (err) {
         this.error = (err.response && err.response.data && err.response.data.error) || 'Nie udało się zapisać wydatku'
       } finally {
@@ -387,6 +390,7 @@ export default {
       try {
         await this.$api.expenses.remove(e._id)
         await Promise.all([this.loadMonth(), this.loadSummary()])
+        this.$refs.totals.refresh()
       } catch (err) {
         this.error = 'Nie udało się usunąć wydatku'
       }
