@@ -6,7 +6,11 @@ const dbName = process.env.MONGODB_DB || 'petWatcher'
 // Indexes for the fields the API filters / sorts by
 const INDEXES = {
   users: [[{ login: 1 }, { unique: true }]],
-  pets: [[{ 'pet.userid': 1, createdAt: 1 }]],
+  pets: [
+    [{ 'pet.userid': 1, createdAt: 1 }],
+    // one GPS tracker can belong to one pet only
+    [{ 'pet.gpsDeviceId': 1 }, { unique: true, partialFilterExpression: { 'pet.gpsDeviceId': { $type: 'string' } } }]
+  ],
   notes: [[{ 'note.petid': 1 }]],
   events: [[{ 'note.userid': 1, 'note.date': 1 }], [{ 'note.petid': 1 }], [{ 'note.treatmentId': 1 }]],
   treatments: [[{ 'treatment.userid': 1, 'treatment.petid': 1, 'treatment.date': -1 }]],

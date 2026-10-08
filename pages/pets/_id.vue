@@ -61,6 +61,8 @@
         </v-row>
       </v-card>
 
+      <PetTrackingCard v-if="pet.gpsDeviceId" :key="pet.gpsDeviceId" :pet-id="petId" :pet-name="pet.petname" />
+
       <PhotoGallery :pet-id="petId" @profile-changed="fetchPet" />
 
       <!-- two independent columns, so a tall card on one side leaves no gap on the other -->
@@ -178,14 +180,15 @@
       </v-row>
     </template>
 
-    <v-dialog v-model="editDialog" max-width="500">
+    <v-dialog v-model="editDialog" max-width="500" @input="formError = ''">
       <PetForm
         v-if="editDialog"
         :pet="pet"
         :image-url="imageUrl"
         :saving="savingPet"
+        :error="formError"
         @save="updatePet"
-        @cancel="editDialog = false"
+        @cancel="editDialog = false; formError = ''"
       />
     </v-dialog>
   </div>
@@ -219,6 +222,7 @@ export default {
       editedNote: null, // { id, content, type } of the note being edited
       editDialog: false,
       savingPet: false,
+      formError: '',
       noteTypes: NOTE_TYPES
     }
   },
@@ -325,12 +329,13 @@ export default {
     },
     async updatePet (pet, image) {
       this.savingPet = true
+      this.formError = ''
       try {
         await this.$api.pets.update(this.petId, pet, image)
         await this.fetchPet() // new imageUrl when the photo changed
         this.editDialog = false
       } catch (e) {
-        this.error = 'Nie udało się zapisać zmian'
+        this.formError = (e.response && e.response.data && e.response.data.error) || 'Nie udało się zapisać zmian'
       } finally {
         this.savingPet = false
       }

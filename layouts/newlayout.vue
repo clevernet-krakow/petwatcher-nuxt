@@ -8,6 +8,12 @@
       </v-toolbar-title>
       <v-spacer />
       <!-- on phones only icons, so the bar fits -->
+      <v-btn text to="/map" title="Mapa" class="px-2 px-sm-4">
+        <v-icon :left="wide">
+          {{ $icons.mdiMapMarker }}
+        </v-icon>
+        <span class="d-none d-sm-inline">Mapa</span>
+      </v-btn>
       <v-btn text to="/expenses" title="Wydatki" class="px-2 px-sm-4">
         <v-icon :left="wide">
           {{ $icons.mdiCash }}

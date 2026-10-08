@@ -41,6 +41,9 @@ app.use('/expenses', expenses)
 const photos = require('./routes/photos')
 app.use('/photos', photos)
 
+const tracking = require('./routes/tracking')
+app.use('/tracking', tracking)
+
 const account = require('./routes/account')
 app.use('/account', account)
 

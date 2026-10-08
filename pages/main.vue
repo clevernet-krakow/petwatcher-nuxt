@@ -64,12 +64,13 @@
       </v-col>
     </v-row>
 
-    <v-dialog v-model="petDialog" max-width="500">
+    <v-dialog v-model="petDialog" max-width="500" @input="formError = ''">
       <PetForm
         v-if="petDialog"
         :saving="saving"
+        :error="formError"
         @save="addPet"
-        @cancel="petDialog = false"
+        @cancel="petDialog = false; formError = ''"
       />
     </v-dialog>
   </div>
@@ -91,6 +92,7 @@ export default {
       saving: false,
       petDialog: false,
       hasDosesToday: false,
+      formError: '',
       error: ''
     }
   },
@@ -113,12 +115,13 @@ export default {
     },
     async addPet (pet, image) {
       this.saving = true
+      this.formError = ''
       try {
         await this.$api.pets.create(pet, image)
         this.petDialog = false
         await this.getPetsList()
       } catch (e) {
-        this.error = 'Nie udało się dodać zwierzaka'
+        this.formError = (e.response && e.response.data && e.response.data.error) || 'Nie udało się dodać zwierzaka'
       } finally {
         this.saving = false
       }

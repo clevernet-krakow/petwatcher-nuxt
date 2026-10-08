@@ -47,6 +47,11 @@ export default $axios => ({
     setProfile: id => $axios.$post(`/api/photos/${id}/set-profile`),
     remove: id => $axios.$delete(`/api/photos/${id}`)
   },
+  tracking: {
+    all: () => $axios.$get('/api/tracking'),
+    get: petid => $axios.$get(`/api/tracking/${petid}`),
+    history: (petid, hours) => $axios.$get(`/api/tracking/${petid}/history`, { params: { hours } })
+  },
   account: {
     updateEmail: email => $axios.$post('/api/account/email', { email }),
     changePassword: (currentPassword, newPassword) => $axios.$post('/api/account/password', { currentPassword, newPassword }),

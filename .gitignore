@@ -91,3 +91,6 @@ sw.*
 
 # Vim swap files
 *.swp
+
+# Local Traccar GPS server (npm run traccar)
+.traccar

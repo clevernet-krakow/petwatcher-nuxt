@@ -83,6 +83,15 @@
           hide-details
         />
         <v-text-field
+          v-model="form.gpsDeviceId"
+          :rules="[gpsRule]"
+          :prepend-icon="$icons.mdiMapMarker"
+          label="Lokalizator GPS – IMEI / identyfikator (opcjonalnie)"
+          hint="Numer z naklejki lokalizatora albo identyfikator ustawiony w aplikacji Traccar Client"
+          persistent-hint
+          class="mt-2"
+        />
+        <v-text-field
           v-model="form.allergies"
           class="mt-4"
           label="Alergie i nietolerancje"
@@ -114,6 +123,9 @@
         <button type="submit" hidden />
       </v-form>
     </v-card-text>
+    <v-alert v-if="error" type="error" dense class="mx-4 mb-0">
+      {{ error }}
+    </v-alert>
     <v-card-actions>
       <v-spacer />
       <v-btn text @click="$emit('cancel')">
@@ -150,6 +162,11 @@ export default {
     saving: {
       type: Boolean,
       default: false
+    },
+    // message from the server when saving failed (e.g. tracker already used)
+    error: {
+      type: String,
+      default: ''
     }
   },
   data () {
@@ -166,6 +183,7 @@ export default {
         petbreed: '',
         petinfo: '',
         allergies: '',
+        gpsDeviceId: '',
         birthdate: '',
         sex: null,
         weight: '',
@@ -213,6 +231,9 @@ export default {
     },
     birthdateRule (v) {
       return !v || v <= this.today || 'Data nie może być z przyszłości'
+    },
+    gpsRule (v) {
+      return !v || /^[A-Za-z0-9_-]{3,40}$/.test(v.replace(/\s/g, '')) || 'Same litery, cyfry, - i _ (3–40 znaków)'
     },
     weightRule (v) {
       return v === '' || v === null || (Number(v) > 0 && Number(v) <= 500) || 'Podaj wagę od 0 do 500 kg'

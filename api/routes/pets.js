@@ -2,6 +2,7 @@ const express = require('express')
 const { getCollection } = require('../db')
 const { parseImageInput, readImage, decodeDataUrl } = require('../images')
 const { recordProfileWeight, syncPetWeight } = require('../weights')
+const traccar = require('../traccar')
 const { asyncHandler, parseId, pickStrings } = require('../utils')
 const router = express.Router()
 
@@ -46,10 +47,45 @@ function parsePet (input) {
     pet.neutered = source.neutered === true
   }
 
+  // GPS tracker id (IMEI / device id configured in the tracker); empty = no tracker
+  const gps = typeof source.gpsDeviceId === 'string' ? source.gpsDeviceId.replace(/\s/g, '') : ''
+  if (gps) {
+    if (!/^[A-Za-z0-9_-]{3,40}$/.test(gps)) {
+      return { error: 'Invalid GPS tracker id' }
+    }
+    pet.gpsDeviceId = gps
+  }
+
   return { pet }
 }
 
 const loadPetsCollection = () => getCollection('pets')
+
+// A tracker can be linked to one pet only (also enforced by a unique index)
+async function trackerTaken (gpsDeviceId, exceptPetId) {
+  if (!gpsDeviceId) {
+    return false
+  }
+  const pets = await loadPetsCollection()
+  const filter = { 'pet.gpsDeviceId': gpsDeviceId }
+  if (exceptPetId) {
+    filter._id = { $ne: exceptPetId }
+  }
+  return !!(await pets.findOne(filter, { projection: { _id: 1 } }))
+}
+
+// Traccar drops positions from devices it doesn't know - register the tracker right away.
+// Best effort: if Traccar is down, the device is registered on the first map view instead.
+async function registerTracker (pet) {
+  if (!pet.gpsDeviceId) {
+    return
+  }
+  try {
+    await traccar.ensureDevice(pet.gpsDeviceId, pet.petname)
+  } catch (e) {
+    console.error('could not register GPS tracker:', e.message) // eslint-disable-line no-console
+  }
+}
 
 // Pets without photo data - adds imageUrl (versioned, so the browser can cache it forever)
 async function findPets (match) {
@@ -115,6 +151,9 @@ router.post('/', asyncHandler(async (req, res) => {
   if (imageInput.error) {
     return res.status(400).json({ error: imageInput.error })
   }
+  if (await trackerTaken(pet.gpsDeviceId)) {
+    return res.status(409).json({ error: 'Ten lokalizator GPS jest już przypisany do innego zwierzaka' })
+  }
   const pets = await loadPetsCollection()
   const result = await pets.insertOne({
     pet: { ...pet, userid: req.userId },
@@ -123,6 +162,7 @@ router.post('/', asyncHandler(async (req, res) => {
   })
   // the weight from the form starts the weight history
   await recordProfileWeight(String(result.insertedId), req.userId, pet.weight)
+  await registerTracker(pet)
   res.status(201).json({ _id: result.insertedId })
 }))
 
@@ -142,6 +182,9 @@ router.post('/:id', asyncHandler(async (req, res) => {
   const existing = await pets.findOne({ _id: id, 'pet.userid': req.userId }, { projection: { image: 1, 'pet.petimage': 1 } })
   if (!existing) {
     return res.sendStatus(404)
+  }
+  if (await trackerTaken(pet.gpsDeviceId, id)) {
+    return res.status(409).json({ error: 'Ten lokalizator GPS jest już przypisany do innego zwierzaka' })
   }
 
   // $set of "pet" drops the legacy pet.petimage - move a kept legacy photo to the new format
@@ -163,6 +206,7 @@ router.post('/:id', asyncHandler(async (req, res) => {
   } else {
     await recordProfileWeight(req.params.id, req.userId, pet.weight)
   }
+  await registerTracker(pet)
   res.sendStatus(200)
 }))
 

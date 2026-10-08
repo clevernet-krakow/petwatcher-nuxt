@@ -82,3 +82,18 @@ export function addDays (isoDate, days) {
   const [year, month, day] = isoDate.split('-').map(Number)
   return toIsoDate(new Date(year, month - 1, day + days))
 }
+
+// "przed chwilą", "5 min temu", "3 godz. temu", "2 dni temu"
+export function timeAgo (isoTime, now = new Date()) {
+  if (!isoTime) {
+    return ''
+  }
+  const seconds = Math.max(0, Math.round((now - new Date(isoTime)) / 1000))
+  if (seconds < 30) { return 'przed chwilą' }
+  if (seconds < 60) { return `${seconds} s temu` }
+  const minutes = Math.round(seconds / 60)
+  if (minutes < 60) { return `${minutes} min temu` }
+  const hours = Math.round(minutes / 60)
+  if (hours < 24) { return `${hours} godz. temu` }
+  return `${Math.round(hours / 24)} dni temu`
+}
