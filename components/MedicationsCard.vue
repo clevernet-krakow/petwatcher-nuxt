@@ -1,6 +1,9 @@
 <template>
   <v-card class="mb-6">
     <v-card-title>
+      <v-icon left color="primary">
+        {{ $icons.mdiPill }}
+      </v-icon>
       Leki
       <v-spacer />
       <v-btn color="primary" small @click="openForm(null)">

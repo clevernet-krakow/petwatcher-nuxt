@@ -1,6 +1,9 @@
 <template>
   <v-card :flat="flat" class="mb-6">
     <v-card-title :class="{ 'px-0 pt-0 text-subtitle-1': flat }">
+      <v-icon v-if="!flat" left color="primary">
+        {{ $icons.mdiFormatListChecks }}
+      </v-icon>
       {{ title }}
       <v-spacer />
       <span v-if="items.length" class="text-body-2 grey--text">

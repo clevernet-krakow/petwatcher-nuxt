@@ -1,7 +1,8 @@
 <template>
   <div>
-    <h1 class="text-h4 mb-4">
-      Cześć, {{ session.login }}!
+    <h1 class="text-h4 mb-4 d-flex align-center">
+      <UserAvatar :avatar="user.avatar" :size="48" class="mr-3" />
+      Cześć, {{ user.login }}!
     </h1>
 
     <v-row>
@@ -40,7 +41,7 @@
         <v-row>
           <v-col v-for="animal in pets" :key="animal._id" cols="12" sm="6">
             <v-card :to="`/pets/${animal._id}`" class="fill-height">
-              <PetPhoto :src="animal.imageUrl" height="180" />
+              <PetPhoto :src="animal.imageUrl" height="260" />
               <v-card-title>{{ animal.pet.petname }}</v-card-title>
               <v-card-subtitle>
                 {{ [animal.pet.petkind, animal.pet.petbreed, formatAge(animal.pet.birthdate)].filter(Boolean).join(' · ') || '&nbsp;' }}
@@ -77,7 +78,7 @@
 </template>
 
 <script>
-import { getSession } from '~/utils/session'
+import { getSession, sessionState } from '~/utils/session'
 import { formatAge } from '~/utils/date'
 
 export default {
@@ -98,6 +99,11 @@ export default {
   },
   head: {
     title: 'Twoje zwierzaki'
+  },
+  computed: {
+    user () {
+      return sessionState.user || {}
+    }
   },
   created () {
     this.getPetsList()

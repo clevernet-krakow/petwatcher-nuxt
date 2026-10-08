@@ -1,6 +1,9 @@
 <template>
   <v-card class="mb-6">
     <v-card-title>
+      <v-icon left color="primary">
+        {{ $icons.mdiImageMultiple }}
+      </v-icon>
       Galeria
       <span v-if="photos.length" class="text-body-2 grey--text ml-2">{{ photos.length }}</span>
       <v-spacer />

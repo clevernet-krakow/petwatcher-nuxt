@@ -1,6 +1,9 @@
 <template>
   <v-card class="mb-6">
     <v-card-title>
+      <v-icon left color="primary">
+        {{ $icons.mdiCardAccountPhone }}
+      </v-icon>
       {{ title }}
       <v-spacer />
       <v-btn color="primary" small @click="openForm(null)">
@@ -38,19 +41,19 @@
                 </v-list-item-title>
                 <div class="text-body-2 mt-1">
                   <div v-if="c.contact.phone">
-                    <v-icon x-small class="mr-1">
+                    <v-icon small class="mr-2 detail-icon">
                       {{ $icons.mdiPhone }}
                     </v-icon>
                     <a :href="telHref(c.contact.phone)">{{ c.contact.phone }}</a>
                   </div>
                   <div v-if="c.contact.email">
-                    <v-icon x-small class="mr-1">
+                    <v-icon small class="mr-2 detail-icon">
                       {{ $icons.mdiEmail }}
                     </v-icon>
                     <a :href="`mailto:${c.contact.email}`">{{ c.contact.email }}</a>
                   </div>
                   <div v-if="c.contact.address">
-                    <v-icon x-small class="mr-1">
+                    <v-icon small class="mr-2 detail-icon">
                       {{ $icons.mdiMapMarker }}
                     </v-icon>
                     <a :href="mapsHref(c.contact.address)" target="_blank" rel="noopener">{{ c.contact.address }}</a>
@@ -312,6 +315,10 @@ export default {
 <style scoped>
 .pre-line {
   white-space: pre-line;
+}
+
+.detail-icon {
+  opacity: 0.7;
 }
 
 /* long e-mails / addresses wrap instead of being cut off on phones */

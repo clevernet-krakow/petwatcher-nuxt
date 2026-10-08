@@ -1,6 +1,11 @@
 <template>
   <v-card class="mb-6">
-    <v-card-title>Waga</v-card-title>
+    <v-card-title>
+      <v-icon left color="primary">
+        {{ $icons.mdiScaleBathroom }}
+      </v-icon>
+      Waga
+    </v-card-title>
     <v-card-text>
       <v-alert v-if="error" type="error" dense dismissible>
         {{ error }}

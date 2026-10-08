@@ -2,7 +2,7 @@ const express = require('express')
 const { ObjectId } = require('mongodb')
 const { getCollection } = require('../db')
 const { setAuthCookie, clearAuthCookie } = require('../auth')
-const { hashPassword, publicUser, validateEmail, validateNewPassword, verifyPassword } = require('../users')
+const { hashPassword, parseAvatar, publicUser, validateEmail, validateNewPassword, verifyPassword } = require('../users')
 const { asyncHandler, pickStrings } = require('../utils')
 const router = express.Router()
 
@@ -18,6 +18,17 @@ router.post('/email', asyncHandler(async (req, res) => {
   }
   const users = await loadUsersCollection()
   await users.updateOne({ _id: new ObjectId(req.userId) }, { $set: { email } })
+  res.json(publicUser(await findCurrentUser(req, users)))
+}))
+
+// pick an avatar ({ icon, color } from the offered set)
+router.post('/avatar', asyncHandler(async (req, res) => {
+  const avatar = parseAvatar(req.body.avatar)
+  if (!avatar) {
+    return res.status(400).json({ error: 'Invalid avatar' })
+  }
+  const users = await loadUsersCollection()
+  await users.updateOne({ _id: new ObjectId(req.userId) }, { $set: { avatar } })
   res.json(publicUser(await findCurrentUser(req, users)))
 }))
 

@@ -1,6 +1,11 @@
 <template>
   <v-card class="mb-6">
-    <v-card-title>Najbliższe</v-card-title>
+    <v-card-title>
+      <v-icon left color="primary">
+        {{ $icons.mdiCalendarClock }}
+      </v-icon>
+      Najbliższe
+    </v-card-title>
     <v-card-text>
       <v-progress-linear v-if="loading" indeterminate />
       <template v-else>

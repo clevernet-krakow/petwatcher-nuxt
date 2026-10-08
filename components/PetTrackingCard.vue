@@ -1,6 +1,9 @@
 <template>
   <v-card class="mb-6">
     <v-card-title>
+      <v-icon left color="primary">
+        {{ $icons.mdiCrosshairsGps }}
+      </v-icon>
       Lokalizacja GPS
       <v-chip
         v-if="info"

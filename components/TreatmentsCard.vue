@@ -1,6 +1,9 @@
 <template>
   <v-card class="mb-6">
     <v-card-title>
+      <v-icon left color="primary">
+        {{ $icons.mdiNeedle }}
+      </v-icon>
       Szczepienia i odrobaczanie
       <v-spacer />
       <v-btn color="primary" small @click="openForm(null)">

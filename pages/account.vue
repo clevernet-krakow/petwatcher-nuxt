@@ -98,6 +98,62 @@
       </v-col>
 
       <v-col cols="12" md="6">
+        <v-card class="mb-6">
+          <v-card-title>
+            Avatar
+            <v-spacer />
+            <UserAvatar :avatar="avatarDraft" :size="56" />
+          </v-card-title>
+          <v-card-text>
+            <div class="text-caption mb-1">
+              Zwierzak
+            </div>
+            <div class="avatar-grid mb-3">
+              <v-btn
+                v-for="a in avatarIcons"
+                :key="a.value"
+                :title="a.text"
+                :outlined="avatarDraft.icon === a.value"
+                :color="avatarDraft.icon === a.value ? 'primary' : undefined"
+                icon
+                @click="avatarDraft = { ...avatarDraft, icon: a.value }"
+              >
+                <v-icon>{{ $icons[a.icon] }}</v-icon>
+              </v-btn>
+            </div>
+            <div class="text-caption mb-1">
+              Kolor
+            </div>
+            <div class="d-flex flex-wrap mb-3">
+              <button
+                v-for="c in avatarColors"
+                :key="c"
+                type="button"
+                class="color-dot"
+                :class="{ selected: avatarDraft.color === c }"
+                :style="{ background: c }"
+                :title="c"
+                @click="avatarDraft = { ...avatarDraft, color: c }"
+              >
+                <v-icon v-if="avatarDraft.color === c" small dark>
+                  {{ $icons.mdiCheck }}
+                </v-icon>
+              </button>
+            </div>
+            <v-alert v-if="avatarMessage" :type="avatarMessage.type" dense>
+              {{ avatarMessage.text }}
+            </v-alert>
+            <v-btn
+              :disabled="avatarUnchanged"
+              :loading="savingAvatar"
+              color="primary"
+              @click="saveAvatar"
+            >
+              Zapisz avatar
+            </v-btn>
+          </v-card-text>
+        </v-card>
+
         <v-card outlined :style="{ borderColor: $vuetify.theme.currentTheme.error }">
           <v-card-title class="error--text">
             Usuń konto
@@ -148,7 +204,8 @@
 </template>
 
 <script>
-import { clearSession } from '~/utils/session'
+import { clearSession, setSession } from '~/utils/session'
+import { AVATAR_COLORS, AVATAR_ICONS, DEFAULT_AVATAR } from '~/utils/avatars'
 
 // keep in sync with api/users.js
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -177,6 +234,12 @@ export default {
       savingPassword: false,
       passwordMessage: null,
 
+      avatarIcons: AVATAR_ICONS,
+      avatarColors: AVATAR_COLORS,
+      avatarDraft: { ...DEFAULT_AVATAR },
+      savingAvatar: false,
+      avatarMessage: null,
+
       deleteDialog: false,
       deletePassword: '',
       deleting: false,
@@ -185,6 +248,12 @@ export default {
   },
   head: {
     title: 'Konto'
+  },
+  computed: {
+    avatarUnchanged () {
+      const saved = this.user.avatar || DEFAULT_AVATAR
+      return saved.icon === this.avatarDraft.icon && saved.color === this.avatarDraft.color
+    }
   },
   watch: {
     deleteDialog (open) {
@@ -198,6 +267,7 @@ export default {
     try {
       this.user = await this.$api.auth.me()
       this.email = this.user.email
+      this.avatarDraft = { ...(this.user.avatar || DEFAULT_AVATAR) }
     } catch (e) {
       this.loadError = 'Nie udało się pobrać danych konta'
     } finally {
@@ -213,6 +283,19 @@ export default {
     },
     passwordRule (v) {
       return (v || '').length >= MIN_PASSWORD_LENGTH || `Co najmniej ${MIN_PASSWORD_LENGTH} znaków`
+    },
+    async saveAvatar () {
+      this.savingAvatar = true
+      this.avatarMessage = null
+      try {
+        this.user = await this.$api.account.updateAvatar(this.avatarDraft)
+        setSession(this.user) // the app bar shows it right away
+        this.avatarMessage = { type: 'success', text: 'Zapisano avatar' }
+      } catch (e) {
+        this.avatarMessage = { type: 'error', text: errorText(e, 'Nie udało się zapisać avatara') }
+      } finally {
+        this.savingAvatar = false
+      }
     },
     async saveEmail () {
       if (!this.$refs.emailForm.validate()) { return }
@@ -259,3 +342,27 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 4px;
+}
+
+.color-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin: 0 8px 8px 0;
+  border: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.color-dot.selected {
+  border-color: #fff;
+}
+</style>

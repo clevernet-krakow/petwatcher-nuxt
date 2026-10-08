@@ -26,11 +26,9 @@
         </v-icon>
         <span class="d-none d-sm-inline">Kontakty</span>
       </v-btn>
-      <v-btn text to="/account" title="Konto" class="px-2 px-sm-4">
-        <v-icon :left="wide">
-          {{ $icons.mdiAccount }}
-        </v-icon>
-        <span class="d-none d-sm-inline">{{ login }}</span>
+      <v-btn text to="/account" title="Konto" class="px-2 px-sm-3">
+        <UserAvatar :avatar="user.avatar" :size="28" :class="{ 'mr-2': wide }" />
+        <span class="d-none d-sm-inline">{{ user.login }}</span>
       </v-btn>
       <v-btn text title="Wyloguj" class="px-2 px-sm-4" @click="logOut">
         <v-icon :left="wide">
@@ -51,18 +49,24 @@
 </template>
 
 <script>
-import { clearSession, getSession } from '~/utils/session'
+import { clearSession, sessionState, setSession } from '~/utils/session'
 
 export default {
   name: 'AppLayout',
-  data () {
-    return {
-      login: (getSession() || {}).login
-    }
-  },
   computed: {
+    user () {
+      return sessionState.user || {}
+    },
     wide () {
       return this.$vuetify.breakpoint.smAndUp
+    }
+  },
+  // refresh login/avatar from the server (e.g. sessions from before avatars existed)
+  async created () {
+    try {
+      setSession(await this.$api.auth.me())
+    } catch (e) {
+      // 401 is handled globally (back to the login page)
     }
   },
   methods: {
@@ -78,6 +82,13 @@ export default {
   }
 }
 </script>
+
+<style>
+/* delete actions turn red on hover, so they stand out from edit */
+.v-btn--icon[title^="Usuń"]:hover .v-icon {
+  color: #ef5350 !important;
+}
+</style>
 
 <style lang="scss" scoped>
 .app-title {

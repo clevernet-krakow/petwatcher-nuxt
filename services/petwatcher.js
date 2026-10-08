@@ -54,6 +54,7 @@ export default $axios => ({
   },
   account: {
     updateEmail: email => $axios.$post('/api/account/email', { email }),
+    updateAvatar: avatar => $axios.$post('/api/account/avatar', { avatar }),
     changePassword: (currentPassword, newPassword) => $axios.$post('/api/account/password', { currentPassword, newPassword }),
     remove: password => $axios.$delete('/api/account', { data: { password } })
   },

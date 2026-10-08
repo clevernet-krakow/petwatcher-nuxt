@@ -72,6 +72,9 @@
           <MedicationsCard :pet-id="petId" />
 
           <h2 class="text-h5 mb-2">
+            <v-icon left color="primary">
+              {{ $icons.mdiNoteTextOutline }}
+            </v-icon>
             Notatki
           </h2>
           <v-alert v-if="error" type="error" dense dismissible>
@@ -160,11 +163,15 @@
                     </v-list-item-subtitle>
                   </v-list-item-content>
                   <v-list-item-action class="flex-row">
-                    <v-btn icon title="Edytuj notatkę" @click="editNote(n)">
-                      <v-icon>{{ $icons.mdiPencil }}</v-icon>
+                    <v-btn icon small title="Edytuj notatkę" @click="editNote(n)">
+                      <v-icon small>
+                        {{ $icons.mdiPencil }}
+                      </v-icon>
                     </v-btn>
-                    <v-btn icon title="Usuń notatkę" @click="deleteNote(n._id)">
-                      <v-icon>{{ $icons.mdiDelete }}</v-icon>
+                    <v-btn icon small title="Usuń notatkę" @click="deleteNote(n._id)">
+                      <v-icon small>
+                        {{ $icons.mdiDelete }}
+                      </v-icon>
                     </v-btn>
                   </v-list-item-action>
                 </v-list-item>

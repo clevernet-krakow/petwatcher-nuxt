@@ -91,6 +91,9 @@
       <v-col cols="12" md="7">
         <v-card class="mb-6">
           <v-card-title>
+            <v-icon left color="primary">
+              {{ $icons.mdiCash }}
+            </v-icon>
             Ostatnie 12 miesięcy
             <v-spacer />
             <span class="text-body-2 grey--text">średnio {{ formatPLN(yearAverage) }} / mies.</span>
@@ -106,7 +109,12 @@
         </v-card>
 
         <v-card>
-          <v-card-title>Wpisy – {{ monthLabel(month) }}</v-card-title>
+          <v-card-title>
+            <v-icon left color="primary">
+              {{ $icons.mdiFormatListChecks }}
+            </v-icon>
+            Wpisy – {{ monthLabel(month) }}
+          </v-card-title>
           <v-card-text>
             <v-progress-linear v-if="loading" indeterminate />
             <p v-else-if="!expenses.length" class="mb-0">

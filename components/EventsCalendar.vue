@@ -1,6 +1,11 @@
 <template>
   <v-card>
-    <v-card-title>{{ petId ? 'Wydarzenia' : 'Kalendarz' }}</v-card-title>
+    <v-card-title>
+      <v-icon left color="primary">
+        {{ $icons.mdiCalendar }}
+      </v-icon>
+      {{ petId ? 'Wydarzenia' : 'Kalendarz' }}
+    </v-card-title>
     <v-card-text>
       <v-date-picker
         v-model="date"
@@ -115,11 +120,15 @@
               </v-list-item-subtitle>
             </v-list-item-content>
             <v-list-item-action class="flex-row">
-              <v-btn icon title="Edytuj wydarzenie" @click.stop="editEvent(ev)">
-                <v-icon>{{ $icons.mdiPencil }}</v-icon>
+              <v-btn icon small title="Edytuj wydarzenie" @click.stop="editEvent(ev)">
+                <v-icon small>
+                  {{ $icons.mdiPencil }}
+                </v-icon>
               </v-btn>
-              <v-btn icon title="Usuń wydarzenie" @click.stop="deleteEvent(ev._id)">
-                <v-icon>{{ $icons.mdiDelete }}</v-icon>
+              <v-btn icon small title="Usuń wydarzenie" @click.stop="deleteEvent(ev._id)">
+                <v-icon small>
+                  {{ $icons.mdiDelete }}
+                </v-icon>
               </v-btn>
             </v-list-item-action>
           </v-list-item>
