@@ -4,6 +4,11 @@ export default {
   // Client-only rendering - the session lives in localStorage, so pages can't be rendered on the server
   ssr: false,
 
+  // dev server port (override with --port)
+  server: {
+    port: 3001
+  },
+
   // Global page headers: https://go.nuxtjs.dev/config-head
   serverMiddleware: [
     {
