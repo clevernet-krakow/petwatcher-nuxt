@@ -61,6 +61,8 @@
         </v-row>
       </v-card>
 
+      <PhotoGallery :pet-id="petId" @profile-changed="fetchPet" />
+
       <!-- two independent columns, so a tall card on one side leaves no gap on the other -->
       <v-row>
         <v-col cols="12" md="7">

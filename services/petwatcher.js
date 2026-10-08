@@ -40,6 +40,13 @@ export default $axios => ({
     update: (id, expense) => $axios.$post(`/api/expenses/${id}`, { expense }),
     remove: id => $axios.$delete(`/api/expenses/${id}`)
   },
+  photos: {
+    list: petid => $axios.$get('/api/photos', { params: { petid } }),
+    upload: photo => $axios.$post('/api/photos', { photo }),
+    update: (id, photo) => $axios.$post(`/api/photos/${id}`, { photo }),
+    setProfile: id => $axios.$post(`/api/photos/${id}/set-profile`),
+    remove: id => $axios.$delete(`/api/photos/${id}`)
+  },
   account: {
     updateEmail: email => $axios.$post('/api/account/email', { email }),
     changePassword: (currentPassword, newPassword) => $axios.$post('/api/account/password', { currentPassword, newPassword }),

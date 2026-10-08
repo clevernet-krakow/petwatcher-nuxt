@@ -14,6 +14,7 @@ const INDEXES = {
   medications: [[{ 'medication.userid': 1, 'medication.petid': 1 }]],
   contacts: [[{ 'contact.userid': 1, 'contact.petids': 1 }]],
   expenses: [[{ 'expense.userid': 1, 'expense.date': -1 }]],
+  photos: [[{ 'photo.petid': 1, 'photo.takenAt': -1, createdAt: -1 }], [{ 'photo.userid': 1 }]],
   medicationDoses: [
     [{ 'dose.medicationId': 1, 'dose.date': 1, 'dose.time': 1 }, { unique: true }],
     [{ 'dose.userid': 1, 'dose.date': 1 }]

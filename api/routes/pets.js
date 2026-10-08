@@ -166,7 +166,7 @@ router.post('/:id', asyncHandler(async (req, res) => {
   res.sendStatus(200)
 }))
 
-// delete pet together with its notes, events, treatments, weight history and medications
+// delete pet together with its notes, events, treatments, weight history, medications and photos
 router.delete('/:id', asyncHandler(async (req, res) => {
   const id = parseId(req, res)
   if (!id) { return }
@@ -174,10 +174,11 @@ router.delete('/:id', asyncHandler(async (req, res) => {
   const deleted = await pets.findOne({ _id: id, 'pet.userid': req.userId }, { projection: { 'pet.petname': 1 } })
   const result = await pets.deleteOne({ _id: id, 'pet.userid': req.userId })
   if (result.deletedCount) {
-    const [notes, events, treatments, weights, medications, doses, contacts, expenses] = await Promise.all(
-      ['notes', 'events', 'treatments', 'weights', 'medications', 'medicationDoses', 'contacts', 'expenses'].map(getCollection)
+    const [notes, events, treatments, weights, medications, doses, contacts, expenses, photos] = await Promise.all(
+      ['notes', 'events', 'treatments', 'weights', 'medications', 'medicationDoses', 'contacts', 'expenses', 'photos'].map(getCollection)
     )
     await Promise.all([
+      photos.deleteMany({ 'photo.petid': req.params.id }),
       // expenses stay in the totals - they become general, remembering the pet's name
       expenses.updateMany(
         { 'expense.petid': req.params.id },

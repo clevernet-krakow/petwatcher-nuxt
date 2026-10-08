@@ -110,41 +110,10 @@
 
 <script>
 import { toIsoDate } from '~/utils/date'
+import { MAX_FILE_SIZE, resizeToJpeg } from '~/utils/images'
 
-// Photos are scaled down in the browser before upload: a phone photo (several MB)
-// becomes a ~50-150 KB JPEG, which is plenty for the card and details page.
-const MAX_FILE_SIZE = 20 * 1024 * 1024
-const MAX_IMAGE_DIMENSION = 800
-const JPEG_QUALITY = 0.82
-
-function loadImage (file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file)
-    const img = new Image()
-    img.onload = () => {
-      URL.revokeObjectURL(url)
-      resolve(img)
-    }
-    img.onerror = () => {
-      URL.revokeObjectURL(url)
-      reject(new Error('Cannot read image'))
-    }
-    img.src = url
-  })
-}
-
-async function resizeToJpeg (file) {
-  const img = await loadImage(file)
-  const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(img.naturalWidth, img.naturalHeight))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(img.naturalWidth * scale)
-  canvas.height = Math.round(img.naturalHeight * scale)
-  const ctx = canvas.getContext('2d')
-  ctx.fillStyle = '#fff' // transparent PNGs would turn black in JPEG
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-  return canvas.toDataURL('image/jpeg', JPEG_QUALITY)
-}
+// profile photo: 800 px is plenty for the card and the details page
+const PROFILE_PHOTO_SIZE = 800
 
 export default {
   name: 'PetForm',
@@ -220,7 +189,7 @@ export default {
       }
       this.processingImage = true
       try {
-        this.newImage = await resizeToJpeg(file)
+        this.newImage = await resizeToJpeg(file, PROFILE_PHOTO_SIZE)
       } catch (e) {
         this.imageError = 'Nie udało się odczytać zdjęcia'
       } finally {

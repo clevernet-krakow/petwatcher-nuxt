@@ -5,7 +5,7 @@ const { requireAuth } = require('./auth')
 const app = express()
 
 // Middleware
-app.use(express.json({ limit: '2mb' })) // pet images are sent as data URLs
+app.use(express.json({ limit: '4mb' })) // photos are sent as data URLs (gallery: full size + thumbnail)
 app.use(cookieParser())
 
 const auth = require('./routes/auth')
@@ -37,6 +37,9 @@ app.use('/contacts', contacts)
 
 const expenses = require('./routes/expenses')
 app.use('/expenses', expenses)
+
+const photos = require('./routes/photos')
+app.use('/photos', photos)
 
 const account = require('./routes/account')
 app.use('/account', account)

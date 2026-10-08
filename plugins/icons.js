@@ -9,6 +9,7 @@ import {
   mdiCash,
   mdiChevronLeft,
   mdiChevronRight,
+  mdiClose,
   mdiContentCut,
   mdiDelete,
   mdiEmail,
@@ -24,6 +25,7 @@ import {
   mdiPhone,
   mdiPlus,
   mdiPrinter,
+  mdiStar,
   mdiStethoscope
 } from '@mdi/js'
 
@@ -37,6 +39,7 @@ export default (context, inject) => {
     mdiCash,
     mdiChevronLeft,
     mdiChevronRight,
+    mdiClose,
     mdiContentCut,
     mdiDelete,
     mdiEmail,
@@ -52,6 +55,7 @@ export default (context, inject) => {
     mdiPhone,
     mdiPlus,
     mdiPrinter,
+    mdiStar,
     mdiStethoscope
   })
 }
