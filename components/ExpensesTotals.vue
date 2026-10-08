@@ -29,13 +29,28 @@
         <div class="text-caption mb-1">
           Kategorie
         </div>
-        <div v-for="row in categoryRows" :key="row.value" class="mb-2">
-          <div class="d-flex text-body-2">
-            <span><span class="dot" :style="{ background: row.color }" />{{ row.text }}</span>
-            <v-spacer />
-            <span>{{ formatPLN(row.total) }} <span class="grey--text">· {{ row.percent }}%</span></span>
+        <div class="category-block">
+          <ExpensesDonut
+            :items="categoryRows.map(r => ({ value: r.value, text: r.text, color: r.color, amount: r.total }))"
+            :active.sync="totalsActive"
+          />
+          <div class="category-list">
+            <div
+              v-for="row in categoryRows"
+              :key="row.value"
+              class="mb-2 category-row"
+              :class="{ dimmed: totalsActive && totalsActive !== row.value }"
+              @mouseenter="totalsActive = row.value"
+              @mouseleave="totalsActive = null"
+            >
+              <div class="d-flex text-body-2">
+                <span class="cat-label" :title="row.text"><span class="dot" :style="{ background: row.color }" />{{ row.text }}</span>
+                <v-spacer />
+                <span class="cat-amount">{{ formatPLN(row.total) }} <span class="grey--text">· {{ row.percent }}%</span></span>
+              </div>
+              <v-progress-linear :value="row.percent" :color="row.color" height="6" rounded />
+            </div>
           </div>
-          <v-progress-linear :value="row.percent" :color="row.color" height="6" rounded />
         </div>
 
         <template v-if="petRows.length > 1">
@@ -92,7 +107,8 @@ export default {
   data () {
     return {
       totals: null,
-      loading: true
+      loading: true,
+      totalsActive: null // category highlighted in the donut
     }
   },
   computed: {
@@ -167,6 +183,39 @@ export default {
 </script>
 
 <style scoped>
+.category-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.category-list {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.category-row {
+  transition: opacity 0.15s;
+}
+
+.category-row.dimmed {
+  opacity: 0.4;
+}
+
+/* next to the donut the column is narrow: long names get an ellipsis, the amount stays on one line */
+.cat-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cat-amount {
+  white-space: nowrap;
+  padding-left: 8px;
+}
+
 .dot {
   display: inline-block;
   width: 8px;
