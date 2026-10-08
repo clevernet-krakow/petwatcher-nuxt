@@ -9,11 +9,28 @@
           label="Imię"
           autofocus
         />
-        <v-text-field
+        <v-select
           v-model="form.petkind"
+          :items="speciesItems"
           label="Gatunek"
-          placeholder="np. pies, kot"
-        />
+          clearable
+          :menu-props="{ maxHeight: 360 }"
+        >
+          <template #item="{ item }">
+            <v-list-item-content>
+              <v-list-item-title>
+                {{ item.text }}
+                <span v-if="item.latin" class="latin">{{ item.latin }}</span>
+              </v-list-item-title>
+            </v-list-item-content>
+          </template>
+          <template #selection="{ item }">
+            <span>
+              {{ item.text }}
+              <span v-if="item.latin" class="latin">{{ item.latin }}</span>
+            </span>
+          </template>
+        </v-select>
         <v-combobox
           v-model="form.petbreed"
           :items="breeds"
@@ -111,6 +128,7 @@
 <script>
 import { toIsoDate } from '~/utils/date'
 import { MAX_FILE_SIZE, resizeToJpeg } from '~/utils/images'
+import { speciesSelectItems } from '~/utils/species'
 
 // profile photo: 800 px is plenty for the card and the details page
 const PROFILE_PHOTO_SIZE = 800
@@ -154,6 +172,7 @@ export default {
         neutered: false,
         ...this.pet
       },
+      speciesItems: speciesSelectItems(this.pet && this.pet.petkind),
       sexes: [
         { value: 'male', text: 'Samiec' },
         { value: 'female', text: 'Samica' }
@@ -215,6 +234,7 @@ export default {
       }
       const pet = {
         ...this.form,
+        petkind: this.form.petkind || '',
         petbreed: this.form.petbreed || '',
         sex: this.form.sex || '',
         weight: this.form.weight === '' || this.form.weight === null ? '' : Number(this.form.weight)
@@ -224,3 +244,11 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.latin {
+  font-style: italic;
+  opacity: 0.7;
+  margin-left: 6px;
+}
+</style>
