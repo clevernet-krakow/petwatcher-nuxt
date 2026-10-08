@@ -34,8 +34,9 @@
         <v-combobox
           v-model="form.petbreed"
           :items="breeds"
+          :hint="breedHint"
+          :menu-props="{ maxHeight: 320 }"
           label="Rasa"
-          hint="Wybierz z listy albo wpisz własną"
           persistent-hint
         />
         <v-row dense class="mt-2">
@@ -128,7 +129,7 @@
 <script>
 import { toIsoDate } from '~/utils/date'
 import { MAX_FILE_SIZE, resizeToJpeg } from '~/utils/images'
-import { speciesSelectItems } from '~/utils/species'
+import { breedsFor, speciesSelectItems } from '~/utils/species'
 
 // profile photo: 800 px is plenty for the card and the details page
 const PROFILE_PHOTO_SIZE = 800
@@ -178,12 +179,32 @@ export default {
         { value: 'female', text: 'Samica' }
       ],
       today: toIsoDate(),
-      breeds: ['Jamnik', 'Spaniel', 'Wilczur', 'Beagle', 'Owczarek niemiecki', 'Kundelek', 'Kot europejski']
+      // previous species, to tell a real change from the initial value
+      lastKind: this.pet ? this.pet.petkind || '' : ''
     }
   },
   computed: {
     previewUrl () {
       return this.newImage || (!this.imageRemoved && this.imageUrl) || null
+    },
+    breeds () {
+      return breedsFor(this.form.petkind)
+    },
+    breedHint () {
+      if (!this.form.petkind) {
+        return 'Najpierw wybierz gatunek – podpowiemy rasy'
+      }
+      return this.breeds.length ? 'Wybierz z listy albo wpisz własną' : 'Wpisz rasę lub odmianę (opcjonalnie)'
+    }
+  },
+  watch: {
+    // a breed of the previous species makes no sense for the new one (Owczarek niemiecki -> kot)
+    'form.petkind' (kind) {
+      const previousBreeds = breedsFor(this.lastKind)
+      if (this.form.petbreed && previousBreeds.includes(this.form.petbreed) && !this.breeds.includes(this.form.petbreed)) {
+        this.form.petbreed = ''
+      }
+      this.lastKind = kind || ''
     }
   },
   methods: {

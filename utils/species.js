@@ -91,3 +91,46 @@ export function speciesSelectItems (currentValue = '') {
 }
 
 export const capitalize = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s
+
+// Breed suggestions per species (pet.petkind). Species without a list (fish, reptiles...)
+// get a free-text field; any breed can also be typed in for the listed species.
+const MIXED = 'Mieszaniec'
+
+export const BREEDS = {
+  pies: [
+    MIXED, 'Kundelek', 'Akita inu', 'Beagle', 'Berneński pies pasterski', 'Bichon frise', 'Bokser', 'Border collie',
+    'Buldog angielski', 'Buldog francuski', 'Cavalier king charles spaniel', 'Chart polski', 'Chihuahua',
+    'Cocker spaniel angielski', 'Dobermann', 'Golden retriever', 'Husky syberyjski', 'Jack russell terrier', 'Jamnik',
+    'Labrador retriever', 'Maltańczyk', 'Mops', 'Owczarek australijski', 'Owczarek belgijski malinois',
+    'Owczarek niemiecki', 'Owczarek podhalański', 'Polski owczarek nizinny', 'Pudel', 'Rottweiler', 'Samoyed',
+    'Seter irlandzki', 'Shiba inu', 'Shih tzu', 'Szpic miniaturowy (pomeranian)', 'Sznaucer miniaturowy',
+    'Welsh corgi pembroke', 'West highland white terrier', 'Wyżeł weimarski', 'Yorkshire terrier'
+  ],
+  kot: [
+    'Kot europejski', `${MIXED} (dachowiec)`, 'Abisyński', 'Bengalski', 'Birmański', 'Brytyjski krótkowłosy',
+    'Devon rex', 'Egzotyczny krótkowłosy', 'Maine coon', 'Norweski leśny', 'Orientalny', 'Perski', 'Ragdoll',
+    'Rosyjski niebieski', 'Sfinks kanadyjski', 'Syberyjski', 'Syjamski', 'Szkocki zwisłouchy'
+  ],
+  królik: [
+    MIXED, 'Angora', 'Baran miniaturowy (minilop)', 'Hermelin', 'Karzełek kolorowy (netherland dwarf)',
+    'Lwia główka', 'Olbrzym belgijski (flandryjski)', 'Rex', 'Teddy'
+  ],
+  'świnka morska': [
+    MIXED, 'Gładkowłosa (angielska)', 'Rozetkowa (abisyńska)', 'Coronet', 'Peruwiańska', 'Rex', 'Sheltie',
+    'Skinny', 'Teksel'
+  ],
+  szczur: [MIXED, 'Standard', 'Dumbo', 'Rex', 'Husky', 'Bezwłosy (hairless)'],
+  kura: [
+    'Zielononóżka kuropatwiana', 'Australorp', 'Brahma', 'Jedwabista', 'Leghorn', 'Marans', 'Orpington',
+    'Polbar', 'Sussex', 'Liliput (karzełek)'
+  ],
+  koń: [
+    MIXED, 'Andaluzyjski (PRE)', 'Appaloosa', 'Arabski czystej krwi', 'Fryzyjski', 'Haflinger', 'Hanowerski',
+    'Holsztyński', 'Koń huculski', 'Koń islandzki', 'Koń małopolski', 'Koń śląski', 'Koń wielkopolski',
+    'Koń zimnokrwisty', 'Konik polski', 'Pełna krew angielska', 'Quarter horse', 'Tinker (irish cob)', 'Trakeński'
+  ],
+  kuc: [MIXED, 'Connemara', 'Dartmoor', 'Fell', 'Kuc feliński', 'Kuc szetlandzki', 'Kuc walijski', 'New forest'],
+  osioł: ['Osioł domowy', 'Osioł miniaturowy', 'Poitou']
+}
+
+export const breedsFor = kind => BREEDS[(kind || '').toLowerCase()] || []
