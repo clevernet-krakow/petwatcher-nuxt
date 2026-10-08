@@ -3,6 +3,7 @@ const { ObjectId } = require('mongodb')
 const { getCollection } = require('../db')
 const { setAuthCookie, clearAuthCookie } = require('../auth')
 const { hashPassword, parseAvatar, publicUser, validateEmail, validateNewPassword, verifyPassword } = require('../users')
+const traccar = require('../traccar')
 const { asyncHandler, pickStrings } = require('../utils')
 const router = express.Router()
 
@@ -64,7 +65,8 @@ router.delete('/', asyncHandler(async (req, res) => {
   const [pets, notes, events, treatments, weights, medications, doses, contacts, expenses, photos] = await Promise.all(
     ['pets', 'notes', 'events', 'treatments', 'weights', 'medications', 'medicationDoses', 'contacts', 'expenses', 'photos'].map(getCollection)
   )
-  const petIds = (await pets.find({ 'pet.userid': req.userId }, { projection: { _id: 1 } }).toArray())
+  const userPets = await pets.find({ 'pet.userid': req.userId }, { projection: { _id: 1, 'pet.gpsDeviceId': 1 } }).toArray()
+  const petIds = userPets
     .map(p => String(p._id))
   await Promise.all([
     notes.deleteMany({ 'note.petid': { $in: petIds } }),
@@ -79,6 +81,15 @@ router.delete('/', asyncHandler(async (req, res) => {
     pets.deleteMany({ 'pet.userid': req.userId })
   ])
   await users.deleteOne({ _id: user._id })
+
+  // the pets' GPS trackers go from Traccar too (best effort - the account is gone either way)
+  for (const p of userPets.filter(p => p.pet && p.pet.gpsDeviceId)) {
+    try {
+      await traccar.removeDevice(p.pet.gpsDeviceId)
+    } catch (e) {
+      console.error('could not remove GPS tracker:', e.message) // eslint-disable-line no-console
+    }
+  }
 
   clearAuthCookie(res)
   res.sendStatus(204)

@@ -74,6 +74,19 @@ async function trackerTaken (gpsDeviceId, exceptPetId) {
   return !!(await pets.findOne(filter, { projection: { _id: 1 } }))
 }
 
+// A tracker taken off a pet (removed, changed, pet or account deleted) is removed from Traccar
+// too, so it doesn't stay there (and in the simulator) forever. Best effort, like registering.
+async function unregisterTracker (gpsDeviceId) {
+  if (!gpsDeviceId) {
+    return
+  }
+  try {
+    await traccar.removeDevice(gpsDeviceId)
+  } catch (e) {
+    console.error('could not remove GPS tracker:', e.message) // eslint-disable-line no-console
+  }
+}
+
 // Traccar drops positions from devices it doesn't know - register the tracker right away.
 // Best effort: if Traccar is down, the device is registered on the first map view instead.
 async function registerTracker (pet) {
@@ -179,7 +192,7 @@ router.post('/:id', asyncHandler(async (req, res) => {
     return res.status(400).json({ error: imageInput.error })
   }
   const pets = await loadPetsCollection()
-  const existing = await pets.findOne({ _id: id, 'pet.userid': req.userId }, { projection: { image: 1, 'pet.petimage': 1 } })
+  const existing = await pets.findOne({ _id: id, 'pet.userid': req.userId }, { projection: { image: 1, 'pet.petimage': 1, 'pet.gpsDeviceId': 1 } })
   if (!existing) {
     return res.sendStatus(404)
   }
@@ -206,6 +219,9 @@ router.post('/:id', asyncHandler(async (req, res) => {
   } else {
     await recordProfileWeight(req.params.id, req.userId, pet.weight)
   }
+  if (existing.pet.gpsDeviceId && existing.pet.gpsDeviceId !== pet.gpsDeviceId) {
+    await unregisterTracker(existing.pet.gpsDeviceId)
+  }
   await registerTracker(pet)
   res.sendStatus(200)
 }))
@@ -215,7 +231,7 @@ router.delete('/:id', asyncHandler(async (req, res) => {
   const id = parseId(req, res)
   if (!id) { return }
   const pets = await loadPetsCollection()
-  const deleted = await pets.findOne({ _id: id, 'pet.userid': req.userId }, { projection: { 'pet.petname': 1 } })
+  const deleted = await pets.findOne({ _id: id, 'pet.userid': req.userId }, { projection: { 'pet.petname': 1, 'pet.gpsDeviceId': 1 } })
   const result = await pets.deleteOne({ _id: id, 'pet.userid': req.userId })
   if (result.deletedCount) {
     const [notes, events, treatments, weights, medications, doses, contacts, expenses, photos] = await Promise.all(
@@ -237,6 +253,9 @@ router.delete('/:id', asyncHandler(async (req, res) => {
       events.deleteMany({ 'note.petid': req.params.id }),
       treatments.deleteMany({ 'treatment.petid': req.params.id })
     ])
+  }
+  if (result.deletedCount) {
+    await unregisterTracker(deleted.pet.gpsDeviceId)
   }
   res.sendStatus(result.deletedCount ? 200 : 404)
 }))

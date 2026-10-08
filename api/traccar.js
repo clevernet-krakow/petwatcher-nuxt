@@ -66,4 +66,13 @@ async function positionHistory (deviceId, from, to) {
   return positions.map(p => ({ lat: p.latitude, lon: p.longitude, time: p.fixTime }))
 }
 
-module.exports = { TraccarUnavailable, findDevice, ensureDevice, latestPosition, positionHistory }
+// Removes the tracker from Traccar (with its position history); no-op when it isn't there
+async function removeDevice (uniqueId) {
+  const device = await findDevice(uniqueId)
+  if (device) {
+    await api(`/devices/${device.id}`, { method: 'DELETE' })
+  }
+  return !!device
+}
+
+module.exports = { TraccarUnavailable, findDevice, ensureDevice, removeDevice, latestPosition, positionHistory }
