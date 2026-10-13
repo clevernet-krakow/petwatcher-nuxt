@@ -229,16 +229,15 @@ export default {
         this.saving = false
       }
     },
-    async remove (m) {
-      if (!window.confirm(`Usunąć pomiar ${this.formatKg(m.weight.kg)} kg z ${formatDate(m.weight.date)}?`)) {
-        return
-      }
-      try {
-        await this.$api.weights.remove(m._id)
-        await this.afterChange()
-      } catch (e) {
-        this.error = 'Nie udało się usunąć pomiaru'
-      }
+    remove (m) {
+      this.$notify.undoable(`Usunięto pomiar ${this.formatKg(m.weight.kg)} kg z ${formatDate(m.weight.date)}`, {
+        hide: () => { this.measurements = this.measurements.filter(x => x._id !== m._id) },
+        restore: () => this.load(),
+        commit: async () => {
+          await this.$api.weights.remove(m._id)
+          this.$emit('changed') // profile weight = latest measurement
+        }
+      })
     }
   }
 }

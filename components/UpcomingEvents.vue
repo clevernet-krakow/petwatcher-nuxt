@@ -17,10 +17,9 @@
           text
           class="mb-2"
         >
-          <strong>Zaległe:</strong> {{ typeLabel(t.treatment.type) }} – {{ t.treatment.name }}
-          <span v-if="petName(t.treatment.petid)">({{ petName(t.treatment.petid) }})</span>,
+          <strong>Zaległe:</strong> {{ typeLabel(t.treatment.type) }} – {{ t.treatment.name }}{{ petName(t.treatment.petid) ? ` (${petName(t.treatment.petid)})` : '' }},
           termin minął {{ formatRelativeDay(t.treatment.nextDate) }}
-          <NuxtLink :to="`/pets/${t.treatment.petid}`">
+          <NuxtLink v-if="!petId" :to="`/pets/${t.treatment.petid}`">
             zobacz
           </NuxtLink>
         </v-alert>
@@ -35,7 +34,7 @@
               <span :class="{ 'font-weight-bold': item.daysLeft <= 1 }">{{ item.when }}</span>
               <span class="grey--text"> · {{ formatDate(item.date) }}</span>
               <v-chip
-                v-if="item.petid"
+                v-if="petName(item.petid)"
                 :color="petColor(item.petid)"
                 class="ml-2"
                 x-small
@@ -67,6 +66,11 @@ export default {
     pets: {
       type: Array,
       default: () => []
+    },
+    // only this pet (pet page)
+    petId: {
+      type: String,
+      default: null
     },
     // how far ahead to look
     days: {
@@ -116,7 +120,7 @@ export default {
     },
     async refresh () {
       try {
-        [this.events, this.treatments] = await Promise.all([this.$api.events.list(), this.$api.treatments.list()])
+        [this.events, this.treatments] = await Promise.all([this.$api.events.list(this.petId || undefined), this.$api.treatments.list(this.petId || undefined)])
       } catch (e) {
         this.events = []
         this.treatments = []

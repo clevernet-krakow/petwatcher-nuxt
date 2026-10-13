@@ -297,16 +297,12 @@ export default {
         this.saving = false
       }
     },
-    async remove (c) {
-      if (!window.confirm(`Usunąć kontakt „${c.contact.name}”?`)) {
-        return
-      }
-      try {
-        await this.$api.contacts.remove(c._id)
-        await this.load()
-      } catch (e) {
-        this.error = 'Nie udało się usunąć kontaktu'
-      }
+    remove (c) {
+      this.$notify.undoable(`Usunięto kontakt „${c.contact.name}”`, {
+        hide: () => { this.contacts = this.contacts.filter(x => x._id !== c._id) },
+        restore: () => this.load(),
+        commit: () => this.$api.contacts.remove(c._id)
+      })
     }
   }
 }

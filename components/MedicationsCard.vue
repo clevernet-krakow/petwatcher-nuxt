@@ -333,12 +333,19 @@ export default {
       }
     },
     async remove (m) {
-      if (!window.confirm(`Usunąć lek „${m.medication.name}” razem z historią podanych dawek?`)) {
+      const confirmed = await this.$confirm({
+        title: `Usunąć lek „${m.medication.name}”?`,
+        text: 'Razem z historią podanych dawek.',
+        confirmText: 'Usuń',
+        danger: true
+      })
+      if (!confirmed) {
         return
       }
       try {
         await this.$api.medications.remove(m._id)
         await this.load()
+        this.$notify.success('Usunięto lek')
       } catch (e) {
         this.error = 'Nie udało się usunąć leku'
       }

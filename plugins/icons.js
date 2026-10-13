@@ -2,7 +2,9 @@
 // (instead of the whole Material Design Icons webfont)
 import {
   mdiAccount,
+  mdiAccountCog,
   mdiAccountHeart,
+  mdiAlertCircle,
   mdiArrowLeft,
   mdiBee,
   mdiBird,
@@ -32,6 +34,8 @@ import {
   mdiFileDocumentOutline,
   mdiFish,
   mdiFormatListChecks,
+  mdiHeartPulse,
+  mdiHome,
   mdiHomeVariant,
   mdiHorseVariant,
   mdiImageMultiple,
@@ -58,13 +62,19 @@ import {
   mdiSnake,
   mdiStar,
   mdiStethoscope,
-  mdiTurtle
+  mdiTurtle,
+  mdiUndo,
+  mdiViewDashboard,
+  mdiWeatherNight,
+  mdiWeatherSunny
 } from '@mdi/js'
 
 export default (context, inject) => {
   inject('icons', {
     mdiAccount,
+    mdiAccountCog,
     mdiAccountHeart,
+    mdiAlertCircle,
     mdiArrowLeft,
     mdiBee,
     mdiBird,
@@ -94,6 +104,8 @@ export default (context, inject) => {
     mdiFileDocumentOutline,
     mdiFish,
     mdiFormatListChecks,
+    mdiHeartPulse,
+    mdiHome,
     mdiHomeVariant,
     mdiHorseVariant,
     mdiImageMultiple,
@@ -120,6 +132,10 @@ export default (context, inject) => {
     mdiSnake,
     mdiStar,
     mdiStethoscope,
-    mdiTurtle
+    mdiTurtle,
+    mdiUndo,
+    mdiViewDashboard,
+    mdiWeatherNight,
+    mdiWeatherSunny
   })
 }

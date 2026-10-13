@@ -1,0 +1,44 @@
+/* Global look: friendly font, soft page background, rounded cards */
+.v-application.v-application,
+.v-application.v-application [class*='text-'],
+.v-application.v-application .v-card__title {
+  font-family: 'Nunito', 'Segoe UI', Roboto, sans-serif !important;
+}
+
+.theme--light.v-application {
+  background: #f4f6f9;
+}
+
+.v-application .v-card {
+  border-radius: 14px !important;
+}
+
+.theme--light.v-application .v-card:not(.v-card--flat):not(.v-sheet--outlined) {
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04) !important;
+}
+
+.v-application .v-card__title {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.v-application h1,
+.v-application .text-h4,
+.v-application .text-h5 {
+  font-weight: 700 !important;
+}
+
+.v-application .v-btn {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-weight: 700;
+}
+
+/* cards that link somewhere lift a little on hover */
+.v-application .v-card--link {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.v-application .v-card--link:hover {
+  transform: translateY(-2px);
+}

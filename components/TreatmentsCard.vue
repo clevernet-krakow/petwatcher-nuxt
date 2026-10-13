@@ -252,17 +252,18 @@ export default {
         this.saving = false
       }
     },
-    async remove (t) {
-      if (!window.confirm(`Usunąć wpis „${t.treatment.name}” z ${formatDate(t.treatment.date)}?`)) {
-        return
-      }
-      try {
-        await this.$api.treatments.remove(t._id)
-        await this.load()
-        this.$emit('changed')
-      } catch (e) {
-        this.error = 'Nie udało się usunąć wpisu'
-      }
+    remove (t) {
+      this.$notify.undoable(`Usunięto wpis „${t.treatment.name}” z ${formatDate(t.treatment.date)}`, {
+        hide: () => { this.treatments = this.treatments.filter(x => x._id !== t._id) },
+        restore: () => this.load(),
+        commit: async () => {
+          await this.$api.treatments.remove(t._id)
+          if (!this._isDestroyed) {
+            await this.load() // an earlier dose may become the latest one again
+          }
+          this.$emit('changed') // reminders in the calendar changed
+        }
+      })
     }
   }
 }

@@ -1,14 +1,18 @@
 <template>
-  <v-app dark>
-    <h1 v-if="error.statusCode === 404">
-      {{ pageNotFound }}
-    </h1>
-    <h1 v-else>
-      {{ otherError }}
-    </h1>
-    <NuxtLink to="/">
-      Home page
-    </NuxtLink>
+  <v-app>
+    <v-main>
+      <v-container class="text-center py-16">
+        <v-icon size="72" color="primary" class="mb-4">
+          {{ $icons.mdiPaw }}
+        </v-icon>
+        <h1 class="mb-4">
+          {{ error.statusCode === 404 ? pageNotFound : otherError }}
+        </h1>
+        <v-btn color="primary" depressed to="/">
+          Strona główna
+        </v-btn>
+      </v-container>
+    </v-main>
   </v-app>
 </template>
 
@@ -24,8 +28,8 @@ export default {
   },
   data () {
     return {
-      pageNotFound: '404 Not Found',
-      otherError: 'An error occurred'
+      pageNotFound: 'Nie ma takiej strony',
+      otherError: 'Coś poszło nie tak'
     }
   },
   head () {
@@ -40,6 +44,6 @@ export default {
 
 <style scoped>
 h1 {
-  font-size: 20px;
+  font-size: 22px;
 }
 </style>

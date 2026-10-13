@@ -418,6 +418,6 @@ export default {
 }
 
 .color-dot.selected {
-  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--v-primary-base);
 }
 </style>

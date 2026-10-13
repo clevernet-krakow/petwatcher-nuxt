@@ -399,17 +399,18 @@ export default {
         this.saving = false
       }
     },
-    async remove (e) {
-      if (!window.confirm(`Usunąć wydatek ${formatPLN(e.expense.amount)} z ${formatDate(e.expense.date)}?`)) {
-        return
-      }
-      try {
-        await this.$api.expenses.remove(e._id)
-        await Promise.all([this.loadMonth(), this.loadSummary()])
-        this.$refs.totals.refresh()
-      } catch (err) {
-        this.error = 'Nie udało się usunąć wydatku'
-      }
+    remove (e) {
+      this.$notify.undoable(`Usunięto wydatek ${formatPLN(e.expense.amount)} z ${formatDate(e.expense.date)}`, {
+        hide: () => { this.expenses = this.expenses.filter(x => x._id !== e._id) },
+        restore: () => this.loadMonth(),
+        commit: async () => {
+          await this.$api.expenses.remove(e._id)
+          if (!this._isDestroyed) {
+            await Promise.all([this.loadMonth(), this.loadSummary()])
+            this.$refs.totals.refresh()
+          }
+        }
+      })
     }
   }
 }

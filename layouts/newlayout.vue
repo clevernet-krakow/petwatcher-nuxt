@@ -1,50 +1,72 @@
 <template>
-  <v-app dark>
-    <v-app-bar app dense>
-      <v-toolbar-title>
-        <NuxtLink to="/main" class="app-title">
-          Petwatcher
-        </NuxtLink>
-      </v-toolbar-title>
+  <v-app>
+    <v-app-bar app color="primary" dark elevate-on-scroll>
+      <NuxtLink to="/main" class="app-title d-flex align-center">
+        <v-avatar color="white" size="34" class="mr-2">
+          <v-icon color="primary" size="22">
+            {{ $icons.mdiPaw }}
+          </v-icon>
+        </v-avatar>
+        <span class="text-h6 font-weight-bold">Petwatcher</span>
+      </NuxtLink>
       <v-spacer />
-      <!-- on phones only icons, so the bar fits -->
-      <v-btn text to="/map" title="Mapa" class="px-2 px-sm-4">
-        <v-icon :left="wide">
-          {{ $icons.mdiMapMarker }}
-        </v-icon>
-        <span class="d-none d-sm-inline">Mapa</span>
-      </v-btn>
-      <v-btn text to="/expenses" title="Wydatki" class="px-2 px-sm-4">
-        <v-icon :left="wide">
-          {{ $icons.mdiCash }}
-        </v-icon>
-        <span class="d-none d-sm-inline">Wydatki</span>
-      </v-btn>
-      <v-btn text to="/contacts" title="Kontakty" class="px-2 px-sm-4">
-        <v-icon :left="wide">
-          {{ $icons.mdiPhone }}
-        </v-icon>
-        <span class="d-none d-sm-inline">Kontakty</span>
-      </v-btn>
-      <v-btn text to="/account" title="Konto" class="px-2 px-sm-3">
-        <UserAvatar :avatar="user.avatar" :login="user.login" :size="28" :class="{ 'mr-2': wide }" />
-        <span class="d-none d-sm-inline">{{ user.login }}</span>
-      </v-btn>
-      <v-btn text title="Wyloguj" class="px-2 px-sm-4" @click="logOut">
-        <v-icon :left="wide">
-          {{ $icons.mdiLogout }}
-        </v-icon>
-        <span class="d-none d-sm-inline">Wyloguj</span>
-      </v-btn>
+      <!-- on phones these live in the bottom navigation -->
+      <template v-if="wide">
+        <v-btn v-for="item in nav.slice(1, 4)" :key="item.to" text :to="item.to" class="px-3">
+          <v-icon left>
+            {{ item.icon }}
+          </v-icon>
+          {{ item.text }}
+        </v-btn>
+      </template>
+      <v-menu offset-y left>
+        <template #activator="{ on, attrs }">
+          <v-btn text class="px-2 ml-1" title="Konto" v-bind="attrs" v-on="on">
+            <UserAvatar :avatar="user.avatar" :login="user.login" :size="30" />
+            <span v-if="wide" class="ml-2">{{ user.login }}</span>
+          </v-btn>
+        </template>
+        <v-list dense min-width="220">
+          <v-list-item to="/account">
+            <v-list-item-icon>
+              <v-icon>{{ $icons.mdiAccountCog }}</v-icon>
+            </v-list-item-icon>
+            <v-list-item-title>Ustawienia konta</v-list-item-title>
+          </v-list-item>
+          <v-list-item @click="$theme.toggle()">
+            <v-list-item-icon>
+              <v-icon>{{ $vuetify.theme.dark ? $icons.mdiWeatherSunny : $icons.mdiWeatherNight }}</v-icon>
+            </v-list-item-icon>
+            <v-list-item-title>{{ $vuetify.theme.dark ? 'Jasny motyw' : 'Ciemny motyw' }}</v-list-item-title>
+          </v-list-item>
+          <v-divider />
+          <v-list-item @click="logOut">
+            <v-list-item-icon>
+              <v-icon>{{ $icons.mdiLogout }}</v-icon>
+            </v-list-item-icon>
+            <v-list-item-title>Wyloguj</v-list-item-title>
+          </v-list-item>
+        </v-list>
+      </v-menu>
     </v-app-bar>
+
     <v-main>
-      <v-container>
+      <v-container class="page">
         <Nuxt />
       </v-container>
+      <footer class="app-footer text-caption text--secondary">
+        Petwatcher &copy; {{ new Date().getFullYear() }}
+      </footer>
     </v-main>
-    <v-footer app>
-      Petwatcher <span>&copy; {{ new Date().getFullYear() }}</span>
-    </v-footer>
+
+    <v-bottom-navigation v-if="!wide" app grow color="primary">
+      <v-btn v-for="item in nav" :key="item.to" :to="item.to">
+        <span>{{ item.text }}</span>
+        <v-icon>{{ item.icon }}</v-icon>
+      </v-btn>
+    </v-bottom-navigation>
+
+    <AppNotifier />
   </v-app>
 </template>
 
@@ -59,6 +81,15 @@ export default {
     },
     wide () {
       return this.$vuetify.breakpoint.smAndUp
+    },
+    nav () {
+      return [
+        { to: '/main', text: 'Pulpit', icon: this.$icons.mdiHome },
+        { to: '/map', text: 'Mapa', icon: this.$icons.mdiMapMarker },
+        { to: '/expenses', text: 'Wydatki', icon: this.$icons.mdiCash },
+        { to: '/contacts', text: 'Kontakty', icon: this.$icons.mdiPhone },
+        { to: '/account', text: 'Konto', icon: this.$icons.mdiAccountCog }
+      ]
     }
   },
   // refresh login/avatar from the server (e.g. sessions from before avatars existed)
@@ -94,5 +125,14 @@ export default {
 .app-title {
   color: inherit;
   text-decoration: none;
+}
+
+.page {
+  max-width: 1280px;
+}
+
+.app-footer {
+  text-align: center;
+  padding: 16px 0 24px;
 }
 </style>

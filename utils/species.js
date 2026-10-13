@@ -134,3 +134,29 @@ export const BREEDS = {
 }
 
 export const breedsFor = kind => BREEDS[(kind || '').toLowerCase()] || []
+
+// $icons key for a species (pet cards, placeholders); the paw for anything unknown
+const ICON_BY_GROUP = {
+  'Gryzonie i małe ssaki': 'mdiRodent',
+  Ptaki: 'mdiBird',
+  'Gady i płazy': 'mdiSnake',
+  Ryby: 'mdiFish',
+  'Konie i osły': 'mdiHorseVariant'
+}
+const ICON_BY_SPECIES = {
+  pies: 'mdiDog',
+  kot: 'mdiCat',
+  królik: 'mdiRabbit',
+  'żółw stepowy': 'mdiTurtle',
+  'żółw czerwonolicy': 'mdiTurtle',
+  aksolotl: 'mdiFish'
+}
+
+export function speciesIcon (kind) {
+  const value = (kind || '').toLowerCase()
+  if (ICON_BY_SPECIES[value]) {
+    return ICON_BY_SPECIES[value]
+  }
+  const group = SPECIES_GROUPS.find(g => g.items.some(s => s.value === value))
+  return (group && ICON_BY_GROUP[group.header]) || 'mdiPaw'
+}

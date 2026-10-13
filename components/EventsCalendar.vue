@@ -246,14 +246,15 @@ export default {
         this.saving = false
       }
     },
-    async deleteEvent (id) {
-      try {
-        await this.$api.events.remove(id)
-        await this.getEventsList()
-        this.$emit('changed')
-      } catch (e) {
-        this.error = 'Nie udało się usunąć wydarzenia'
-      }
+    deleteEvent (id) {
+      this.$notify.undoable('Usunięto wydarzenie', {
+        hide: () => { this.events = this.events.filter(x => x._id !== id) },
+        restore: () => this.getEventsList(),
+        commit: async () => {
+          await this.$api.events.remove(id)
+          this.$emit('changed')
+        }
+      })
     }
   }
 }

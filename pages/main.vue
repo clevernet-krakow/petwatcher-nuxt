@@ -40,12 +40,31 @@
 
         <v-row>
           <v-col v-for="animal in pets" :key="animal._id" cols="12" sm="6">
-            <v-card :to="`/pets/${animal._id}`" class="fill-height">
-              <PetPhoto :src="animal.imageUrl" height="260" />
-              <v-card-title>{{ animal.pet.petname }}</v-card-title>
-              <v-card-subtitle>
+            <v-card :to="`/pets/${animal._id}`" class="fill-height d-flex flex-column pet-card">
+              <PetPhoto :src="animal.imageUrl" :kind="animal.pet.petkind" :color="colorOf(animal)" height="220" />
+              <div class="pet-stripe" :style="{ background: colorOf(animal) }" />
+              <v-card-title>
+                {{ animal.pet.petname }}
+              </v-card-title>
+              <v-card-subtitle class="pb-2">
                 {{ [animal.pet.petkind, animal.pet.petbreed, formatAge(animal.pet.birthdate)].filter(Boolean).join(' · ') || '&nbsp;' }}
               </v-card-subtitle>
+              <v-card-text class="pb-0 status-row">
+                <v-chip
+                  v-for="badge in badgesOf(animal)"
+                  :key="badge.text"
+                  small
+                  :color="badge.color"
+                  text-color="white"
+                  class="mr-1 mb-1"
+                >
+                  <v-icon left small>
+                    {{ badge.icon }}
+                  </v-icon>
+                  {{ badge.text }}
+                </v-chip>
+              </v-card-text>
+              <v-spacer />
               <v-card-actions>
                 <v-btn text color="primary" :to="`/pets/${animal._id}`">
                   Szczegóły
@@ -79,7 +98,9 @@
 
 <script>
 import { getSession, sessionState } from '~/utils/session'
-import { formatAge } from '~/utils/date'
+import { formatAge, toIsoDate } from '~/utils/date'
+import { petColor } from '~/utils/petColors'
+import { withStatus } from '~/utils/treatments'
 
 export default {
   name: 'MainPage',
@@ -94,7 +115,11 @@ export default {
       petDialog: false,
       hasDosesToday: false,
       formError: '',
-      error: ''
+      error: '',
+      // per-pet status for the card badges (each part loads on its own; missing = no badge)
+      overdue: {}, // petid -> number of overdue treatments
+      dosesLeft: {}, // petid -> doses still to give today
+      gps: {} // petid -> online / offline / unknown
     }
   },
   head: {
@@ -110,9 +135,53 @@ export default {
   },
   methods: {
     formatAge,
+    colorOf (animal) {
+      return petColor(this.pets, animal._id)
+    },
+    badgesOf (animal) {
+      const id = animal._id
+      const badges = []
+      if (this.overdue[id]) {
+        badges.push({ text: this.overdue[id] === 1 ? 'Zaległy zabieg' : `Zaległe zabiegi: ${this.overdue[id]}`, color: 'error', icon: this.$icons.mdiNeedle })
+      }
+      if (this.dosesLeft[id]) {
+        badges.push({ text: `Leki dziś: ${this.dosesLeft[id]}`, color: 'warning', icon: this.$icons.mdiPill })
+      }
+      if (animal.pet.gpsDeviceId && this.gps[id]) {
+        const online = this.gps[id] === 'online'
+        badges.push({ text: online ? 'GPS online' : 'GPS offline', color: online ? 'success' : 'grey', icon: this.$icons.mdiCrosshairsGps })
+      }
+      return badges
+    },
+    countBy (items, key) {
+      return items.reduce((acc, item) => {
+        acc[item[key]] = (acc[item[key]] || 0) + 1
+        return acc
+      }, {})
+    },
+    loadStatuses () {
+      this.$api.treatments.list()
+        .then((list) => {
+          this.overdue = this.countBy(withStatus(list).filter(t => t.status === 'overdue').map(t => t.treatment), 'petid')
+        })
+        .catch(() => {})
+      this.$api.medications.today(toIsoDate())
+        .then((doses) => {
+          this.dosesLeft = this.countBy(doses.filter(d => !d.given), 'petid')
+        })
+        .catch(() => {})
+      if (this.pets.some(p => p.pet.gpsDeviceId)) {
+        this.$api.tracking.all()
+          .then((list) => {
+            this.gps = Object.fromEntries(list.map(t => [t.petid, t.status]))
+          })
+          .catch(() => {}) // Traccar not running - no GPS badge
+      }
+    },
     async getPetsList () {
       try {
         this.pets = await this.$api.pets.list()
+        this.loadStatuses()
       } catch (e) {
         this.error = 'Nie udało się pobrać listy zwierzaków'
       } finally {
@@ -133,13 +202,20 @@ export default {
       }
     },
     async deletePet (animal) {
-      if (!window.confirm(`Usunąć ${animal.pet.petname} razem z notatkami?`)) {
+      const confirmed = await this.$confirm({
+        title: `Usunąć ${animal.pet.petname}?`,
+        text: 'Razem ze wszystkimi notatkami, szczepieniami, lekami i zdjęciami. Tego nie da się cofnąć.',
+        confirmText: 'Usuń',
+        danger: true
+      })
+      if (!confirmed) {
         return
       }
       try {
         await this.$api.pets.remove(animal._id)
         await this.getPetsList()
         this.$refs.upcoming.refresh() // the pet's events are gone too
+        this.$notify.success(`Usunięto ${animal.pet.petname}`)
       } catch (e) {
         this.error = 'Nie udało się usunąć zwierzaka'
       }
@@ -147,3 +223,13 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.pet-stripe {
+  height: 4px;
+}
+
+.status-row {
+  min-height: 8px;
+}
+</style>

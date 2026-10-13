@@ -13,38 +13,43 @@
     </v-alert>
 
     <template v-else>
-      <v-card class="mb-6">
+      <v-card class="mb-4 overflow-hidden">
         <v-row no-gutters>
-          <v-col cols="12" sm="4">
-            <PetPhoto :src="imageUrl" height="100%" min-height="220" />
+          <v-col cols="12" sm="4" md="3">
+            <PetPhoto
+              :src="imageUrl"
+              :kind="pet.petkind"
+              :color="color"
+              height="100%"
+              min-height="200"
+              :icon-size="64"
+            />
           </v-col>
-          <v-col cols="12" sm="8">
-            <v-card-title class="text-h3">
+          <v-col cols="12" sm="8" md="9" class="d-flex flex-column">
+            <v-card-title class="text-h4">
               {{ pet.petname }}
             </v-card-title>
-            <v-card-subtitle class="text-subtitle-1">
-              {{ [pet.petkind, pet.petbreed].filter(Boolean).join(' · ') }}
+            <v-card-subtitle class="text-subtitle-1 pb-2">
+              {{ [pet.petkind, pet.petbreed].filter(Boolean).join(' · ') || '&nbsp;' }}
             </v-card-subtitle>
-            <v-card-text>
-              <v-row v-if="facts.length" dense class="mb-2">
-                <v-col v-for="fact in facts" :key="fact.label" cols="6" md="4">
-                  <div class="text-caption grey--text">
+            <v-card-text class="pb-0">
+              <div v-if="facts.length" class="facts mb-2">
+                <div v-for="fact in facts" :key="fact.label" class="fact">
+                  <div class="text-caption text--secondary">
                     {{ fact.label }}
                   </div>
-                  <div class="text-body-1">
+                  <div class="text-body-1 font-weight-bold">
                     {{ fact.value }}
                   </div>
-                </v-col>
-              </v-row>
-              <v-alert v-if="pet.allergies" type="warning" dense text class="mb-3">
+                </div>
+              </div>
+              <v-alert v-if="pet.allergies" type="warning" dense text class="mb-0">
                 <strong>Alergie:</strong> {{ pet.allergies }}
               </v-alert>
-              <div class="text-body-1 pre-line">
-                {{ pet.petinfo || 'Brak dodatkowych informacji.' }}
-              </div>
             </v-card-text>
-            <v-card-actions>
-              <v-btn color="primary" text @click="editDialog = true">
+            <v-spacer />
+            <v-card-actions class="px-4 pb-3">
+              <v-btn color="primary" depressed @click="editDialog = true">
                 <v-icon left>
                   {{ $icons.mdiPencil }}
                 </v-icon>
@@ -61,130 +66,128 @@
         </v-row>
       </v-card>
 
-      <PetTrackingCard v-if="pet.gpsDeviceId" :key="pet.gpsDeviceId" :pet-id="petId" :pet-name="pet.petname" />
+      <v-tabs v-model="tab" show-arrows background-color="transparent" class="mb-4 pet-tabs">
+        <v-tab v-for="t in tabs" :key="t.id">
+          <v-icon left small>
+            {{ t.icon }}
+          </v-icon>
+          {{ t.text }}
+        </v-tab>
+      </v-tabs>
 
-      <PhotoGallery :pet-id="petId" @profile-changed="fetchPet" />
+      <v-tabs-items v-model="tab" class="transparent">
+        <!-- Przegląd -->
+        <v-tab-item>
+          <v-row>
+            <v-col cols="12" md="7">
+              <v-card class="mb-6">
+                <v-card-title>
+                  <v-icon left color="primary">
+                    {{ $icons[speciesIcon(pet.petkind)] }}
+                  </v-icon>
+                  O zwierzaku
+                </v-card-title>
+                <v-card-text>
+                  <div class="text-body-1 pre-line" v-text="pet.petinfo || 'Brak dodatkowych informacji – dopisz coś w „Edytuj”.'" />
+                </v-card-text>
+              </v-card>
+              <UpcomingEvents ref="upcoming" :pet-id="petId" :days="60" />
+            </v-col>
+            <v-col cols="12" md="5">
+              <div v-show="hasDosesToday">
+                <TodayDoses :pet-id="petId" @loaded="count => hasDosesToday = count > 0" />
+              </div>
+              <v-card class="mb-6">
+                <v-card-title>
+                  <v-icon left color="primary">
+                    {{ $icons.mdiScaleBathroom }}
+                  </v-icon>
+                  Waga
+                  <v-spacer />
+                  <v-btn text small color="primary" @click="openTab('zdrowie')">
+                    Historia
+                  </v-btn>
+                </v-card-title>
+                <v-card-text>
+                  <span v-if="pet.weight" class="text-h4">{{ String(pet.weight).replace('.', ',') }} kg</span>
+                  <span v-else>Brak pomiarów.</span>
+                </v-card-text>
+              </v-card>
+              <v-card class="mb-6">
+                <v-card-title>
+                  <v-icon left color="primary">
+                    {{ $icons.mdiNoteTextOutline }}
+                  </v-icon>
+                  Ostatnie notatki
+                  <v-spacer />
+                  <v-btn text small color="primary" @click="openTab('notatki')">
+                    Wszystkie
+                  </v-btn>
+                </v-card-title>
+                <v-card-text>
+                  <p v-if="!recentNotes.length" class="mb-0">
+                    Brak notatek.
+                  </p>
+                  <div v-for="n in recentNotes" :key="n._id" class="mb-3">
+                    <div class="text-caption text--secondary">
+                      {{ noteTypeLabel(n.note.type) }}<span v-if="n.note.createdAt"> · {{ new Date(n.note.createdAt).toLocaleDateString('pl-PL') }}</span>
+                    </div>
+                    <div class="text-body-2 pre-line note-preview" v-text="n.note.content" />
+                  </div>
+                </v-card-text>
+              </v-card>
+            </v-col>
+          </v-row>
+        </v-tab-item>
 
-      <!-- two independent columns, so a tall card on one side leaves no gap on the other -->
-      <v-row>
-        <v-col cols="12" md="7">
-          <TreatmentsCard :pet-id="petId" :pet-kind="pet.petkind || ''" @changed="$refs.calendar.getEventsList()" />
-          <MedicationsCard :pet-id="petId" />
+        <!-- Zdrowie: two independent columns, so a tall card on one side leaves no gap on the other -->
+        <v-tab-item>
+          <v-row>
+            <v-col cols="12" md="7">
+              <TreatmentsCard :pet-id="petId" :pet-kind="pet.petkind || ''" @changed="eventsChanged" />
+              <MedicationsCard :pet-id="petId" />
+            </v-col>
+            <v-col cols="12" md="5">
+              <WeightCard :pet-id="petId" @changed="fetchPet" />
+            </v-col>
+          </v-row>
+        </v-tab-item>
 
-          <h2 class="text-h5 mb-2">
-            <v-icon left color="primary">
-              {{ $icons.mdiNoteTextOutline }}
-            </v-icon>
-            Notatki
-          </h2>
-          <v-alert v-if="error" type="error" dense dismissible>
-            {{ error }}
-          </v-alert>
+        <v-tab-item>
+          <PetNotes :pet-id="petId" @loaded="list => notes = list" />
+        </v-tab-item>
 
-          <v-tabs v-model="tab" grow>
-            <v-tab v-for="t in noteTypes" :key="t.value">
-              {{ t.label }} ({{ notesOfType(t.value).length }})
-            </v-tab>
-          </v-tabs>
+        <v-tab-item>
+          <PhotoGallery :pet-id="petId" @profile-changed="fetchPet" />
+        </v-tab-item>
 
-          <v-card flat class="pa-4">
-            <v-form @submit.prevent="addNote">
-              <v-textarea
-                v-model="newNote"
-                :label="`Nowa notatka – ${activeType.label.toLowerCase()}`"
-                rows="2"
-                auto-grow
-              />
-              <v-btn
-                :disabled="!newNote.trim()"
-                :loading="savingNote"
-                type="submit"
-                color="primary"
-              >
-                Dodaj notatkę
+        <!-- the map (and its refreshing) only while this tab is open -->
+        <v-tab-item>
+          <template v-if="currentTab === 'lokalizacja'">
+            <PetTrackingCard v-if="pet.gpsDeviceId" :key="pet.gpsDeviceId" :pet-id="petId" :pet-name="pet.petname" />
+            <v-card v-else class="pa-8 text-center">
+              <v-icon size="56" color="primary" class="mb-2">
+                {{ $icons.mdiCrosshairsGps }}
+              </v-icon>
+              <p class="text-body-1 mb-4">
+                {{ pet.petname }} nie ma jeszcze lokalizatora GPS.<br>
+                Dodaj numer IMEI obroży w edycji zwierzaka, a pozycja pojawi się tutaj i na mapie.
+              </p>
+              <v-btn color="primary" depressed @click="editDialog = true">
+                Dodaj lokalizator
               </v-btn>
-            </v-form>
+            </v-card>
+          </template>
+        </v-tab-item>
 
-            <v-text-field
-              v-model="search"
-              class="mt-6"
-              label="Szukaj w notatkach"
-              :prepend-inner-icon="$icons.mdiMagnify"
-              clearable
-              dense
-            />
+        <v-tab-item>
+          <EventsCalendar ref="calendar" :pet-id="petId" @changed="eventsChanged" />
+        </v-tab-item>
 
-            <p v-if="!visibleNotes.length" class="mt-2">
-              {{ search ? 'Brak notatek pasujących do wyszukiwania.' : 'Brak notatek w tej kategorii.' }}
-            </p>
-            <v-list>
-              <template v-for="n in visibleNotes">
-                <v-list-item v-if="editedNote && editedNote.id === n._id" :key="n._id">
-                  <v-list-item-content>
-                    <v-form @submit.prevent="saveNote">
-                      <v-textarea
-                        v-model="editedNote.content"
-                        label="Treść notatki"
-                        rows="2"
-                        auto-grow
-                        autofocus
-                      />
-                      <v-select
-                        v-model="editedNote.type"
-                        :items="noteTypes"
-                        item-text="label"
-                        item-value="value"
-                        label="Kategoria"
-                        dense
-                      />
-                      <v-btn
-                        :disabled="!editedNote.content.trim()"
-                        :loading="savingNote"
-                        type="submit"
-                        color="primary"
-                        small
-                      >
-                        Zapisz
-                      </v-btn>
-                      <v-btn text small @click="editedNote = null">
-                        Anuluj
-                      </v-btn>
-                    </v-form>
-                  </v-list-item-content>
-                </v-list-item>
-                <v-list-item v-else :key="n._id">
-                  <v-list-item-content>
-                    <v-list-item-title class="text-wrap pre-line">
-                      {{ n.note.content }}
-                    </v-list-item-title>
-                    <v-list-item-subtitle v-if="n.note.createdAt">
-                      {{ new Date(n.note.createdAt).toLocaleString('pl-PL') }}
-                      <span v-if="n.note.updatedAt">(edytowano {{ new Date(n.note.updatedAt).toLocaleString('pl-PL') }})</span>
-                    </v-list-item-subtitle>
-                  </v-list-item-content>
-                  <v-list-item-action class="flex-row">
-                    <v-btn icon small title="Edytuj notatkę" @click="editNote(n)">
-                      <v-icon small>
-                        {{ $icons.mdiPencil }}
-                      </v-icon>
-                    </v-btn>
-                    <v-btn icon small title="Usuń notatkę" @click="deleteNote(n._id)">
-                      <v-icon small>
-                        {{ $icons.mdiDelete }}
-                      </v-icon>
-                    </v-btn>
-                  </v-list-item-action>
-                </v-list-item>
-              </template>
-            </v-list>
-          </v-card>
-        </v-col>
-        <v-col cols="12" md="5">
-          <WeightCard :pet-id="petId" @changed="fetchPet" />
+        <v-tab-item>
           <ContactsManager :pet-id="petId" />
-          <EventsCalendar ref="calendar" :pet-id="petId" />
-        </v-col>
-      </v-row>
+        </v-tab-item>
+      </v-tabs-items>
     </template>
 
     <v-dialog v-model="editDialog" max-width="500" @input="formError = ''">
@@ -203,12 +206,9 @@
 
 <script>
 import { formatAge, formatDate } from '~/utils/date'
-
-const NOTE_TYPES = [
-  { value: 'medical', label: 'Medyczne' },
-  { value: 'food care', label: 'Żywienie' },
-  { value: 'rest', label: 'Różne' }
-]
+import { NOTE_TYPES } from '~/utils/notes'
+import { petColor } from '~/utils/petColors'
+import { speciesIcon } from '~/utils/species'
 
 export default {
   name: 'PetPage',
@@ -219,24 +219,45 @@ export default {
       petId: this.$route.params.id,
       pet: null,
       imageUrl: null,
+      color: undefined,
       notes: [],
+      hasDosesToday: false,
       loading: true,
-      error: '',
-      tab: 0,
-      search: '',
-      newNote: '',
-      savingNote: false,
-      editedNote: null, // { id, content, type } of the note being edited
       editDialog: false,
       savingPet: false,
-      formError: '',
-      noteTypes: NOTE_TYPES
+      formError: ''
     }
   },
   head () {
     return { title: this.pet ? this.pet.petname : 'Zwierzak' }
   },
   computed: {
+    tabs () {
+      return [
+        { id: 'przeglad', text: 'Przegląd', icon: this.$icons.mdiViewDashboard },
+        { id: 'zdrowie', text: 'Zdrowie', icon: this.$icons.mdiHeartPulse },
+        { id: 'notatki', text: 'Notatki', icon: this.$icons.mdiNoteTextOutline },
+        { id: 'galeria', text: 'Galeria', icon: this.$icons.mdiImageMultiple },
+        { id: 'lokalizacja', text: 'Lokalizacja', icon: this.$icons.mdiMapMarker },
+        { id: 'kalendarz', text: 'Kalendarz', icon: this.$icons.mdiCalendar },
+        { id: 'kontakty', text: 'Kontakty', icon: this.$icons.mdiPhone }
+      ]
+    },
+    // the open tab lives in the URL (?tab=zdrowie), so reload / back keeps it
+    tab: {
+      get () {
+        return Math.max(0, this.tabs.findIndex(t => t.id === this.$route.query.tab))
+      },
+      set (index) {
+        const id = this.tabs[index] ? this.tabs[index].id : 'przeglad'
+        if (id !== this.currentTab) {
+          this.$router.replace({ query: { ...this.$route.query, tab: id === 'przeglad' ? undefined : id } })
+        }
+      }
+    },
+    currentTab () {
+      return this.tabs[this.tab].id
+    },
     // profile fields that are filled in, ready to display
     facts () {
       const p = this.pet
@@ -259,26 +280,32 @@ export default {
       }
       return facts
     },
-    activeType () {
-      return this.noteTypes[this.tab] || this.noteTypes[0]
-    },
-    visibleNotes () {
-      const query = (this.search || '').toLowerCase()
-      return this.notesOfType(this.activeType.value)
-        .filter(n => (n.note.content || '').toLowerCase().includes(query))
+    recentNotes () {
+      return this.notes.slice(0, 3) // the API returns the newest first
     }
   },
   created () {
     this.loadPet()
   },
   methods: {
+    speciesIcon,
+    noteTypeLabel (type) {
+      return (NOTE_TYPES.find(t => t.value === type) || {}).label || ''
+    },
+    openTab (id) {
+      this.tab = this.tabs.findIndex(t => t.id === id)
+    },
     async loadPet () {
       try {
         // API returns 404 for pets of other users
         await this.fetchPet()
-        await this.getNotesList()
+        const [notes, pets] = await Promise.all([this.$api.notes.list(this.petId), this.$api.pets.list()])
+        this.notes = notes
+        this.color = petColor(pets, this.petId) // same colour as on the dashboard
       } catch (e) {
-        this.pet = null
+        if (!this.pet) {
+          this.pet = null
+        }
       } finally {
         this.loading = false
       }
@@ -288,50 +315,13 @@ export default {
       this.pet = doc.pet
       this.imageUrl = doc.imageUrl
     },
-    async getNotesList () {
-      try {
-        this.notes = await this.$api.notes.list(this.petId)
-      } catch (e) {
-        this.error = 'Nie udało się pobrać notatek'
+    // treatments add reminders to the calendar - refresh the views that show them
+    eventsChanged () {
+      if (this.$refs.calendar) {
+        this.$refs.calendar.getEventsList()
       }
-    },
-    notesOfType (type) {
-      return this.notes.filter(n => n.note.type === type)
-    },
-    async addNote () {
-      this.savingNote = true
-      try {
-        await this.$api.notes.create({ content: this.newNote, type: this.activeType.value, petid: this.petId })
-        this.newNote = ''
-        await this.getNotesList()
-      } catch (e) {
-        this.error = 'Nie udało się dodać notatki'
-      } finally {
-        this.savingNote = false
-      }
-    },
-    editNote (n) {
-      this.editedNote = { id: n._id, content: n.note.content, type: n.note.type }
-    },
-    async saveNote () {
-      this.savingNote = true
-      try {
-        const { id, content, type } = this.editedNote
-        await this.$api.notes.update(id, { content, type })
-        this.editedNote = null
-        await this.getNotesList()
-      } catch (e) {
-        this.error = 'Nie udało się zapisać notatki'
-      } finally {
-        this.savingNote = false
-      }
-    },
-    async deleteNote (id) {
-      try {
-        await this.$api.notes.remove(id)
-        await this.getNotesList()
-      } catch (e) {
-        this.error = 'Nie udało się usunąć notatki'
+      if (this.$refs.upcoming) {
+        this.$refs.upcoming.refresh()
       }
     },
     async updatePet (pet, image) {
@@ -341,6 +331,7 @@ export default {
         await this.$api.pets.update(this.petId, pet, image)
         await this.fetchPet() // new imageUrl when the photo changed
         this.editDialog = false
+        this.$notify.success('Zapisano zmiany')
       } catch (e) {
         this.formError = (e.response && e.response.data && e.response.data.error) || 'Nie udało się zapisać zmian'
       } finally {
@@ -354,5 +345,24 @@ export default {
 <style lang="scss" scoped>
 .pre-line {
   white-space: pre-line;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+
+.note-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pet-tabs ::v-deep .v-tab {
+  text-transform: none;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 </style>

@@ -329,12 +329,14 @@ export default {
       }
     },
     async remove () {
-      if (!window.confirm('Usunąć to zdjęcie?')) {
+      const confirmed = await this.$confirm({ title: 'Usunąć to zdjęcie?', confirmText: 'Usuń', danger: true })
+      if (!confirmed) {
         return
       }
       try {
         await this.$api.photos.remove(this.current._id)
         await this.load()
+        this.$notify.success('Usunięto zdjęcie')
         if (!this.photos.length) {
           this.viewer = false
         } else {
