@@ -9,8 +9,8 @@ const isBcryptHash = value => typeof value === 'string' && /^\$2[aby]\$\d{2}\$/.
 
 const hashPassword = password => bcrypt.hash(password, BCRYPT_ROUNDS)
 
-// Avatar options shared with the browser (utils/avatarOptions.json)
-const AVATAR = require('../utils/avatarOptions.json')
+// Avatar options shared with the browser (app/utils/avatarOptions.json)
+const AVATAR = require('../app/utils/avatarOptions.json')
 const ICON_KEYS = AVATAR.icons.map(i => i.value)
 const DEFAULT_AVATAR = { style: 'icon', value: 'paw', color: AVATAR.colors[0] }
 
