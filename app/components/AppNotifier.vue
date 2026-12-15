@@ -3,22 +3,22 @@
     <v-snackbar
       v-if="state.notice"
       :key="state.notice.id"
-      :value="true"
+      :model-value="true"
       :color="state.notice.color"
       :timeout="state.notice.timeout"
-      bottom
+      location="bottom"
       class="app-snackbar"
-      @input="state.notice = null"
+      @update:model-value="state.notice = null"
     >
       {{ state.notice.text }}
-      <template v-if="state.notice.action" #action="{ attrs }">
-        <v-btn text v-bind="attrs" @click="runAction">
+      <template v-if="state.notice.action" #actions>
+        <v-btn variant="text" @click="runAction">
           {{ state.notice.action.label }}
         </v-btn>
       </template>
     </v-snackbar>
 
-    <v-dialog :value="!!state.dialog" max-width="420" persistent>
+    <v-dialog :model-value="!!state.dialog" max-width="420" persistent>
       <v-card v-if="state.dialog">
         <v-card-title class="text-h6">
           {{ state.dialog.title }}
@@ -28,10 +28,10 @@
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn text @click="answer(false)">
+          <v-btn variant="text" @click="answer(false)">
             Anuluj
           </v-btn>
-          <v-btn :color="state.dialog.danger ? 'error' : 'primary'" depressed @click="answer(true)">
+          <v-btn :color="state.dialog.danger ? 'error' : 'primary'" variant="flat" @click="answer(true)">
             {{ state.dialog.confirmText }}
           </v-btn>
         </v-card-actions>

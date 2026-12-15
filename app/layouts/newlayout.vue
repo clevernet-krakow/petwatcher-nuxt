@@ -1,6 +1,6 @@
 <template>
   <v-app>
-    <v-app-bar app color="primary" dark elevate-on-scroll>
+    <v-app-bar color="primary" theme="dark" elevation="2">
       <NuxtLink to="/main" class="app-title d-flex align-center">
         <v-avatar color="white" size="34" class="mr-2">
           <v-icon color="primary" size="22">
@@ -12,54 +12,40 @@
       <v-spacer />
       <!-- on phones these live in the bottom navigation -->
       <template v-if="wide">
-        <v-btn v-for="item in nav.slice(1, 4)" :key="item.to" text :to="item.to" class="px-3">
-          <v-icon left>
-            {{ item.icon }}
-          </v-icon>
+        <v-btn v-for="item in nav.slice(1, 4)" :key="item.to" variant="text" :to="item.to" :prepend-icon="item.icon" class="px-3">
           {{ item.text }}
         </v-btn>
       </template>
-      <v-menu offset-y left>
-        <template #activator="{ on, attrs }">
-          <v-btn text class="px-2 ml-1" title="Konto" v-bind="attrs" v-on="on">
+      <v-menu>
+        <template #activator="{ props }">
+          <v-btn variant="text" class="px-2 ml-1" title="Konto" v-bind="props">
             <UserAvatar :avatar="user.avatar" :login="user.login" :size="30" />
             <span v-if="wide" class="ml-2">{{ user.login }}</span>
           </v-btn>
         </template>
-        <v-list dense min-width="220">
-          <v-list-item to="/account">
-            <v-list-item-icon>
-              <v-icon>{{ $icons.mdiAccountCog }}</v-icon>
-            </v-list-item-icon>
-            <v-list-item-title>Ustawienia konta</v-list-item-title>
-          </v-list-item>
-          <v-list-item @click="$theme.toggle()">
-            <v-list-item-icon>
-              <v-icon>{{ $vuetify.theme.dark ? $icons.mdiWeatherSunny : $icons.mdiWeatherNight }}</v-icon>
-            </v-list-item-icon>
-            <v-list-item-title>{{ $vuetify.theme.dark ? 'Jasny motyw' : 'Ciemny motyw' }}</v-list-item-title>
-          </v-list-item>
+        <v-list density="compact" min-width="220">
+          <v-list-item to="/account" :prepend-icon="$icons.mdiAccountCog" title="Ustawienia konta" />
+          <v-list-item
+            :prepend-icon="isDark ? $icons.mdiWeatherSunny : $icons.mdiWeatherNight"
+            :title="isDark ? 'Jasny motyw' : 'Ciemny motyw'"
+            @click="$theme.toggle()"
+          />
           <v-divider />
-          <v-list-item @click="logOut">
-            <v-list-item-icon>
-              <v-icon>{{ $icons.mdiLogout }}</v-icon>
-            </v-list-item-icon>
-            <v-list-item-title>Wyloguj</v-list-item-title>
-          </v-list-item>
+          <v-list-item :prepend-icon="$icons.mdiLogout" title="Wyloguj" @click="logOut" />
         </v-list>
       </v-menu>
     </v-app-bar>
 
     <v-main>
       <v-container class="page">
-        <Nuxt />
+        <slot />
       </v-container>
-      <footer class="app-footer text-caption text--secondary">
+      <footer class="app-footer text-caption text-medium-emphasis">
         Petwatcher &copy; {{ new Date().getFullYear() }}
       </footer>
     </v-main>
 
-    <v-bottom-navigation v-if="!wide" app grow color="primary">
+    <v-bottom-navigation v-if="!wide" grow color="primary">
       <v-btn v-for="item in nav" :key="item.to" :to="item.to">
         <span>{{ item.text }}</span>
         <v-icon>{{ item.icon }}</v-icon>
@@ -72,6 +58,7 @@
 
 <script>
 import { clearSession, sessionState, setSession } from '~/utils/session'
+import { vuetify } from '~/plugins/vuetify.js'
 
 export default {
   name: 'AppLayout',
@@ -79,8 +66,11 @@ export default {
     user () {
       return sessionState.user || {}
     },
+    isDark () {
+      return vuetify.theme.global.name.value === 'dark'
+    },
     wide () {
-      return this.$vuetify.breakpoint.smAndUp
+      return vuetify.display.smAndUp.value
     },
     nav () {
       return [

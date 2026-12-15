@@ -2,7 +2,7 @@
   <v-app>
     <v-main>
       <v-container>
-        <Nuxt />
+        <slot />
       </v-container>
     </v-main>
     <AppNotifier />

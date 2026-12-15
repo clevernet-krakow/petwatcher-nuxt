@@ -1,7 +1,7 @@
 <template>
-  <!-- plain light page for printing / saving as PDF - no app bar, no dark theme -->
   <div class="print-layout">
-    <Nuxt />
+    <!-- plain light page for printing / saving as PDF - no app bar, no dark theme -->
+    <slot />
   </div>
 </template>
 
