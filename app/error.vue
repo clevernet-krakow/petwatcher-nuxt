@@ -8,7 +8,7 @@
         <h1 class="mb-4">
           {{ error.statusCode === 404 ? pageNotFound : otherError }}
         </h1>
-        <v-btn color="primary" depressed to="/">
+        <v-btn color="primary" variant="flat" @click="goHome">
           Strona główna
         </v-btn>
       </v-container>
@@ -18,8 +18,7 @@
 
 <script>
 export default {
-  name: 'EmptyLayout',
-  layout: 'empty',
+  name: 'ErrorPage',
   props: {
     error: {
       type: Object,
@@ -32,11 +31,9 @@ export default {
       otherError: 'Coś poszło nie tak'
     }
   },
-  head () {
-    const title =
-      this.error.statusCode === 404 ? this.pageNotFound : this.otherError
-    return {
-      title
+  methods: {
+    goHome () {
+      clearError({ redirect: '/' })
     }
   }
 }

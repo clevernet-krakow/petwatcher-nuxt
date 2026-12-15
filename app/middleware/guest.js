@@ -1,8 +1,8 @@
 import { getSession } from '~/utils/session'
 
 // Login page - logged-in users go straight to the dashboard
-export default function ({ redirect }) {
+export default defineNuxtRouteMiddleware(() => {
   if (getSession()) {
-    return redirect('/main')
+    return navigateTo('/main')
   }
-}
+})

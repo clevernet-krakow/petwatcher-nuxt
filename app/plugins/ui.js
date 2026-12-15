@@ -1,4 +1,5 @@
-import Vue from 'vue'
+import { reactive } from 'vue'
+import { vuetify } from './vuetify.js'
 
 // App-wide UI helpers, injected as this.$notify and this.$confirm (rendered by components/AppNotifier.vue)
 //   this.$notify.success('Zapisano')
@@ -6,15 +7,17 @@ import Vue from 'vue'
 //     hide() runs at once, commit() (the real delete) only when the snackbar is gone without „Cofnij”;
 //     „Cofnij” calls restore() instead - nothing was deleted, so nothing has to be re-created
 //   if (await this.$confirm({ title: 'Usunąć?', text: '...', confirmText: 'Usuń', danger: true })) { ... }
-export const uiState = Vue.observable({ notice: null, dialog: null })
+export const uiState = reactive({ notice: null, dialog: null })
 
 const THEME_KEY = 'petwatcher-theme'
 const UNDO_MS = 6000
 
-export default ({ $vuetify }, inject) => {
+export default defineNuxtPlugin((nuxtApp) => {
+  const vuetifyTheme = vuetify.theme
+
   // remembered light / dark choice (default light)
   try {
-    $vuetify.theme.dark = localStorage.getItem(THEME_KEY) === 'dark'
+    vuetifyTheme.global.name.value = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'
   } catch (e) {
     // storage unavailable - keep the default
   }
@@ -42,7 +45,7 @@ export default ({ $vuetify }, inject) => {
     uiState.notice = { text, timeout: 3000, ...options, id: Date.now() }
   }
 
-  inject('notify', {
+  nuxtApp.provide('notify', {
     success: text => show(text, { color: 'success' }),
     error: text => show(text, { color: 'error', timeout: 5000 }),
     info: text => show(text),
@@ -65,18 +68,19 @@ export default ({ $vuetify }, inject) => {
     }
   })
 
-  inject('confirm', ({ title, text = '', confirmText = 'OK', danger = false }) => new Promise((resolve) => {
+  nuxtApp.provide('confirm', ({ title, text = '', confirmText = 'OK', danger = false }) => new Promise((resolve) => {
     uiState.dialog = { title, text, confirmText, danger, resolve }
   }))
 
-  inject('theme', {
+  nuxtApp.provide('theme', {
     toggle () {
-      $vuetify.theme.dark = !$vuetify.theme.dark
+      const isDark = vuetifyTheme.global.name.value === 'dark'
+      vuetifyTheme.global.name.value = isDark ? 'light' : 'dark'
       try {
-        localStorage.setItem(THEME_KEY, $vuetify.theme.dark ? 'dark' : 'light')
+        localStorage.setItem(THEME_KEY, isDark ? 'light' : 'dark')
       } catch (e) {
         // not remembered - fine
       }
     }
   })
-}
+})

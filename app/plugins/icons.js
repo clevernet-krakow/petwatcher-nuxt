@@ -69,8 +69,8 @@ import {
   mdiWeatherSunny
 } from '@mdi/js'
 
-export default (context, inject) => {
-  inject('icons', {
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.provide('icons', {
     mdiAccount,
     mdiAccountCog,
     mdiAccountHeart,
@@ -138,4 +138,4 @@ export default (context, inject) => {
     mdiWeatherNight,
     mdiWeatherSunny
   })
-}
+})

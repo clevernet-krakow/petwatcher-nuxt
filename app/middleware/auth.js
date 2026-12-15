@@ -1,8 +1,8 @@
 import { getSession } from '~/utils/session'
 
 // Pages that require a logged-in user
-export default function ({ redirect }) {
+export default defineNuxtRouteMiddleware(() => {
   if (!getSession()) {
-    return redirect('/')
+    return navigateTo('/')
   }
-}
+})

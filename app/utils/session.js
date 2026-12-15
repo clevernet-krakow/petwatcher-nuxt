@@ -1,4 +1,4 @@
-import Vue from 'vue'
+import { reactive } from 'vue'
 
 // Basic info about the logged-in user, used only by the UI (menu, avatar, route guards).
 // The real session is the httpOnly cookie checked by the API - this can't grant access to anything.
@@ -25,7 +25,7 @@ function read () {
 }
 
 // reactive copy, so e.g. the app bar shows a new avatar right after it's picked
-export const sessionState = Vue.observable({ user: read() })
+export const sessionState = reactive({ user: read() })
 
 export function getSession () {
   return read()
