@@ -1,0 +1,164 @@
+# Migracja Petwatchera: Nuxt 2 / Vue 2 / Vuetify 2 → Nuxt 4 / Vue 3 / Vuetify 3
+
+Plan z 2026-12-10, podział na sesje i postęp z 2026-12-15 (sekcja 4). Dokument roboczy – aktualizowany po każdym etapie.
+
+## 1. Cel i założenia
+
+| | Teraz | Po migracji |
+|---|---|---|
+| Nuxt | 2.18.1 (webpack, bez wsparcia od 06.2024) | 4.x (Vite, Nitro) |
+| Vue | 2.7.16 (bez wsparcia od 12.2023) | 3.5.x |
+| Vuetify | 2.7.2 | 3.x (+ `vite-plugin-vuetify`) |
+| Node | 16.20.2 | 22 (już zainstalowany – `~/.nvm/versions/node/v22.12.0`) |
+| HTTP w kliencie | `@nuxtjs/axios` | `$fetch` (ofetch, wbudowany w Nuxt) |
+| API | Express jako `serverMiddleware` | Ten sam Express podpięty pod Nitro (etap 1), później opcjonalnie trasy `server/api/*` |
+
+Zasady:
+
+- **Wygląd i funkcje bez zmian** – to migracja techniczna, nie redesign. Każdy ekran ma wyglądać i działać jak obecnie (jasny/ciemny motyw, zakładki, „Cofnij”, plakietki, widok na telefonie).
+- **Dane nietknięte.** Struktura kolekcji MongoDB się nie zmienia. `.data/mongo` i wpisy użytkownika – nie ruszamy. Testy wyłącznie na kopii testowej (port 3002, osobna, tymczasowa baza).
+- **Obecna wersja działa cały czas** – praca na gałęzi `nuxt4`, `master` zostaje bez zmian, aplikacja na porcie 3001 działa normalnie.
+- Tryb SPA zostaje (`ssr: false`) – sesja UI jest w localStorage, a prawdziwa w ciasteczku httpOnly.
+
+## 2. Inwentarz – co jest do przeniesienia
+
+Ok. 10,5 tys. linii, z czego ok. 6,7 tys. w plikach `.vue`.
+
+| Obszar | Pliki | Zakres zmian |
+|---|---|---|
+| Strony | `index`, `register`, `main`, `pets/_id`, `health-card/_id`, `map`, `expenses`, `contacts`, `account` (9) | Vuetify 3 + Options API zostaje; `pets/_id` → `pets/[id]`, `health-card/_id` → `health-card/[id]`; `head()` → `useHead` |
+| Komponenty | 19 w `components/` | głównie Vuetify 3 |
+| Layouty | `newlayout`, `default`, `print`, `error` | `<Nuxt />` → `<slot />`; `error.vue` → `app/error.vue` |
+| Wtyczki | `api.js`, `icons.js`, `ui.js` | `defineNuxtPlugin`, `provide` zamiast `inject`, `Vue.observable` → `reactive` |
+| Middleware | `auth.js`, `guest.js` | `defineNuxtRouteMiddleware` + `navigateTo` |
+| Usługi / utils | `services/petwatcher.js`, `utils/*` (12) | `services` – axios → `$fetch`; `utils/session.js` – `Vue.observable` → `reactive`; reszta bez zmian |
+| API | `api/` (index, db, auth, 12 tras) | bez zmian w logice; zmiana sposobu podpięcia |
+| Skrypty | `scripts/dev-fake-db.js`, `traccar.js`, `gps-simulator.js` | `dev-fake-db` uruchamia `nuxi dev` zamiast `nuxt`; reszta bez zmian |
+| Style | `assets/app.css`, `assets/variables.scss`, style scoped | `::v-deep` → `:deep()`; klasy Vuetify 2 (`text--secondary` → `text-medium-emphasis` itd.) |
+
+Dobre wiadomości z przeglądu kodu:
+
+- Wykresy (`WeightChart`, `ExpensesChart`, `ExpensesDonut`) to własne SVG – bez biblioteki do migrowania.
+- Mapa to zwykły Leaflet – działa z Vue 3 bez zmian (import tylko po stronie klienta).
+- Kalendarz to `v-date-picker` z kropkami wydarzeń, nie `v-calendar` – Vuetify 3 ma `VDatePicker` z `events` / `event-color`. Ryzyko mniejsze niż zakładałem.
+- Brak Vuex (pusty `store/`), brak filtrów, brak `$set`/`$listeners`. Tylko 2× `.sync` i 7× `beforeDestroy`.
+
+## 3. Najważniejsze zmiany techniczne
+
+### 3.1 Vuetify 2 → 3 (największa część pracy)
+
+Najczęściej używane komponenty: `v-btn` (88), `v-icon` (70), `v-text-field` (42), `v-card*` (~110), `v-alert` (24), `v-list-item*` (~55), `v-select` (12), `v-dialog` (9).
+
+| Vuetify 2 | Vuetify 3 |
+|---|---|
+| `text`, `depressed`, `outlined` na `v-btn`/`v-alert`/`v-chip` | `variant="text" / "flat" / "outlined"` |
+| `dense` | `density="compact"` |
+| `small`, `x-small`, `large` | `size="small"` itd. |
+| `<v-icon left>` w przycisku | `prepend-icon` na `v-btn` lub `<v-icon start>` |
+| `v-list-item-content`, `-icon`, `-avatar`, `-action` | sloty `prepend` / `append`, `title` / `subtitle` jako właściwości |
+| `v-tabs-items` + `v-tab-item` | `v-window` + `v-window-item` (zakładki strony zwierzaka) |
+| `v-simple-table` | `v-table` |
+| `v-subheader` | `v-list-subheader` |
+| `v-dialog` `value` / `@input` | `v-model` (`modelValue` / `update:modelValue`) |
+| `v-snackbar` z `action` w slocie | slot `actions` |
+| `#activator="{ on, attrs }"` + `v-on="on"` | `#activator="{ props }"` + `v-bind="props"` |
+| `v-bottom-navigation` | ta sama nazwa, inne właściwości (`grow`, `v-model`) |
+| `$vuetify.theme.dark` | `useTheme().global.name.value = 'dark'` |
+| `$vuetify.breakpoint.smAndUp` | `useDisplay().smAndUp` |
+| `options.customProperties` → `var(--v-primary-base)` | wbudowane: `rgb(var(--v-theme-primary))` |
+| klasy `text--secondary`, `white--text` | `text-medium-emphasis`, `text-white` |
+| ikony `mdiSvg` przez `this.$icons.mdiX` | `aliases, mdi` z `vuetify/iconsets/mdi-svg` – `$icons` zostaje jako wtyczka |
+
+Kolory motywu (primary `#00897B` / `#4DB6AC` itd.) i font Nunito przenoszę 1:1 do `vuetify.config`.
+
+### 3.2 Vue 2 → 3
+
+- `Vue.observable(...)` → `reactive(...)` w `plugins/ui.js` i `utils/session.js`.
+- `beforeDestroy` → `beforeUnmount` (7 miejsc).
+- `:active.sync="x"` → `v-model:active="x"` (2 miejsca) – po stronie komponentu `update:active` już jest.
+- `v-model` na własnych komponentach: `value`/`input` → `modelValue`/`update:modelValue`.
+- `::v-deep .x` → `:deep(.x)`.
+- Komponenty zostają w **Options API** – bez przepisywania na `<script setup>` (mniej zmian, mniejsze ryzyko). Przepisanie można zrobić później, plik po pliku.
+
+### 3.3 Nuxt 2 → 4
+
+- Struktura: `app/` (`pages`, `components`, `layouts`, `plugins`, `middleware`, `assets`, `utils`, `app.vue`), `public/` zamiast `static/`, `server/` na API.
+- `nuxt.config.ts`: `ssr: false`, `modules`, `vite.vue.template.transformAssetUrls`, `build.transpile: ['vuetify']`, `runtimeConfig` dla `MONGODB_URI`, `JWT_SECRET`, `TRACCAR_*`.
+- `head` → `app.head` w konfiguracji, `head()` na stronach → `useHead` lub właściwość `head` przez `definePageMeta`; tytuły „%s - Petwatcher” zostają.
+- `layout: 'newlayout'`, `middleware: 'auth'` → `definePageMeta({ layout, middleware })`.
+- `this.$route` / `this.$router` działają dalej w Options API.
+- Autoimport komponentów działa podobnie – nazwy bez zmian.
+- ESLint: `@nuxt/eslint` zamiast `@nuxtjs/eslint-config`.
+
+### 3.4 API
+
+Etap 1 (w tej migracji): plik `server/middleware/api.ts`, który przekazuje żądania `/api/*` do istniejącej aplikacji Express (`fromNodeMiddleware`). Cały kod w `api/` zostaje, łącznie z `/api/health`, ciasteczkami i limitem 4 MB na zdjęcia.
+
+Etap 2 (opcjonalnie, później): przepisanie tras na `server/api/*.ts` (h3) – wtedy Express i `cookie-parser` znikają z zależności.
+
+### 3.5 Klient HTTP
+
+`services/petwatcher.js` dostaje `$fetch` zamiast `$axios` (te same metody, inna składnia: `query` zamiast `params`, `body` zamiast drugiego argumentu). Obsługa 401 (wylogowanie i powrót na logowanie) – w `onResponseError` instancji `$fetch.create`. Komunikaty błędów czytane dziś z `e.response.data.error` → `e.data.error` – do poprawienia we wszystkich `catch` (ok. 30 miejsc), najlepiej przez jedną funkcję pomocniczą `errorMessage(e, fallback)`.
+
+### 3.6 Uruchamianie i wdrożenie
+
+- `npm run dev:local` / `dev:local:lan` – bez zmian w obsłudze (ta sama baza `.data/mongo`), tylko pod Node 22.
+- `npm run build` → `.output/`; `npm start` → `node .output/server/index.mjs`.
+- `render.yaml` (przygotowany wcześniej, niezacommitowany): `NODE_VERSION` 22, start `node .output/server/index.mjs`. Migrację robimy przed wdrożeniem na Render.
+- Traccar i symulator GPS – bez zmian.
+
+## 4. Etapy
+
+Ustalenia (2026-12-15):
+
+- **Migracja w JavaScript i Options API.** TypeScript, `<script setup>` i Pinię dodaje później użytkownik sam – jako ćwiczenia z konspektu nauki (etapy 1–3). Migracja jest dzięki temu o ok. 30–40% krótsza.
+- **Jeden etap = jedna nowa sesja** (`/clear` lub nowe okno), żeby kontekst nie puchł. Start sesji: „Kontynuuj migrację wg `docs/migracja-nuxt4.md`, etap N”.
+- **Testowanie:** po każdym pliku – lint i build (bez przeglądarki); na końcu etapu – jeden przebieg Playwright po scenariuszach etapu i kilka zrzutów; pełny przebieg tylko w etapie 6.
+- **Na końcu etapu:** commit na `nuxt4` + wpis w sekcji „Postęp” poniżej (co zrobione, uwagi dla następnej sesji).
+- Testy wyłącznie na kopii testowej (port 3002, `dev:fake` – tymczasowa baza). Wersja użytkownika (port 3001, `.data/mongo`) – nie ruszamy.
+
+| # | Sesja | Zakres | Sprawdzenie na końcu |
+|---|---|---|---|
+| 0 | Przygotowanie | Odłożenie zmian pod Render (`git stash`), gałąź `nuxt4`, zrzuty ekranu „przed” (jasny, ciemny, telefon) w `zrzuty/przed/` | — |
+| 1 | Szkielet | Nuxt 4, Vuetify 3, Node 22; konfiguracja, motywy, font, ikony; wtyczki `api` / `ui` / `icons`, sesja, middleware; Express pod Nitro; skrypty `dev:local` / `dev:fake`; layouty `newlayout` / `default` / `print` / `error`, `AppNotifier`; logowanie i rejestracja | logowanie / wylogowanie, `/api/health`, pasek, menu konta, przełącznik motywu, dolna nawigacja na telefonie |
+| 2 | Pulpit | `main`, `PetForm`, `PetPhoto`, `UserAvatar`, `UpcomingEvents`, `TodayDoses`, `EventsCalendar` (ryzyko: kropki w kalendarzu) | dodanie / edycja zwierzaka, plakietki, kalendarz z wydarzeniami, usuwanie z „Cofnij” |
+| 3 | Strona zwierzaka – zdrowie | `pets/[id]` z zakładkami, `TreatmentsCard`, `MedicationsCard`, `WeightCard` + `WeightChart`, `PetNotes` | zakładki w URL (`?tab=`), zabiegi i przypomnienia, dawki leków, wykres wagi, notatki z „Cofnij” |
+| 4 | Strona zwierzaka – reszta + mapa | `PhotoGallery`, `ContactsManager`, `PetTrackingCard`, `PetMap`, strony `map` i `contacts` | upload zdjęć i zdjęcie profilowe, kontakty, mapa (z Traccarem i symulatorem GPS) |
+| 5 | Wydatki, konto, karta zdrowia | `expenses` + `ExpensesChart` / `ExpensesDonut` / `ExpensesTotals`; `account` (awatar, kolory); `health-card/[id]` + layout `print` | wykresy, sumy, filtry miesięcy, zmiana awatara, podgląd wydruku |
+| 6 | Odbiór | Pełny przebieg Playwright, porównanie ze zrzutami „przed”, lint, build produkcyjny, pomiar RAM, aktualizacja `render.yaml` (Node 22) i dokumentacji | sprawdzenie przez użytkownika → scalenie do `master` tylko za jego zgodą |
+
+Etapy 3 i 4 są największe. Każdy etap powinien zmieścić się w jednym oknie limitu.
+
+### Postęp
+
+- **Etap 0 – gotowy (2026-12-15).**
+  - Zmiany pod Render (`render.yaml`, `/api/health`, `PORT`/`HOST` w `nuxt.config.js`, `engines` w `package.json`) odłożone: `git stash list` → „render: przygotowanie do wdrozenia (wstrzymane do czasu migracji)”. Przywrócić po migracji (`git stash pop` na `master` lub ręcznie na `nuxt4`) i zaktualizować pod Nuxt 4 (Node 22, start `node .output/server/index.mjs`).
+  - Gałąź `nuxt4` utworzona z `master` (02fa274).
+  - Zrzuty „przed”: `zrzuty/przed/` (poza gitem). Spis w `zrzuty/przed/README.md`.
+
+## 5. Ryzyka
+
+| Ryzyko | Prawdopodobieństwo | Co robimy |
+|---|---|---|
+| Różnice w wyglądzie Vuetify 3 (odstępy, wysokości pól, typografia) | wysokie | porównanie zrzutów przed / po, poprawki w `app.css` i domyślnych ustawieniach komponentów (`defaults` w Vuetify) |
+| Kropki wydarzeń w kalendarzu (kilka kolorów na dzień) | średnie | `VDatePicker` z `events` / `event-color`; jeśli nie wystarczy – slot dnia z własnymi kropkami |
+| Formularze: walidacja (`rules`, `v-form.validate()` zwraca Promise) | średnie | przejrzeć 15 formularzy, `await form.validate()` |
+| `v-combobox` / `v-select` – inny kształt `items` (`text` → `title`) | średnie | `item-title="text"` lub zmiana danych |
+| Express pod Nitro: przesyłanie dużych zdjęć, ciasteczka | niskie | test galerii i logowania na kopii testowej |
+| Leaflet przy `ssr: false` | niskie | jak dziś – import w komponencie klienckim |
+| `mongodb-memory-server` pod Node 22 | niskie | wersja 10.x działa z Node 22 (używana już w innym projekcie na tym komputerze) |
+
+## 6. Kryteria gotowości
+
+- Wszystkie 9 stron i 19 komponentów przeniesione, `npm run lint` bez błędów, `npm run build` przechodzi.
+- Scenariusze sprawdzone na kopii testowej: logowanie / wylogowanie / 401, dodanie / edycja / usunięcie zwierzaka (z potwierdzeniem), zabiegi i przypomnienia w kalendarzu, leki i dawki dziś, waga z wykresem, notatki z „Cofnij”, galeria (dodanie, zdjęcie profilowe), kontakty, wydatki z wykresami, mapa i GPS (z Traccarem i symulatorem), karta zdrowia i druk, konto i awatar, przełącznik motywu, widok na telefonie.
+- Ta sama baza `.data/mongo` działa z nową wersją bez żadnej konwersji danych.
+- Zgoda użytkownika przed scaleniem do `master` i przed jakimkolwiek `git push`.
+
+## 7. Poza zakresem (na później)
+
+- Przepisanie komponentów na `<script setup>` / Composition API – robi użytkownik w ramach nauki.
+- Pinia zamiast `reactive` w `utils/session.js` / `plugins/ui.js` – robi użytkownik w ramach nauki.
+- TypeScript w całym projekcie – robi użytkownik w ramach nauki.
+- Przeniesienie API z Expressa na trasy Nitro (etap 2 z p. 3.4).
+- Przypomnienia e-mailem, wdrożenie na Render – osobne zadania, po migracji.

@@ -94,3 +94,6 @@ sw.*
 
 # Local Traccar GPS server (npm run traccar)
 .traccar
+
+# screenshots for the Nuxt 4 migration (before / after comparison)
+/zrzuty
