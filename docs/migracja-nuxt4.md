@@ -136,6 +136,18 @@ Etapy 3 i 4 są największe. Każdy etap powinien zmieścić się w jednym oknie
   - Gałąź `nuxt4` utworzona z `master` (02fa274).
   - Zrzuty „przed”: `zrzuty/przed/` (poza gitem). Spis w `zrzuty/przed/README.md`.
 
+- **Etap 1 – gotowy (2026-12-15).**
+  - Zakres z planu zrobiony: struktura `app/`/`public/`/`server/`, `package.json`/`nuxt.config.js`/ESLint flat config, wtyczki (`vuetify`, `api`, `icons`, `ui`), middleware auth/guest, `utils/session.js`, Express pod Nitro (`server/middleware/api.js`), layouty (`newlayout`, `default`, `print`, `error`→`app/error.vue`), `AppNotifier`, strony `index`/`register`, `services/petwatcher.js` → `$fetch`.
+  - Commity na `nuxt4` (7): `1aed1cf` struktura+zależności, `564c180` API pod Nitro + `/api/health`, `da33e99` wtyczki/middleware/sesja, `7a4d5fd` layouty+AppNotifier, `49bbdf7` logowanie/rejestracja+serwis, `f04a226` `definePageMeta` na pozostałych stronach, `5dbc358` poprawka `v-for :key`, `a68c524` Playwright.
+  - Build (`npm run build`) i `npm run lint` przechodzą czysto dla plików tego etapu. `npm run lint` całościowo pokazuje jeszcze 9 błędów/10 ostrzeżeń – wyłącznie w plikach innych etapów (`beforeDestroy`→`beforeUnmount` w `ExpensesChart`/`PetMap`/`PetTrackingCard`/`PhotoGallery`/`TodayDoses`/`WeightChart`/`map.vue`, `.sync` w `expenses.vue`/`ExpensesTotals.vue`, kilka nieaktualnych `// eslint-disable-line no-console` w `api/routes/*`) – do wyczyszczenia przy okazji ich własnych etapów.
+  - Playwright: `tests/e2e/stage1.spec.js` (3 scenariusze z listy sprawdzenia), `playwright.config.js` wskazuje na systemowego Google Chrome (`/usr/bin/google-chrome`) zamiast przeglądarki pobieranej przez Playwright – ten komputer (Ubuntu 20.04) nie jest na liście wspieranych przez `npx playwright install`. Uruchomienie: `npm run dev:fake -- --port 3002` w jednym terminalu, `npx playwright test` w drugim.
+  - Uwagi dla kolejnych sesji:
+    - `pets/_id.vue` i `health-card/_id.vue` zostały przy starej nazwie (`_id.vue`) – zmiana na `[id].vue` zaplanowana na, odpowiednio, etap 3 i 5; do tego czasu `$route.params.id` tam nie zadziała (oczekiwane).
+    - `app/pages/account.vue` ma własny, jeszcze nieprzekonwertowany helper `errorText` (stary kształt błędu z axios) – do zmiany na `errorMessage()` w etapie 5 razem z resztą tej strony.
+    - Ostrzeżenie `Duplicated imports "STATUS_CHIPS"` (`app/utils/medications.js` / `app/utils/treatments.js` eksportują tę samą nazwę) – pre-istniejące, nie dotyczy tego etapu; do rozwiązania przy etapie 3.
+    - `eslint.config.mjs` dostał dwie reguły inne niż domyślne `@nuxt/eslint`: `caughtErrors: 'none'` (projekt ma mnóstwo celowo pustych `catch (e) {}`) i wyłączone `vue/require-explicit-emits` (dynamiczne `$emit` w kilku miejscach) – zgodnie z dotychczasowym stylem kodu, nie restrykcją nowego configu.
+    - `scripts/dev-fake-db.js` wskazuje teraz na `node_modules/@nuxt/cli/bin/nuxi.mjs` (Nuxt 4 nie ma już osobnego pakietu `nuxi`).
+
 ## 5. Ryzyka
 
 | Ryzyko | Prawdopodobieństwo | Co robimy |
