@@ -28,10 +28,10 @@
               :readonly="loading"
               :rules="[required, passwordRule]"
               :type="showPassword ? 'text' : 'password'"
-              :append-icon="showPassword ? $icons.mdiEyeOff : $icons.mdiEye"
+              :append-inner-icon="showPassword ? $icons.mdiEyeOff : $icons.mdiEye"
               label="Hasło"
               autocomplete="new-password"
-              @click:append="showPassword = !showPassword"
+              @click:append-inner="showPassword = !showPassword"
             />
             <v-text-field
               v-model="passwordRepeat"
@@ -41,7 +41,7 @@
               label="Powtórz hasło"
               autocomplete="new-password"
             />
-            <v-alert v-if="error" type="error" dense>
+            <v-alert v-if="error" type="error" density="compact">
               {{ error }}
             </v-alert>
             <v-btn
@@ -49,7 +49,7 @@
               :loading="loading"
               color="success"
               type="submit"
-              large
+              size="large"
               block
             >
               Zarejestruj się
@@ -69,15 +69,20 @@
 
 <script>
 import { setSession } from '~/utils/session'
+import { errorMessage } from '~/utils/errorMessage'
 
 // keep in sync with api/routes/auth.js
 const LOGIN_PATTERN = /^[a-zA-Z0-9_.-]{3,30}$/
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_PASSWORD_LENGTH = 6
 
+definePageMeta({ middleware: 'guest' })
+
 export default {
   name: 'RegisterPage',
-  middleware: 'guest',
+  setup () {
+    useHead({ title: 'Rejestracja' })
+  },
   data () {
     return {
       form: false,
@@ -90,9 +95,6 @@ export default {
       error: ''
     }
   },
-  head: {
-    title: 'Rejestracja'
-  },
   watch: {
     // re-check "repeat password" when the first password changes
     password () {
@@ -103,7 +105,8 @@ export default {
   },
   methods: {
     async onSubmit () {
-      if (!this.$refs.form.validate()) { return }
+      const { valid } = await this.$refs.form.validate()
+      if (!valid) { return }
       this.loading = true
       this.error = ''
       try {
@@ -111,7 +114,7 @@ export default {
         setSession(user)
         this.$router.push({ name: 'main' })
       } catch (e) {
-        this.error = (e.response && e.response.data && e.response.data.error) || 'Nie udało się połączyć z serwerem'
+        this.error = errorMessage(e, 'Nie udało się połączyć z serwerem')
       } finally {
         this.loading = false
       }

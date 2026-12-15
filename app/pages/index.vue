@@ -22,12 +22,12 @@
               :readonly="loading"
               :rules="[required]"
               :type="showPassword ? 'text' : 'password'"
-              :append-icon="showPassword ? $icons.mdiEyeOff : $icons.mdiEye"
+              :append-inner-icon="showPassword ? $icons.mdiEyeOff : $icons.mdiEye"
               label="Hasło"
               autocomplete="current-password"
-              @click:append="showPassword = !showPassword"
+              @click:append-inner="showPassword = !showPassword"
             />
-            <v-alert v-if="error" type="error" dense>
+            <v-alert v-if="error" type="error" density="compact">
               {{ error }}
             </v-alert>
             <v-btn
@@ -35,7 +35,7 @@
               :loading="loading"
               color="success"
               type="submit"
-              large
+              size="large"
               block
             >
               Zaloguj
@@ -55,10 +55,15 @@
 
 <script>
 import { setSession } from '~/utils/session'
+import { errorMessage } from '~/utils/errorMessage'
+
+definePageMeta({ middleware: 'guest' })
 
 export default {
   name: 'IndexPage',
-  middleware: 'guest',
+  setup () {
+    useHead({ title: 'Logowanie' })
+  },
   data () {
     return {
       form: false,
@@ -68,9 +73,6 @@ export default {
       loading: false,
       error: ''
     }
-  },
-  head: {
-    title: 'Logowanie'
   },
   methods: {
     async onSubmit () {
@@ -82,7 +84,7 @@ export default {
         setSession(user)
         this.$router.push({ name: 'main' })
       } catch (e) {
-        this.error = (e.response && e.response.data && e.response.data.error) || 'Nie udało się połączyć z serwerem'
+        this.error = errorMessage(e, 'Nie udało się połączyć z serwerem')
       } finally {
         this.loading = false
       }
