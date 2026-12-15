@@ -43,8 +43,8 @@
         {{ search ? 'Brak notatek pasujących do wyszukiwania.' : 'Brak notatek w tej kategorii.' }}
       </p>
       <v-list>
-        <template v-for="n in visibleNotes">
-          <v-list-item v-if="editedNote && editedNote.id === n._id" :key="n._id">
+        <template v-for="n in visibleNotes" :key="n._id">
+          <v-list-item v-if="editedNote && editedNote.id === n._id">
             <v-list-item-content>
               <v-form @submit.prevent="saveNote">
                 <v-textarea
@@ -78,7 +78,7 @@
               </v-form>
             </v-list-item-content>
           </v-list-item>
-          <v-list-item v-else :key="n._id">
+          <v-list-item v-else>
             <v-list-item-content>
               <v-list-item-title class="text-wrap">
                 <span class="pre-line" v-text="n.note.content" />

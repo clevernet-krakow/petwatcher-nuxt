@@ -57,8 +57,8 @@
         <v-list-item v-if="!events.length">
           <v-list-item-content>Brak wydarzeń</v-list-item-content>
         </v-list-item>
-        <template v-for="ev in events">
-          <v-list-item v-if="editedEvent && editedEvent.id === ev._id" :key="ev._id">
+        <template v-for="ev in events" :key="ev._id">
+          <v-list-item v-if="editedEvent && editedEvent.id === ev._id">
             <v-list-item-content>
               <v-form @submit.prevent="saveEvent">
                 <v-text-field
@@ -98,7 +98,6 @@
           </v-list-item>
           <v-list-item
             v-else
-            :key="ev._id"
             :input-value="ev.note.date === date"
             @click="date = ev.note.date"
           >
