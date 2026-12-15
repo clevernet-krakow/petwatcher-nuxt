@@ -71,10 +71,10 @@ import { petColor } from '~/utils/petColors'
 const REFRESH_SECONDS = 10
 const OFFLINE_AFTER_MINUTES = 10
 
+definePageMeta({ layout: 'newlayout', middleware: 'auth' })
+
 export default {
   name: 'MapPage',
-  layout: 'newlayout',
-  middleware: 'auth',
   data () {
     return {
       pets: [],

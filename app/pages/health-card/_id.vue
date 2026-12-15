@@ -36,11 +36,11 @@
       <section>
         <h2>Dane</h2>
         <dl class="facts">
-          <template v-for="f in facts">
-            <dt :key="`t${f.label}`">
+          <template v-for="f in facts" :key="f.label">
+            <dt>
               {{ f.label }}
             </dt>
-            <dd :key="`d${f.label}`">
+            <dd>
               {{ f.value }}
             </dd>
           </template>
@@ -170,10 +170,10 @@ import { treatmentTypeLabel, withStatus } from '~/utils/treatments'
 
 const MEDICAL_NOTES = 5
 
+definePageMeta({ layout: 'print', middleware: 'auth' })
+
 export default {
   name: 'HealthCardPage',
-  layout: 'print',
-  middleware: 'auth',
   data () {
     return {
       petId: this.$route.params.id,

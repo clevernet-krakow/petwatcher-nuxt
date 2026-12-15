@@ -241,10 +241,10 @@ import { petColor, petName } from '~/utils/petColors'
 
 const EMPTY_MONTH = { total: 0, byCategory: {}, byPet: {} }
 
+definePageMeta({ layout: 'newlayout', middleware: 'auth' })
+
 export default {
   name: 'ExpensesPage',
-  layout: 'newlayout',
-  middleware: 'auth',
   data () {
     return {
       month: currentMonth(),

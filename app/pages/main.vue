@@ -102,10 +102,10 @@ import { formatAge, toIsoDate } from '~/utils/date'
 import { petColor } from '~/utils/petColors'
 import { withStatus } from '~/utils/treatments'
 
+definePageMeta({ layout: 'newlayout', middleware: 'auth' })
+
 export default {
   name: 'MainPage',
-  layout: 'newlayout',
-  middleware: 'auth',
   data () {
     return {
       session: getSession() || {},

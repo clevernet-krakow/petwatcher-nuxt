@@ -16,10 +16,10 @@
 </template>
 
 <script>
+definePageMeta({ layout: 'newlayout', middleware: 'auth' })
+
 export default {
   name: 'ContactsPage',
-  layout: 'newlayout',
-  middleware: 'auth',
   head: {
     title: 'Kontakty'
   }

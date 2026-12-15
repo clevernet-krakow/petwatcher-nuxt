@@ -225,10 +225,10 @@ const MIN_PASSWORD_LENGTH = 6
 
 const errorText = (e, fallback) => (e.response && e.response.data && e.response.data.error) || fallback
 
+definePageMeta({ layout: 'newlayout', middleware: 'auth' })
+
 export default {
   name: 'AccountPage',
-  layout: 'newlayout',
-  middleware: 'auth',
   data () {
     return {
       user: {},

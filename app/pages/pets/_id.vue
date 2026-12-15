@@ -210,10 +210,10 @@ import { NOTE_TYPES } from '~/utils/notes'
 import { petColor } from '~/utils/petColors'
 import { speciesIcon } from '~/utils/species'
 
+definePageMeta({ layout: 'newlayout', middleware: 'auth' })
+
 export default {
   name: 'PetPage',
-  layout: 'newlayout',
-  middleware: 'auth',
   data () {
     return {
       petId: this.$route.params.id,
