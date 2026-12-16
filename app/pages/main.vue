@@ -23,14 +23,14 @@
           </h2>
           <v-spacer />
           <v-btn color="primary" @click="petDialog = true">
-            <v-icon left>
+            <v-icon start>
               {{ $icons.mdiPlus }}
             </v-icon>
             Dodaj zwierzaka
           </v-btn>
         </div>
 
-        <v-alert v-if="error" type="error" dense dismissible>
+        <v-alert v-if="error" type="error" density="compact" closable>
           {{ error }}
         </v-alert>
         <v-progress-linear v-if="loading" indeterminate />
@@ -53,12 +53,11 @@
                 <v-chip
                   v-for="badge in badgesOf(animal)"
                   :key="badge.text"
-                  small
+                  size="small"
                   :color="badge.color"
-                  text-color="white"
-                  class="mr-1 mb-1"
+                  class="mr-1 mb-1 text-white"
                 >
-                  <v-icon left small>
+                  <v-icon start size="small">
                     {{ badge.icon }}
                   </v-icon>
                   {{ badge.text }}
@@ -66,7 +65,7 @@
               </v-card-text>
               <v-spacer />
               <v-card-actions>
-                <v-btn text color="primary" :to="`/pets/${animal._id}`">
+                <v-btn variant="text" color="primary" :to="`/pets/${animal._id}`">
                   Szczegóły
                 </v-btn>
                 <v-spacer />
@@ -84,7 +83,7 @@
       </v-col>
     </v-row>
 
-    <v-dialog v-model="petDialog" max-width="500" @input="formError = ''">
+    <v-dialog v-model="petDialog" max-width="500" @update:model-value="formError = ''">
       <PetForm
         v-if="petDialog"
         :saving="saving"
@@ -101,11 +100,15 @@ import { getSession, sessionState } from '~/utils/session'
 import { formatAge, toIsoDate } from '~/utils/date'
 import { petColor } from '~/utils/petColors'
 import { withStatus } from '~/utils/treatments'
+import { errorMessage } from '~/utils/errorMessage'
 
 definePageMeta({ layout: 'newlayout', middleware: 'auth' })
 
 export default {
   name: 'MainPage',
+  setup () {
+    useHead({ title: 'Twoje zwierzaki' })
+  },
   data () {
     return {
       session: getSession() || {},
@@ -121,9 +124,6 @@ export default {
       dosesLeft: {}, // petid -> doses still to give today
       gps: {} // petid -> online / offline / unknown
     }
-  },
-  head: {
-    title: 'Twoje zwierzaki'
   },
   computed: {
     user () {
@@ -196,7 +196,7 @@ export default {
         this.petDialog = false
         await this.getPetsList()
       } catch (e) {
-        this.formError = (e.response && e.response.data && e.response.data.error) || 'Nie udało się dodać zwierzaka'
+        this.formError = errorMessage(e, 'Nie udało się dodać zwierzaka')
       } finally {
         this.saving = false
       }

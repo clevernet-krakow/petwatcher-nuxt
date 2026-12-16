@@ -5,7 +5,7 @@
     :style="circleStyle"
     :title="title"
   >
-    <v-icon v-if="a.style === 'icon' || a.style === 'gradient'" dark :size="Math.round(size * 0.6)">
+    <v-icon v-if="a.style === 'icon' || a.style === 'gradient'" color="white" :size="Math.round(size * 0.6)">
       {{ $icons[avatarIcon(a.value)] }}
     </v-icon>
     <v-icon v-else-if="a.style === 'outline'" :color="a.color" :size="Math.round(size * 0.55)">

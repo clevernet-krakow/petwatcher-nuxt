@@ -1,9 +1,18 @@
 import 'vuetify/styles'
 import { createVuetify } from 'vuetify'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
+import { pl } from 'vuetify/locale'
 
 // light by default; the user can switch to dark (plugins/ui.js remembers the choice)
 const vuetify = createVuetify({
+  locale: {
+    locale: 'pl',
+    messages: { pl }
+  },
+  date: {
+    // the date picker's own `locale="pl"` prop (EventsCalendar.vue) is resolved through this map
+    locale: { pl: 'pl-PL' }
+  },
   theme: {
     defaultTheme: 'light',
     themes: {

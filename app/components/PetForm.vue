@@ -12,22 +12,22 @@
         <v-select
           v-model="form.petkind"
           :items="speciesItems"
+          item-title="text"
+          item-value="value"
           label="Gatunek"
           clearable
           :menu-props="{ maxHeight: 360 }"
         >
-          <template #item="{ item }">
-            <v-list-item-content>
-              <v-list-item-title>
-                {{ item.text }}
-                <span v-if="item.latin" class="latin">{{ item.latin }}</span>
-              </v-list-item-title>
-            </v-list-item-content>
+          <template #item="{ item, props: itemProps }">
+            <v-list-subheader v-if="item.raw.header">
+              {{ item.raw.header }}
+            </v-list-subheader>
+            <v-list-item v-else v-bind="itemProps" :subtitle="item.raw.latin || undefined" />
           </template>
           <template #selection="{ item }">
             <span>
-              {{ item.text }}
-              <span v-if="item.latin" class="latin">{{ item.latin }}</span>
+              {{ item.title }}
+              <span v-if="item.raw.latin" class="latin">{{ item.raw.latin }}</span>
             </span>
           </template>
         </v-select>
@@ -53,6 +53,8 @@
             <v-select
               v-model="form.sex"
               :items="sexes"
+              item-title="text"
+              item-value="value"
               label="Płeć"
               clearable
             />
@@ -110,12 +112,11 @@
           accept="image/*"
           label="Zdjęcie"
           :prepend-icon="$icons.mdiCamera"
-          @change="onImageSelected"
         />
         <v-progress-linear v-if="processingImage" indeterminate class="mb-2" />
         <div v-if="previewUrl" class="d-flex align-center">
           <v-img :src="previewUrl" max-height="120" max-width="160" contain />
-          <v-btn text small color="error" @click="removeImage">
+          <v-btn variant="text" size="small" color="error" @click="removeImage">
             Usuń zdjęcie
           </v-btn>
         </div>
@@ -123,12 +124,12 @@
         <button type="submit" hidden />
       </v-form>
     </v-card-text>
-    <v-alert v-if="error" type="error" dense class="mx-4 mb-0">
+    <v-alert v-if="error" type="error" density="compact" class="mx-4 mb-0">
       {{ error }}
     </v-alert>
     <v-card-actions>
       <v-spacer />
-      <v-btn text @click="$emit('cancel')">
+      <v-btn variant="text" @click="$emit('cancel')">
         Anuluj
       </v-btn>
       <v-btn :disabled="!valid || processingImage" :loading="saving" color="primary" @click="submit">
@@ -223,6 +224,10 @@ export default {
         this.form.petbreed = ''
       }
       this.lastKind = kind || ''
+    },
+    // v-file-input's model is an array in Vuetify 3, even for a single file
+    imageFile (files) {
+      this.onImageSelected(Array.isArray(files) ? files[0] : files)
     }
   },
   methods: {
@@ -263,8 +268,9 @@ export default {
       this.imageFile = null
       this.imageError = ''
     },
-    submit () {
-      if (!this.$refs.form.validate()) {
+    async submit () {
+      const { valid } = await this.$refs.form.validate()
+      if (!valid) {
         return
       }
       // image: new data URL, null = remove, undefined = keep the current one

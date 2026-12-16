@@ -1,60 +1,59 @@
 <template>
   <v-card :flat="flat" class="mb-6">
     <v-card-title :class="{ 'px-0 pt-0 text-subtitle-1': flat }">
-      <v-icon v-if="!flat" left color="primary">
+      <v-icon v-if="!flat" start color="primary">
         {{ $icons.mdiFormatListChecks }}
       </v-icon>
       {{ title }}
       <v-spacer />
-      <span v-if="items.length" class="text-body-2 grey--text">
+      <span v-if="items.length" class="text-body-2 text-grey">
         {{ givenCount }} / {{ items.length }}
       </span>
     </v-card-title>
     <v-card-text :class="{ 'px-0': flat }">
-      <v-alert v-if="error" type="error" dense dismissible>
+      <v-alert v-if="error" type="error" density="compact" closable>
         {{ error }}
       </v-alert>
       <v-progress-linear v-if="loading" indeterminate />
       <p v-else-if="!items.length" class="mb-0">
         Dziś nie ma zaplanowanych dawek.
       </p>
-      <v-list v-else dense class="py-0">
+      <v-list v-else density="compact" class="py-0">
         <v-list-item
           v-for="item in items"
           :key="`${item.medicationId}|${item.time}`"
           class="px-0"
           @click="toggle(item)"
         >
-          <v-list-item-action class="mr-3">
+          <template #prepend>
             <v-checkbox
-              :input-value="item.given"
+              :model-value="item.given"
               :disabled="item.saving"
               color="success"
               hide-details
               @click.stop="toggle(item)"
             />
-          </v-list-item-action>
-          <v-list-item-content>
-            <v-list-item-title :class="{ 'text-decoration-line-through grey--text': item.given }">
+          </template>
+          <template #title>
+            <span :class="{ 'text-decoration-line-through text-grey': item.given }">
               <strong>{{ item.time }}</strong>
               · {{ item.name }}<span v-if="item.dose"> – {{ item.dose }}</span>
               <v-chip
                 v-if="showPet"
                 :color="petColor(item.petid)"
-                class="ml-1"
-                x-small
-                dark
+                class="ml-1 text-white"
+                size="x-small"
               >
                 {{ petName(item.petid) }}
               </v-chip>
-            </v-list-item-title>
-            <v-list-item-subtitle v-if="item.given">
-              podano o {{ givenTime(item) }}
-            </v-list-item-subtitle>
-            <v-list-item-subtitle v-else-if="isLate(item)" class="error--text">
-              spóźnione
-            </v-list-item-subtitle>
-          </v-list-item-content>
+            </span>
+          </template>
+          <template v-if="item.given" #subtitle>
+            podano o {{ givenTime(item) }}
+          </template>
+          <template v-else-if="isLate(item)" #subtitle>
+            <span class="text-error">spóźnione</span>
+          </template>
         </v-list-item>
       </v-list>
     </v-card-text>
@@ -110,7 +109,7 @@ export default {
     // keeps "spóźnione" up to date while the page stays open
     this.timer = setInterval(() => { this.now = new Date() }, 60 * 1000)
   },
-  beforeDestroy () {
+  beforeUnmount () {
     clearInterval(this.timer)
   },
   methods: {

@@ -1,7 +1,7 @@
 <template>
   <v-card class="mb-6">
     <v-card-title>
-      <v-icon left color="primary">
+      <v-icon start color="primary">
         {{ $icons.mdiCalendarClock }}
       </v-icon>
       Najbliższe
@@ -13,8 +13,8 @@
           v-for="t in overdue"
           :key="t._id"
           type="error"
-          dense
-          text
+          density="compact"
+          variant="text"
           class="mb-2"
         >
           <strong>Zaległe:</strong> {{ typeLabel(t.treatment.type) }} – {{ t.treatment.name }}{{ petName(t.treatment.petid) ? ` (${petName(t.treatment.petid)})` : '' }},
@@ -27,26 +27,25 @@
           Nic zaplanowanego na najbliższe {{ days }} dni.
         </p>
       </template>
-      <v-list v-if="!loading && items.length" dense class="py-0">
+      <v-list v-if="!loading && items.length" density="compact" class="py-0">
         <v-list-item v-for="item in items" :key="item.id" class="px-0">
-          <v-list-item-content>
-            <v-list-item-title class="text-wrap">
+          <template #title>
+            <span class="text-wrap">
               <span :class="{ 'font-weight-bold': item.daysLeft <= 1 }">{{ item.when }}</span>
-              <span class="grey--text"> · {{ formatDate(item.date) }}</span>
+              <span class="text-grey"> · {{ formatDate(item.date) }}</span>
               <v-chip
                 v-if="petName(item.petid)"
                 :color="petColor(item.petid)"
-                class="ml-2"
-                x-small
-                dark
+                class="ml-2 text-white"
+                size="x-small"
               >
                 {{ petName(item.petid) }}
               </v-chip>
-            </v-list-item-title>
-            <v-list-item-subtitle class="text-wrap">
-              {{ item.text }}
-            </v-list-item-subtitle>
-          </v-list-item-content>
+            </span>
+          </template>
+          <template #subtitle>
+            <span class="text-wrap">{{ item.text }}</span>
+          </template>
         </v-list-item>
       </v-list>
     </v-card-text>
