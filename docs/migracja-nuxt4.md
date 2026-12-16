@@ -148,6 +148,24 @@ Etapy 3 i 4 są największe. Każdy etap powinien zmieścić się w jednym oknie
     - `eslint.config.mjs` dostał dwie reguły inne niż domyślne `@nuxt/eslint`: `caughtErrors: 'none'` (projekt ma mnóstwo celowo pustych `catch (e) {}`) i wyłączone `vue/require-explicit-emits` (dynamiczne `$emit` w kilku miejscach) – zgodnie z dotychczasowym stylem kodu, nie restrykcją nowego configu.
     - `scripts/dev-fake-db.js` wskazuje teraz na `node_modules/@nuxt/cli/bin/nuxi.mjs` (Nuxt 4 nie ma już osobnego pakietu `nuxi`).
 
+- **Etap 2 – gotowy (2026-12-16).**
+  - Zakres z planu zrobiony: `main.vue` (pulpit), `PetForm`, `PetPhoto` (bez zmian – już kompatybilny), `UserAvatar`, `UpcomingEvents`, `TodayDoses`, `EventsCalendar`.
+  - Vuetify 2 → 3 wg tabeli z p. 3.1: `variant`/`size`/`density` zamiast `text`/`small`/`dense`, `v-list-item` ze slotami `#title`/`#subtitle`/`#prepend`/`#append` zamiast `v-list-item-content`/`-title`/`-subtitle`/`-action`, `v-list-subheader` zamiast `v-subheader`, klasy `*--text` → `text-*`, `v-chip`/`v-icon` `dark`/`x-small` → `class="text-white"`/`size="x-small"`, `v-select`/`v-combobox` z `item-title="text"` (dane mają `{value, text}`, domyślny klucz Vuetify 3 to `title`).
+  - `v-form.validate()` w `PetForm.submit()` zmieniony na `async`/`await` (w Vuetify 3 zwraca Promise z `{ valid }`, nie `boolean`).
+  - `v-file-input` w `PetForm` – model to teraz tablica plików (nawet bez `multiple`); zamiast `@change` jest `watch: { imageFile }`, które samo rozpakowuje `files[0]`.
+  - `errorMessage()` (z etapu 1) użyty też w `main.vue` zamiast ręcznego `e.response.data.error`.
+  - `UserAvatar`: `<v-icon dark>` (tylko wymuszał biały kolor w Vuetify 2) → `<v-icon color="white">` (prop `dark` w ogóle zniknął z komponentów w Vuetify 3).
+  - **`EventsCalendar` – największe ryzyko z planu, zweryfikowane wizualnie (zrzuty w sesji):**
+    - `v-date-picker`: model w Vuetify 3 to obiekt `Date`, nie string ISO jak w v2. Reszta kodu (`$api`, `colorsByDate`, porównania dat) zostaje na stringu ISO – dodany computed `pickerDate` (get/set) konwertujący `Date ↔ toIsoDate()` w jedną i drugą stronę, tylko do bindowania na `v-date-picker`.
+    - `:events`/`event-color` (kropki pod datami) **działają tak samo jak w Vuetify 2** – potwierdzone zrzutem ekranu, więc nie był potrzebny opisany w ryzykach fallback ze slotem dnia.
+    - `full-width`/`no-title` (Vuetify 2) → `width="100%"`/`hide-header` (Vuetify 3) – siatka ma poprawnie 7 kolumn (P–N), sprawdzone zrzutem.
+    - Lokalizacja na polski **nie działała** z samym propsem `locale="pl-PL"` na komponencie (miesiąc i dni tygodnia wychodziły po angielsku) – trzeba było dodać globalną konfigurację `locale`/`date.locale` w `plugins/vuetify.js` (`import { pl } from 'vuetify/locale'`, `locale: { locale: 'pl', messages: { pl } }`, `date: { locale: { pl: 'pl-PL' } }`) i zmienić prop na komponencie na `locale="pl"` (krótki klucz, nie `pl-PL`) – to on jest mapowany przez `date.locale` na `pl-PL` dla faktycznego formatowania przez `Intl`.
+  - Testy: `tests/e2e/stage2.spec.js` (dodanie zwierzaka + plakietka + usunięcie z potwierdzeniem; dodanie wydarzenia widoczne w dwóch miejscach – widżet „Najbliższe” i lista w kalendarzu). Pełny zestaw (`stage1` + `stage2`, 5 testów) przechodzi na `npm run dev:fake -- --port 3002`.
+  - `npm run lint` i `npm run build` przechodzą czysto dla plików tego etapu (te same 8 przedistniejących błędów spoza etapu 2, jak w etapie 1).
+  - Uwagi dla kolejnych sesji:
+    - Nie weryfikowano jeszcze zachowania `v-date-picker` z wieloma kolorami na jeden dzień (kilka zwierzaków z wydarzeniem tego samego dnia) – warto dorzucić taki scenariusz do testu w etapie 3/4, gdy będzie więcej danych testowych z różnymi `petid`.
+    - `plugins/vuetify.js` ma teraz też globalną lokalizację – przy kolejnych komponentach korzystających z formatowania dat przez Vuetify (nie przez własne `utils/date.js`) powinno to już działać od razu, bez dodatkowej konfiguracji.
+
 ## 5. Ryzyka
 
 | Ryzyko | Prawdopodobieństwo | Co robimy |
