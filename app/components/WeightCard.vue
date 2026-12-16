@@ -1,13 +1,13 @@
 <template>
   <v-card class="mb-6">
     <v-card-title>
-      <v-icon left color="primary">
+      <v-icon start color="primary">
         {{ $icons.mdiScaleBathroom }}
       </v-icon>
       Waga
     </v-card-title>
     <v-card-text>
-      <v-alert v-if="error" type="error" dense dismissible>
+      <v-alert v-if="error" type="error" density="compact" closable>
         {{ error }}
       </v-alert>
       <v-progress-linear v-if="loading" indeterminate />
@@ -15,9 +15,9 @@
       <template v-else>
         <div v-if="latest" class="mb-2">
           <span class="text-h5">{{ formatKg(latest.kg) }} kg</span>
-          <span class="grey--text"> · {{ formatDate(latest.date) }}</span>
+          <span class="text-grey"> · {{ formatDate(latest.date) }}</span>
           <div v-if="trend" class="text-body-2">
-            <span :class="trend.diff > 0 ? 'orange--text' : trend.diff < 0 ? 'light-blue--text' : ''">
+            <span :class="trend.diff > 0 ? 'text-orange' : trend.diff < 0 ? 'text-light-blue' : ''">
               {{ trend.diff > 0 ? '+' : '' }}{{ formatKg(trend.diff) }} kg
               ({{ trend.diff > 0 ? '+' : '' }}{{ formatKg(trend.percent) }}%)
             </span>
@@ -37,7 +37,7 @@
             label="Data"
             type="date"
             class="mr-3 field-date"
-            dense
+            density="compact"
           />
           <v-text-field
             v-model="newKg"
@@ -47,19 +47,19 @@
             step="0.1"
             suffix="kg"
             class="mr-3 field-kg"
-            dense
+            density="compact"
           />
-          <v-btn :disabled="!validNew" :loading="saving" type="submit" color="primary" small>
+          <v-btn :disabled="!validNew" :loading="saving" type="submit" color="primary" size="small">
             Dodaj pomiar
           </v-btn>
         </v-form>
 
-        <v-simple-table v-if="measurements.length" dense class="mt-2">
+        <v-table v-if="measurements.length" density="compact" class="mt-2">
           <tbody>
             <tr v-for="m in visibleMeasurements" :key="m._id">
               <template v-if="edited && edited.id === m._id">
                 <td>
-                  <v-text-field v-model="edited.date" :max="today" type="date" dense hide-details />
+                  <v-text-field v-model="edited.date" :max="today" type="date" density="compact" hide-details />
                 </td>
                 <td>
                   <v-text-field
@@ -68,15 +68,15 @@
                     min="0"
                     step="0.1"
                     suffix="kg"
-                    dense
+                    density="compact"
                     hide-details
                   />
                 </td>
                 <td class="text-right text-no-wrap">
-                  <v-btn :disabled="!validEdited" :loading="saving" color="primary" x-small @click="saveEdit">
+                  <v-btn :disabled="!validEdited" :loading="saving" color="primary" size="x-small" @click="saveEdit">
                     Zapisz
                   </v-btn>
-                  <v-btn text x-small @click="edited = null">
+                  <v-btn variant="text" size="x-small" @click="edited = null">
                     Anuluj
                   </v-btn>
                 </td>
@@ -85,13 +85,13 @@
                 <td>{{ formatDate(m.weight.date) }}</td>
                 <td>{{ formatKg(m.weight.kg) }} kg</td>
                 <td class="text-right text-no-wrap">
-                  <v-btn icon small title="Edytuj pomiar" @click="edited = { id: m._id, date: m.weight.date, kg: m.weight.kg }">
-                    <v-icon small>
+                  <v-btn icon size="small" title="Edytuj pomiar" @click="edited = { id: m._id, date: m.weight.date, kg: m.weight.kg }">
+                    <v-icon size="small">
                       {{ $icons.mdiPencil }}
                     </v-icon>
                   </v-btn>
-                  <v-btn icon small title="Usuń pomiar" @click="remove(m)">
-                    <v-icon small>
+                  <v-btn icon size="small" title="Usuń pomiar" @click="remove(m)">
+                    <v-icon size="small">
                       {{ $icons.mdiDelete }}
                     </v-icon>
                   </v-btn>
@@ -99,11 +99,11 @@
               </template>
             </tr>
           </tbody>
-        </v-simple-table>
+        </v-table>
         <v-btn
           v-if="measurements.length > visibleCount"
-          text
-          small
+          variant="text"
+          size="small"
           class="mt-1"
           @click="showAll = !showAll"
         >

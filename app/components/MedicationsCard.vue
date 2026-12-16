@@ -1,20 +1,20 @@
 <template>
   <v-card class="mb-6">
     <v-card-title>
-      <v-icon left color="primary">
+      <v-icon start color="primary">
         {{ $icons.mdiPill }}
       </v-icon>
       Leki
       <v-spacer />
-      <v-btn color="primary" small @click="openForm(null)">
-        <v-icon left small>
+      <v-btn color="primary" size="small" @click="openForm(null)">
+        <v-icon start size="small">
           {{ $icons.mdiPlus }}
         </v-icon>
         Dodaj lek
       </v-btn>
     </v-card-title>
     <v-card-text>
-      <v-alert v-if="error" type="error" dense dismissible>
+      <v-alert v-if="error" type="error" density="compact" closable>
         {{ error }}
       </v-alert>
 
@@ -30,42 +30,42 @@
       <p v-else-if="!medications.length" class="mb-0">
         Brak leków. Dodaj lek z dawkowaniem, a dawki na dany dzień pojawią się na liście do odhaczenia.
       </p>
-      <v-list v-else dense class="py-0">
-        <v-subheader class="px-0">
+      <v-list v-else density="compact" class="py-0">
+        <v-list-subheader class="px-0">
           Wszystkie leki
-        </v-subheader>
+        </v-list-subheader>
         <v-list-item
           v-for="m in sortedMedications"
           :key="m._id"
           class="px-0"
           :class="{ 'finished': m.status === 'finished' }"
         >
-          <v-list-item-content>
-            <v-list-item-title>
-              <strong>{{ m.medication.name }}</strong><span v-if="m.medication.dose"> – {{ m.medication.dose }}</span>
-              <v-chip :color="statusChips[m.status].color" class="ml-1" x-small dark>
-                {{ statusChips[m.status].text }}
-              </v-chip>
-            </v-list-item-title>
-            <v-list-item-subtitle class="text-wrap">
+          <template #title>
+            <strong>{{ m.medication.name }}</strong><span v-if="m.medication.dose"> – {{ m.medication.dose }}</span>
+            <v-chip :color="statusChips[m.status].color" class="ml-1 text-white" size="x-small">
+              {{ statusChips[m.status].text }}
+            </v-chip>
+          </template>
+          <template #subtitle>
+            <div class="text-wrap">
               {{ scheduleText(m.medication.schedule) }} · {{ periodText(m.medication) }}
-            </v-list-item-subtitle>
-            <v-list-item-subtitle v-if="m.medication.notes" class="text-wrap">
+            </div>
+            <div v-if="m.medication.notes" class="text-wrap">
               {{ m.medication.notes }}
-            </v-list-item-subtitle>
-          </v-list-item-content>
-          <v-list-item-action class="flex-row">
-            <v-btn icon small title="Edytuj lek" @click="openForm(m)">
-              <v-icon small>
+            </div>
+          </template>
+          <template #append>
+            <v-btn icon size="small" title="Edytuj lek" @click="openForm(m)">
+              <v-icon size="small">
                 {{ $icons.mdiPencil }}
               </v-icon>
             </v-btn>
-            <v-btn icon small title="Usuń lek" @click="remove(m)">
-              <v-icon small>
+            <v-btn icon size="small" title="Usuń lek" @click="remove(m)">
+              <v-icon size="small">
                 {{ $icons.mdiDelete }}
               </v-icon>
             </v-btn>
-          </v-list-item-action>
+          </template>
         </v-list-item>
       </v-list>
     </v-card-text>
@@ -89,6 +89,8 @@
             <v-select
               v-model="form.type"
               :items="scheduleTypes"
+              item-title="text"
+              item-value="value"
               label="Jak często"
             />
             <v-text-field
@@ -111,8 +113,8 @@
                   v-for="preset in timePresets"
                   :key="preset.text"
                   class="mr-1 mb-1"
-                  x-small
-                  outlined
+                  size="x-small"
+                  variant="outlined"
                   @click="form.times = [...preset.times]"
                 >
                   {{ preset.text }}
@@ -124,24 +126,24 @@
                   :rules="[required]"
                   :label="`Dawka ${i + 1}`"
                   type="time"
-                  dense
+                  density="compact"
                 />
                 <v-btn
                   :disabled="form.times.length === 1"
                   icon
-                  small
+                  size="small"
                   title="Usuń godzinę"
                   @click="form.times.splice(i, 1)"
                 >
-                  <v-icon small>
+                  <v-icon size="small">
                     {{ $icons.mdiDelete }}
                   </v-icon>
                 </v-btn>
               </div>
               <v-btn
                 v-if="form.times.length < maxTimes"
-                text
-                x-small
+                variant="text"
+                size="x-small"
                 class="mb-3"
                 @click="form.times.push('12:00')"
               >
@@ -174,8 +176,8 @@
                 :key="days"
                 :disabled="!form.startDate"
                 class="mr-1 mb-1"
-                x-small
-                outlined
+                size="x-small"
+                variant="outlined"
                 @click="form.endDate = addDays(form.startDate, days - 1)"
               >
                 przez {{ days }} dni
@@ -191,7 +193,7 @@
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn text @click="dialog = false">
+          <v-btn variant="text" @click="dialog = false">
             Anuluj
           </v-btn>
           <v-btn :disabled="!valid" :loading="saving" color="primary" @click="save">
@@ -205,7 +207,8 @@
 
 <script>
 import { addDays, toIsoDate } from '~/utils/date'
-import { MAX_TIMES, SCHEDULE_TYPES, STATUS_CHIPS, medicationStatus, periodText, scheduleText } from '~/utils/medications'
+import { MAX_TIMES, MEDICATION_STATUS_CHIPS, SCHEDULE_TYPES, medicationStatus, periodText, scheduleText } from '~/utils/medications'
+import { errorMessage } from '~/utils/errorMessage'
 
 const STATUS_ORDER = { active: 0, planned: 1, finished: 2 }
 
@@ -227,7 +230,7 @@ export default {
       saving: false,
       form: {},
       scheduleTypes: SCHEDULE_TYPES,
-      statusChips: STATUS_CHIPS,
+      statusChips: MEDICATION_STATUS_CHIPS,
       maxTimes: MAX_TIMES,
       timePresets: [
         { text: '1× rano', times: ['08:00'] },
@@ -296,7 +299,8 @@ export default {
       this.dialog = true
     },
     async save () {
-      if (!this.$refs.form.validate()) {
+      const { valid } = await this.$refs.form.validate()
+      if (!valid) {
         return
       }
       const f = this.form
@@ -327,7 +331,7 @@ export default {
         this.dialog = false
         await this.load()
       } catch (e) {
-        this.error = (e.response && e.response.data && e.response.data.error) || 'Nie udało się zapisać leku'
+        this.error = errorMessage(e, 'Nie udało się zapisać leku')
       } finally {
         this.saving = false
       }

@@ -166,6 +166,23 @@ Etapy 3 i 4 są największe. Każdy etap powinien zmieścić się w jednym oknie
     - Nie weryfikowano jeszcze zachowania `v-date-picker` z wieloma kolorami na jeden dzień (kilka zwierzaków z wydarzeniem tego samego dnia) – warto dorzucić taki scenariusz do testu w etapie 3/4, gdy będzie więcej danych testowych z różnymi `petid`.
     - `plugins/vuetify.js` ma teraz też globalną lokalizację – przy kolejnych komponentach korzystających z formatowania dat przez Vuetify (nie przez własne `utils/date.js`) powinno to już działać od razu, bez dodatkowej konfiguracji.
 
+- **Etap 3 – gotowy (2026-12-16).**
+  - Zakres z planu zrobiony: `pets/_id.vue` → `pets/[id].vue` z zakładkami, `TreatmentsCard`, `MedicationsCard`, `WeightCard` + `WeightChart`, `PetNotes`.
+  - Vuetify 2 → 3 wg tabeli z p. 3.1: `v-tabs-items`/`v-tab-item` → `v-window`/`v-window-item` (zakładka trzymana w `?tab=` działa tak samo, indeksowanie bez zmian), `v-simple-table` → `v-table`, `v-list-item-content`/`-action` → sloty `#title`/`#subtitle`/`#append`, `v-subheader` → `v-list-subheader`, `text--secondary`/`grey--text`/`orange--text`/`light-blue--text` → `text-medium-emphasis`/`text-grey`/`text-orange`/`text-light-blue`, `::v-deep` → `:deep()`, `x-small dark` na czipach → `size="x-small" class="text-white"`, `depressed` usunięty (przyciski główne zostają na domyślnym wariancie, zgodnie z etapami 1–2).
+  - `v-form.validate()` w `TreatmentsCard`/`MedicationsCard` zmienione na `async`/`await` (jak w etapie 2).
+  - `head()` na stronie zwierzaka (tytuł zależny od załadowanych danych) zastąpiony `setup() { useHead(...) }` z `ref` aktualizowanym w `fetchPet()` – pierwszy taki przypadek w migracji (etapy 1–2 miały tylko statyczne tytuły).
+  - `this._isDestroyed` (wewnętrzne pole Vue 2) w `TreatmentsCard.remove()` zastąpione własną flagą `unmounted` ustawianą w `beforeUnmount()`.
+  - **Znaleziony i naprawiony błąd z etapu 2:** `EventsCalendar.vue` używał `this.$vuetify.theme.currentTheme.secondary` (API Vuetify 2) zamiast Vuetify 3 (`theme.current.colors.secondary`) – nie wysypywało się wcześniej, bo kropki w kalendarzu z kolorem „per zwierzak” (gałąź `petId` prawdziwe) nie były jeszcze testowane; ten sam błąd poprawiony w `WeightChart.vue` (`theme.dark`/`theme.currentTheme.primary` → `theme.current.dark`/`theme.current.colors.primary`) – wykres wagi teraz poprawnie zmienia kolor w trybie ciemnym (zweryfikowane zrzutem ekranu).
+  - **Druga naprawiona usterka:** `v-select` w formularzach `TreatmentsCard` (pole „Rodzaj”) i `MedicationsCard` (pole „Jak często”) nie miały `item-title`/`item-value` – dane mają klucze `{value, text}`, a domyślny klucz Vuetify 3 to `title`, więc pole pokazywało `[object Object]`. Wykryte przez test Playwright (accessibility snapshot), nie przez oglądanie – warto to mieć na uwadze w kolejnych etapach: każdy `v-select`/`v-combobox` na danych z kluczem `text` potrzebuje `item-title="text"`.
+  - Kolizja nazw `STATUS_CHIPS` (ostrzeżenie ESLint z etapu 1) rozwiązana przez zmianę na `TREATMENT_STATUS_CHIPS` / `MEDICATION_STATUS_CHIPS` w `utils/treatments.js` / `utils/medications.js`.
+  - `errorMessage()` (z etapu 1) użyty też w `MedicationsCard.save()` i `pets/[id].vue` `updatePet()`.
+  - Testy: `tests/e2e/stage3.spec.js` (zakładki w URL + zabieg widoczny w kalendarzu i na pulpicie; lek z dawką dzisiaj + waga z wykresem + notatka z „Cofnij”). Pełny zestaw (`stage1`+`stage2`+`stage3`, 7 testów) przechodzi na `npm run dev:fake -- --port 3002`.
+  - `npm run lint` i `npm run build` przechodzą czysto dla plików tego etapu (te same 7 przedistniejących błędów spoza etapu 3, jak w etapach 1–2).
+  - Uwagi dla kolejnych sesji:
+    - `docs/migracja-nuxt4-etap1-opis.pdf` dotyczy tylko etapu 1 – nie powstał odpowiednik dla etapu 2 ani 3 w tej sesji (brak czasu / nieoczywisty format); do decyzji z użytkownikiem, czy kontynuować ten dokument per etap.
+    - Strona `pets/[id].vue` używa jeszcze niemigrowanych komponentów z etapu 4 (`PhotoGallery`, `PetTrackingCard`, `ContactsManager`) – działają (zakładki galeria/lokalizacja/kontakty), ale ich wygląd nadal jest z Vuetify 2 do czasu etapu 4.
+    - Ten sam wzorzec `item-title`/`item-value` wart sprawdzenia z góry przy etapach 4–5 (np. `ContactsManager` ma pewnie `v-select` na typie kontaktu).
+
 ## 5. Ryzyka
 
 | Ryzyko | Prawdopodobieństwo | Co robimy |

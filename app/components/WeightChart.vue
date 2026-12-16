@@ -103,10 +103,10 @@ export default {
   },
   computed: {
     dark () {
-      return this.$vuetify.theme.dark
+      return this.$vuetify.theme.current.dark
     },
     color () {
-      return this.$vuetify.theme.currentTheme.primary
+      return this.$vuetify.theme.current.colors.primary
     },
     gridColor () {
       return this.dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)'
@@ -184,7 +184,7 @@ export default {
     this.measure()
     window.addEventListener('resize', this.measure)
   },
-  beforeDestroy () {
+  beforeUnmount () {
     window.removeEventListener('resize', this.measure)
   },
   methods: {

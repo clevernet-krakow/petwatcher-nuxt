@@ -35,7 +35,7 @@ export function medicationStatus (m, today) {
   return m.endDate && m.endDate < today ? 'finished' : 'active'
 }
 
-export const STATUS_CHIPS = {
+export const MEDICATION_STATUS_CHIPS = {
   active: { text: 'Aktywny', color: 'success' },
   planned: { text: 'Zaplanowany', color: 'info' },
   finished: { text: 'Zakończony', color: 'grey' }

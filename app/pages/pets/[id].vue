@@ -1,7 +1,7 @@
 <template>
   <div>
-    <v-btn text class="mb-4 px-0" to="/main">
-      <v-icon left>
+    <v-btn variant="text" class="mb-4 px-0" to="/main">
+      <v-icon start>
         {{ $icons.mdiArrowLeft }}
       </v-icon>
       Wróć do listy
@@ -35,7 +35,7 @@
             <v-card-text class="pb-0">
               <div v-if="facts.length" class="facts mb-2">
                 <div v-for="fact in facts" :key="fact.label" class="fact">
-                  <div class="text-caption text--secondary">
+                  <div class="text-caption text-medium-emphasis">
                     {{ fact.label }}
                   </div>
                   <div class="text-body-1 font-weight-bold">
@@ -43,20 +43,20 @@
                   </div>
                 </div>
               </div>
-              <v-alert v-if="pet.allergies" type="warning" dense text class="mb-0">
+              <v-alert v-if="pet.allergies" type="warning" density="compact" variant="text" class="mb-0">
                 <strong>Alergie:</strong> {{ pet.allergies }}
               </v-alert>
             </v-card-text>
             <v-spacer />
             <v-card-actions class="px-4 pb-3">
-              <v-btn color="primary" depressed @click="editDialog = true">
-                <v-icon left>
+              <v-btn color="primary" @click="editDialog = true">
+                <v-icon start>
                   {{ $icons.mdiPencil }}
                 </v-icon>
                 Edytuj
               </v-btn>
-              <v-btn color="primary" text :to="`/health-card/${petId}`">
-                <v-icon left>
+              <v-btn color="primary" variant="text" :to="`/health-card/${petId}`">
+                <v-icon start>
                   {{ $icons.mdiFileDocumentOutline }}
                 </v-icon>
                 Karta zdrowia
@@ -66,23 +66,23 @@
         </v-row>
       </v-card>
 
-      <v-tabs v-model="tab" show-arrows background-color="transparent" class="mb-4 pet-tabs">
+      <v-tabs v-model="tab" show-arrows bg-color="transparent" class="mb-4 pet-tabs">
         <v-tab v-for="t in tabs" :key="t.id">
-          <v-icon left small>
+          <v-icon start size="small">
             {{ t.icon }}
           </v-icon>
           {{ t.text }}
         </v-tab>
       </v-tabs>
 
-      <v-tabs-items v-model="tab" class="transparent">
+      <v-window v-model="tab" class="bg-transparent">
         <!-- Przegląd -->
-        <v-tab-item>
+        <v-window-item>
           <v-row>
             <v-col cols="12" md="7">
               <v-card class="mb-6">
                 <v-card-title>
-                  <v-icon left color="primary">
+                  <v-icon start color="primary">
                     {{ $icons[speciesIcon(pet.petkind)] }}
                   </v-icon>
                   O zwierzaku
@@ -99,12 +99,12 @@
               </div>
               <v-card class="mb-6">
                 <v-card-title>
-                  <v-icon left color="primary">
+                  <v-icon start color="primary">
                     {{ $icons.mdiScaleBathroom }}
                   </v-icon>
                   Waga
                   <v-spacer />
-                  <v-btn text small color="primary" @click="openTab('zdrowie')">
+                  <v-btn variant="text" size="small" color="primary" @click="openTab('zdrowie')">
                     Historia
                   </v-btn>
                 </v-card-title>
@@ -115,12 +115,12 @@
               </v-card>
               <v-card class="mb-6">
                 <v-card-title>
-                  <v-icon left color="primary">
+                  <v-icon start color="primary">
                     {{ $icons.mdiNoteTextOutline }}
                   </v-icon>
                   Ostatnie notatki
                   <v-spacer />
-                  <v-btn text small color="primary" @click="openTab('notatki')">
+                  <v-btn variant="text" size="small" color="primary" @click="openTab('notatki')">
                     Wszystkie
                   </v-btn>
                 </v-card-title>
@@ -129,7 +129,7 @@
                     Brak notatek.
                   </p>
                   <div v-for="n in recentNotes" :key="n._id" class="mb-3">
-                    <div class="text-caption text--secondary">
+                    <div class="text-caption text-medium-emphasis">
                       {{ noteTypeLabel(n.note.type) }}<span v-if="n.note.createdAt"> · {{ new Date(n.note.createdAt).toLocaleDateString('pl-PL') }}</span>
                     </div>
                     <div class="text-body-2 pre-line note-preview" v-text="n.note.content" />
@@ -138,10 +138,10 @@
               </v-card>
             </v-col>
           </v-row>
-        </v-tab-item>
+        </v-window-item>
 
         <!-- Zdrowie: two independent columns, so a tall card on one side leaves no gap on the other -->
-        <v-tab-item>
+        <v-window-item>
           <v-row>
             <v-col cols="12" md="7">
               <TreatmentsCard :pet-id="petId" :pet-kind="pet.petkind || ''" @changed="eventsChanged" />
@@ -151,18 +151,18 @@
               <WeightCard :pet-id="petId" @changed="fetchPet" />
             </v-col>
           </v-row>
-        </v-tab-item>
+        </v-window-item>
 
-        <v-tab-item>
+        <v-window-item>
           <PetNotes :pet-id="petId" @loaded="list => notes = list" />
-        </v-tab-item>
+        </v-window-item>
 
-        <v-tab-item>
+        <v-window-item>
           <PhotoGallery :pet-id="petId" @profile-changed="fetchPet" />
-        </v-tab-item>
+        </v-window-item>
 
         <!-- the map (and its refreshing) only while this tab is open -->
-        <v-tab-item>
+        <v-window-item>
           <template v-if="currentTab === 'lokalizacja'">
             <PetTrackingCard v-if="pet.gpsDeviceId" :key="pet.gpsDeviceId" :pet-id="petId" :pet-name="pet.petname" />
             <v-card v-else class="pa-8 text-center">
@@ -173,24 +173,24 @@
                 {{ pet.petname }} nie ma jeszcze lokalizatora GPS.<br>
                 Dodaj numer IMEI obroży w edycji zwierzaka, a pozycja pojawi się tutaj i na mapie.
               </p>
-              <v-btn color="primary" depressed @click="editDialog = true">
+              <v-btn color="primary" @click="editDialog = true">
                 Dodaj lokalizator
               </v-btn>
             </v-card>
           </template>
-        </v-tab-item>
+        </v-window-item>
 
-        <v-tab-item>
+        <v-window-item>
           <EventsCalendar ref="calendar" :pet-id="petId" @changed="eventsChanged" />
-        </v-tab-item>
+        </v-window-item>
 
-        <v-tab-item>
+        <v-window-item>
           <ContactsManager :pet-id="petId" />
-        </v-tab-item>
-      </v-tabs-items>
+        </v-window-item>
+      </v-window>
     </template>
 
-    <v-dialog v-model="editDialog" max-width="500" @input="formError = ''">
+    <v-dialog v-model="editDialog" max-width="500" @update:model-value="formError = ''">
       <PetForm
         v-if="editDialog"
         :pet="pet"
@@ -205,15 +205,22 @@
 </template>
 
 <script>
+import { ref } from 'vue'
 import { formatAge, formatDate } from '~/utils/date'
 import { NOTE_TYPES } from '~/utils/notes'
 import { petColor } from '~/utils/petColors'
 import { speciesIcon } from '~/utils/species'
+import { errorMessage } from '~/utils/errorMessage'
 
 definePageMeta({ layout: 'newlayout', middleware: 'auth' })
 
 export default {
   name: 'PetPage',
+  setup () {
+    const pageTitle = ref('Zwierzak')
+    useHead({ title: () => pageTitle.value })
+    return { pageTitle }
+  },
   data () {
     return {
       petId: this.$route.params.id,
@@ -227,9 +234,6 @@ export default {
       savingPet: false,
       formError: ''
     }
-  },
-  head () {
-    return { title: this.pet ? this.pet.petname : 'Zwierzak' }
   },
   computed: {
     tabs () {
@@ -314,6 +318,7 @@ export default {
       const doc = await this.$api.pets.get(this.petId)
       this.pet = doc.pet
       this.imageUrl = doc.imageUrl
+      this.pageTitle = doc.pet.petname
     },
     // treatments add reminders to the calendar - refresh the views that show them
     eventsChanged () {
@@ -333,7 +338,7 @@ export default {
         this.editDialog = false
         this.$notify.success('Zapisano zmiany')
       } catch (e) {
-        this.formError = (e.response && e.response.data && e.response.data.error) || 'Nie udało się zapisać zmian'
+        this.formError = errorMessage(e, 'Nie udało się zapisać zmian')
       } finally {
         this.savingPet = false
       }
@@ -360,7 +365,7 @@ export default {
   overflow: hidden;
 }
 
-.pet-tabs ::v-deep .v-tab {
+.pet-tabs :deep(.v-tab) {
   text-transform: none;
   font-weight: 700;
   letter-spacing: 0;

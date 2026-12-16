@@ -186,7 +186,7 @@ export default {
     colorsByDate () {
       const map = {}
       for (const ev of this.events) {
-        const color = this.petId ? this.$vuetify.theme.currentTheme.secondary : this.petColor(ev.note.petid)
+        const color = this.petId ? this.$vuetify.theme.current.colors.secondary : this.petColor(ev.note.petid)
         map[ev.note.date] = [...(map[ev.note.date] || []), color]
       }
       return map

@@ -1,6 +1,6 @@
 <template>
   <v-card>
-    <v-alert v-if="error" type="error" dense dismissible class="ma-4 mb-0">
+    <v-alert v-if="error" type="error" density="compact" closable class="ma-4 mb-0">
       {{ error }}
     </v-alert>
 
@@ -17,14 +17,13 @@
           :label="`Nowa notatka – ${activeType.label.toLowerCase()}`"
           rows="2"
           auto-grow
-          outlined
+          variant="outlined"
         />
         <v-btn
           :disabled="!newNote.trim()"
           :loading="savingNote"
           type="submit"
           color="primary"
-          depressed
         >
           Dodaj notatkę
         </v-btn>
@@ -36,7 +35,7 @@
         label="Szukaj w notatkach"
         :prepend-inner-icon="$icons.mdiMagnify"
         clearable
-        dense
+        density="compact"
       />
 
       <p v-if="!visibleNotes.length" class="mt-2">
@@ -45,61 +44,56 @@
       <v-list>
         <template v-for="n in visibleNotes" :key="n._id">
           <v-list-item v-if="editedNote && editedNote.id === n._id">
-            <v-list-item-content>
-              <v-form @submit.prevent="saveNote">
-                <v-textarea
-                  v-model="editedNote.content"
-                  label="Treść notatki"
-                  rows="2"
-                  auto-grow
-                  autofocus
-                />
-                <v-select
-                  v-model="editedNote.type"
-                  :items="noteTypes"
-                  item-text="label"
-                  item-value="value"
-                  label="Kategoria"
-                  dense
-                />
-                <v-btn
-                  :disabled="!editedNote.content.trim()"
-                  :loading="savingNote"
-                  type="submit"
-                  color="primary"
-                  small
-                  depressed
-                >
-                  Zapisz
-                </v-btn>
-                <v-btn text small @click="editedNote = null">
-                  Anuluj
-                </v-btn>
-              </v-form>
-            </v-list-item-content>
+            <v-form @submit.prevent="saveNote">
+              <v-textarea
+                v-model="editedNote.content"
+                label="Treść notatki"
+                rows="2"
+                auto-grow
+                autofocus
+              />
+              <v-select
+                v-model="editedNote.type"
+                :items="noteTypes"
+                item-title="label"
+                item-value="value"
+                label="Kategoria"
+                density="compact"
+              />
+              <v-btn
+                :disabled="!editedNote.content.trim()"
+                :loading="savingNote"
+                type="submit"
+                color="primary"
+                size="small"
+              >
+                Zapisz
+              </v-btn>
+              <v-btn variant="text" size="small" @click="editedNote = null">
+                Anuluj
+              </v-btn>
+            </v-form>
           </v-list-item>
           <v-list-item v-else>
-            <v-list-item-content>
-              <v-list-item-title class="text-wrap">
-                <span class="pre-line" v-text="n.note.content" />
-              </v-list-item-title>
-              <v-list-item-subtitle v-if="n.note.createdAt">
-                {{ new Date(n.note.createdAt).toLocaleString('pl-PL') }}
-                <span v-if="n.note.updatedAt">(edytowano {{ new Date(n.note.updatedAt).toLocaleString('pl-PL') }})</span>
-              </v-list-item-subtitle>
-            </v-list-item-content>
-            <v-list-item-action class="flex-row">
-              <v-btn icon small title="Edytuj notatkę" @click="editNote(n)">
-                <v-icon small>
+            <template #title>
+              <span class="text-wrap pre-line" v-text="n.note.content" />
+            </template>
+            <template v-if="n.note.createdAt" #subtitle>
+              {{ new Date(n.note.createdAt).toLocaleString('pl-PL') }}
+              <span v-if="n.note.updatedAt">(edytowano {{ new Date(n.note.updatedAt).toLocaleString('pl-PL') }})</span>
+            </template>
+            <template #append>
+              <v-btn icon size="small" title="Edytuj notatkę" @click="editNote(n)">
+                <v-icon size="small">
                   {{ $icons.mdiPencil }}
                 </v-icon>
               </v-btn>
-              <v-btn icon small title="Usuń notatkę" @click="deleteNote(n)">
-                <v-icon small>
+              <v-btn icon size="small" title="Usuń notatkę" @click="deleteNote(n)">
+                <v-icon size="small">
                   {{ $icons.mdiDelete }}
                 </v-icon>
               </v-btn>
-            </v-list-item-action>
+            </template>
           </v-list-item>
         </template>
       </v-list>

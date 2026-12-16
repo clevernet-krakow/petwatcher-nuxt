@@ -60,7 +60,7 @@ export function withStatus (treatments, today = new Date()) {
   })
 }
 
-export const STATUS_CHIPS = {
+export const TREATMENT_STATUS_CHIPS = {
   overdue: { text: 'Zaległe', color: 'error' },
   soon: { text: 'Wkrótce', color: 'warning' },
   ok: { text: 'Aktualne', color: 'success' }
