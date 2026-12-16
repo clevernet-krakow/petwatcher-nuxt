@@ -2,9 +2,10 @@ export default {
   // Client-only rendering - the session lives in localStorage, so pages can't be rendered on the server
   ssr: false,
 
-  // dev server port (override with --port)
+  // dev server port (override with --port); in production (e.g. Render) PORT/HOST come from the platform
   server: {
-    port: 3001
+    port: process.env.PORT || 3001,
+    host: process.env.HOST || 'localhost'
   },
 
   // Global page headers: https://go.nuxtjs.dev/config-head
