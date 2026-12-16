@@ -179,7 +179,7 @@ Etapy 3 i 4 są największe. Każdy etap powinien zmieścić się w jednym oknie
   - Testy: `tests/e2e/stage3.spec.js` (zakładki w URL + zabieg widoczny w kalendarzu i na pulpicie; lek z dawką dzisiaj + waga z wykresem + notatka z „Cofnij”). Pełny zestaw (`stage1`+`stage2`+`stage3`, 7 testów) przechodzi na `npm run dev:fake -- --port 3002`.
   - `npm run lint` i `npm run build` przechodzą czysto dla plików tego etapu (te same 7 przedistniejących błędów spoza etapu 3, jak w etapach 1–2).
   - Uwagi dla kolejnych sesji:
-    - `docs/migracja-nuxt4-etap1-opis.pdf` zaktualizowany o rozdział etapu 3 (brak źródła HTML w repo – PDF zrekonstruowany z `pdftotext`/próbek kolorów i scalony przez `pypdf`; dla etapu 2 taki rozdział nadal nie powstał).
+    - `docs/migracja-nuxt4-etap1-opis.pdf` zaktualizowany o rozdziały etapów 2 i 3 (brak źródła HTML w repo – PDF zrekonstruowany z `pdftotext`/próbek kolorów i scalony przez `pypdf`; dokument teraz obejmuje etapy 1, 2 i 3, w tej kolejności).
     - Strona `pets/[id].vue` używa jeszcze niemigrowanych komponentów z etapu 4 (`PhotoGallery`, `PetTrackingCard`, `ContactsManager`) – działają (zakładki galeria/lokalizacja/kontakty), ale ich wygląd nadal jest z Vuetify 2 do czasu etapu 4.
     - Ten sam wzorzec `item-title`/`item-value` wart sprawdzenia z góry przy etapach 4–5 (np. `ContactsManager` ma pewnie `v-select` na typie kontaktu).
 
