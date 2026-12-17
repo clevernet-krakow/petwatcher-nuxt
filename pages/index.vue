@@ -2,7 +2,7 @@
   <v-row justify="center">
     <v-col cols="12" sm="8" md="5">
       <div class="text-center mb-6">
-        <img class="logo" alt="Petwatcher logo" src="~/assets/logo.jpg">
+        <img class="logo" alt="Petwatcher logo" src="~/assets/logo.svg">
         <h1 class="text-h4 mt-4">
           Witaj w Petwatcher
         </h1>

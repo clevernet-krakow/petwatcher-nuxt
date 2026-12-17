@@ -1,0 +1,71 @@
+<svg width="717" height="480" viewBox="0 0 717 480" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="717" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4DB6AC"/>
+      <stop offset="1" stop-color="#00897B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="717" height="480" rx="28" fill="url(#bg)"/>
+  <circle cx="610" cy="95" r="85" fill="#ffffff" opacity="0.08"/>
+  <circle cx="85" cy="55" r="46" fill="#ffffff" opacity="0.06"/>
+
+  <path d="M0 370 Q 200 335 400 362 T 717 350 L 717 480 L 0 480 Z" fill="#66BB6A"/>
+  <path d="M0 392 Q 220 368 420 388 T 717 378 L 717 480 L 0 480 Z" fill="#43A047"/>
+
+  <g fill="#ffffff" opacity="0.3">
+    <ellipse cx="205" cy="415" rx="7" ry="9"/>
+    <ellipse cx="221" cy="404" rx="5" ry="6"/>
+    <ellipse cx="193" cy="404" rx="5" ry="6"/>
+    <ellipse cx="270" cy="420" rx="7" ry="9"/>
+    <ellipse cx="286" cy="409" rx="5" ry="6"/>
+    <ellipse cx="258" cy="409" rx="5" ry="6"/>
+  </g>
+
+  <!-- ============ PUPPY (back-left, smaller, faces right) ============ -->
+  <g transform="translate(150,335) scale(0.55)">
+    <!-- legs (behind body) -->
+    <rect x="-66" y="-10" width="20" height="54" rx="10" fill="#8D6E63" transform="rotate(-14 -56 -10)"/>
+    <rect x="46" y="-10" width="20" height="54" rx="10" fill="#8D6E63" transform="rotate(14 56 -10)"/>
+    <!-- tail -->
+    <path d="M-76 -24 q-30 2 -34 -26 q-2 -12 10 -13 q9 -1 10 10 q2 18 20 19 z" fill="#A1887F"/>
+    <!-- body -->
+    <ellipse cx="0" cy="-10" rx="78" ry="38" fill="#BCAAA4"/>
+    <!-- head -->
+    <circle cx="88" cy="-50" r="36" fill="#D7CCC8"/>
+    <!-- ear -->
+    <path d="M62 -78 q-24 -6 -22 20 q2 16 18 20 q0 -22 4 -40 z" fill="#8D6E63"/>
+    <!-- snout -->
+    <rect x="112" y="-46" width="24" height="20" rx="10" fill="#EFEBE9"/>
+    <circle cx="132" cy="-36" r="4.5" fill="#3E2723"/>
+    <!-- eye -->
+    <circle cx="96" cy="-58" r="4" fill="#3E2723"/>
+  </g>
+
+  <!-- ============ ADULT DOG (front, larger, faces right) ============ -->
+  <g transform="translate(400,305)">
+    <!-- legs (behind body) -->
+    <rect x="-92" y="-10" width="28" height="74" rx="14" fill="#5D4037" transform="rotate(-16 -78 -10)"/>
+    <rect x="64" y="-10" width="28" height="74" rx="14" fill="#5D4037" transform="rotate(16 78 -10)"/>
+    <!-- tail -->
+    <path d="M-105 -34 q-42 2 -48 -38 q-3 -16 14 -18 q12 -2 14 14 q3 26 28 28 z" fill="#6D4C41"/>
+    <!-- body -->
+    <ellipse cx="0" cy="-14" rx="108" ry="54" fill="#795548"/>
+    <ellipse cx="-6" cy="6" rx="86" ry="26" fill="#8D6E63" opacity="0.5"/>
+    <!-- head -->
+    <circle cx="118" cy="-72" r="52" fill="#8D6E63"/>
+    <!-- ear -->
+    <path d="M84 -112 q-34 -8 -32 28 q3 24 26 30 q0 -32 6 -58 z" fill="#4E342E"/>
+    <!-- snout -->
+    <rect x="156" y="-66" width="34" height="28" rx="14" fill="#D7CCC8"/>
+    <circle cx="183" cy="-52" r="6" fill="#3E2723"/>
+    <!-- eye -->
+    <circle cx="130" cy="-86" r="5.5" fill="#3E2723"/>
+  </g>
+
+  <g stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.35">
+    <line x1="56" y1="210" x2="100" y2="210"/>
+    <line x1="36" y1="235" x2="90" y2="235"/>
+    <line x1="56" y1="260" x2="100" y2="260"/>
+  </g>
+</svg>
