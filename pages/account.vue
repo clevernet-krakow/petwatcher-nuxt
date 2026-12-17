@@ -99,7 +99,7 @@
 
       <v-col cols="12" md="6">
         <v-card class="mb-6">
-          <v-card-title>
+          <v-card-title class="avatar-title">
             Avatar
             <v-spacer />
             <UserAvatar :avatar="avatarDraft" :login="user.login" :size="64" />
@@ -385,6 +385,15 @@ export default {
 </script>
 
 <style scoped>
+.avatar-title {
+  align-items: center;
+  overflow: visible;
+}
+
+.avatar-title .user-avatar {
+  flex-shrink: 0;
+}
+
 .avatar-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
@@ -399,6 +408,8 @@ export default {
   border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .avatar-option.selected {
@@ -415,6 +426,9 @@ export default {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  outline: none;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .color-dot.selected {
