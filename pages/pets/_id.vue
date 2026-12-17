@@ -66,7 +66,25 @@
         </v-row>
       </v-card>
 
-      <v-tabs v-model="tab" show-arrows background-color="transparent" class="mb-4 pet-tabs">
+      <!-- phone: tiles instead of a scrollable tab bar -->
+      <v-row dense class="d-flex d-sm-none mb-4 pet-tiles">
+        <v-col v-for="(t, i) in tabs" :key="t.id" cols="3">
+          <v-btn
+            :color="tab === i ? 'primary' : 'grey lighten-4'"
+            depressed
+            block
+            class="pet-tile-btn"
+            @click="tab = i"
+          >
+            <v-icon :color="tab === i ? 'white' : 'primary'">
+              {{ t.icon }}
+            </v-icon>
+            <span class="text-caption">{{ t.text }}</span>
+          </v-btn>
+        </v-col>
+      </v-row>
+
+      <v-tabs v-model="tab" show-arrows background-color="transparent" class="mb-4 pet-tabs d-none d-sm-flex">
         <v-tab v-for="t in tabs" :key="t.id">
           <v-icon left small>
             {{ t.icon }}
@@ -364,5 +382,24 @@ export default {
   text-transform: none;
   font-weight: 700;
   letter-spacing: 0;
+}
+
+.pet-tile-btn {
+  height: 60px !important;
+  min-width: 0;
+  padding: 4px !important;
+}
+
+.pet-tile-btn ::v-deep .v-btn__content {
+  flex-direction: column;
+  text-transform: none;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.pet-tile-btn .text-caption {
+  margin-top: 2px;
 }
 </style>

@@ -7,20 +7,20 @@
       Wróć do listy
     </v-btn>
 
-    <div class="d-flex flex-wrap align-center mb-4">
-      <h1 class="text-h4 mr-4">
+    <div class="d-flex flex-column flex-sm-row align-start align-sm-center mb-4">
+      <h1 class="text-h4 mr-sm-4 mb-3 mb-sm-0">
         Wydatki
       </h1>
-      <v-spacer />
+      <v-spacer class="d-none d-sm-block" />
       <v-select
         v-model="petFilter"
         :items="petFilterOptions"
-        class="pet-filter mr-3"
-        label="Zwierzak"
+        class="pet-filter mr-sm-3"
+        label="Wybierz zwierzaka"
         dense
         hide-details
       />
-      <v-btn color="primary" @click="openForm(null)">
+      <v-btn color="primary" :block="$vuetify.breakpoint.xsOnly" @click="openForm(null)">
         <v-icon left>
           {{ $icons.mdiPlus }}
         </v-icon>
@@ -451,7 +451,18 @@ export default {
 }
 
 .pet-filter {
-  max-width: 200px;
+  width: 100%;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+@media (min-width: 600px) {
+  .pet-filter {
+    width: auto;
+    max-width: 200px;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
 }
 
 .dot {
