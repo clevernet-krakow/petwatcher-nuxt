@@ -1,14 +1,14 @@
 <template>
   <v-card class="mb-6">
     <v-card-title>
-      <v-icon left color="primary">
+      <v-icon start color="primary">
         {{ $icons.mdiImageMultiple }}
       </v-icon>
       Galeria
-      <span v-if="photos.length" class="text-body-2 grey--text ml-2">{{ photos.length }}</span>
+      <span v-if="photos.length" class="text-body-2 text-grey ml-2">{{ photos.length }}</span>
       <v-spacer />
-      <v-btn color="primary" small :loading="uploading" @click="$refs.fileInput.click()">
-        <v-icon left small>
+      <v-btn color="primary" size="small" :loading="uploading" @click="$refs.fileInput.click()">
+        <v-icon start size="small">
           {{ $icons.mdiPlus }}
         </v-icon>
         Dodaj zdjęcia
@@ -23,14 +23,14 @@
       >
     </v-card-title>
     <v-card-text>
-      <v-alert v-if="error" type="error" dense dismissible @input="error = ''">
+      <v-alert v-if="error" type="error" density="compact" closable>
         {{ error }}
       </v-alert>
       <div v-if="uploading" class="mb-3">
         <div class="text-body-2 mb-1">
           Dodawanie zdjęć {{ uploadDone }} / {{ uploadTotal }}…
         </div>
-        <v-progress-linear :value="(uploadDone / uploadTotal) * 100" />
+        <v-progress-linear :model-value="(uploadDone / uploadTotal) * 100" />
       </div>
 
       <v-progress-linear v-if="loading" indeterminate />
@@ -56,8 +56,8 @@
       </v-row>
       <v-btn
         v-if="photos.length > visibleCount"
-        text
-        small
+        variant="text"
+        size="small"
         class="mt-2"
         @click="showAll = !showAll"
       >
@@ -66,7 +66,7 @@
     </v-card-text>
 
     <!-- lightbox -->
-    <v-dialog v-model="viewer" max-width="1100" :fullscreen="$vuetify.breakpoint.xsOnly">
+    <v-dialog v-model="viewer" max-width="1100" :fullscreen="isXsOnly">
       <v-card v-if="current" class="viewer">
         <div
           class="viewer-image"
@@ -76,8 +76,8 @@
           <img :src="current.url" :alt="current.caption || 'Zdjęcie'">
           <v-btn
             v-if="photos.length > 1"
-            fab
-            small
+            icon
+            size="small"
             class="nav nav-prev"
             title="Poprzednie (←)"
             @click="step(-1)"
@@ -86,8 +86,8 @@
           </v-btn>
           <v-btn
             v-if="photos.length > 1"
-            fab
-            small
+            icon
+            size="small"
             class="nav nav-next"
             title="Następne (→)"
             @click="step(1)"
@@ -100,16 +100,16 @@
           <template v-if="editing">
             <v-row dense>
               <v-col cols="12" sm="8">
-                <v-text-field v-model="editForm.caption" label="Podpis" counter="300" dense autofocus />
+                <v-text-field v-model="editForm.caption" label="Podpis" counter="300" density="compact" autofocus />
               </v-col>
               <v-col cols="12" sm="4">
-                <v-text-field v-model="editForm.takenAt" :max="today" label="Data zdjęcia" type="date" dense />
+                <v-text-field v-model="editForm.takenAt" :max="today" label="Data zdjęcia" type="date" density="compact" />
               </v-col>
             </v-row>
-            <v-btn color="primary" small :loading="saving" @click="saveMeta">
+            <v-btn color="primary" size="small" :loading="saving" @click="saveMeta">
               Zapisz
             </v-btn>
-            <v-btn text small @click="editing = false">
+            <v-btn variant="text" size="small" @click="editing = false">
               Anuluj
             </v-btn>
           </template>
@@ -118,35 +118,35 @@
               <div class="text-body-1">
                 {{ current.caption || 'Bez podpisu' }}
               </div>
-              <div class="text-caption grey--text">
+              <div class="text-caption text-grey">
                 {{ current.takenAt ? formatDate(current.takenAt) : '' }}
                 · {{ index + 1 }} / {{ photos.length }}
               </div>
             </div>
             <v-spacer />
-            <v-btn text small @click="startEdit">
-              <v-icon left small>
+            <v-btn variant="text" size="small" @click="startEdit">
+              <v-icon start size="small">
                 {{ $icons.mdiPencil }}
               </v-icon>
               Podpis
             </v-btn>
-            <v-btn text small :loading="settingProfile" @click="setProfile">
-              <v-icon left small>
+            <v-btn variant="text" size="small" :loading="settingProfile" @click="setProfile">
+              <v-icon start size="small">
                 {{ $icons.mdiStar }}
               </v-icon>
               Zdjęcie główne
             </v-btn>
-            <v-btn text small color="error" @click="remove">
-              <v-icon left small>
+            <v-btn variant="text" size="small" color="error" @click="remove">
+              <v-icon start size="small">
                 {{ $icons.mdiDelete }}
               </v-icon>
               Usuń
             </v-btn>
-            <v-btn icon small title="Zamknij (Esc)" @click="viewer = false">
+            <v-btn icon size="small" title="Zamknij (Esc)" @click="viewer = false">
               <v-icon>{{ $icons.mdiClose }}</v-icon>
             </v-btn>
           </div>
-          <div v-if="message" class="text-caption success--text mt-1">
+          <div v-if="message" class="text-caption text-success mt-1">
             {{ message }}
           </div>
         </v-card-text>
@@ -156,6 +156,7 @@
 </template>
 
 <script>
+import { vuetify } from '~/plugins/vuetify.js'
 import { formatDate, toIsoDate } from '~/utils/date'
 import { MAX_FILE_SIZE, resizeWithThumbnail } from '~/utils/images'
 
@@ -192,6 +193,9 @@ export default {
     }
   },
   computed: {
+    isXsOnly () {
+      return vuetify.display.xs.value
+    },
     visiblePhotos () {
       return this.showAll ? this.photos : this.photos.slice(0, VISIBLE_COUNT)
     },
@@ -213,7 +217,7 @@ export default {
   created () {
     this.load()
   },
-  beforeDestroy () {
+  beforeUnmount () {
     window.removeEventListener('keydown', this.onKey)
   },
   methods: {

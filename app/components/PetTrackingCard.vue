@@ -1,31 +1,30 @@
 <template>
   <v-card class="mb-6">
     <v-card-title>
-      <v-icon left color="primary">
+      <v-icon start color="primary">
         {{ $icons.mdiCrosshairsGps }}
       </v-icon>
       Lokalizacja GPS
       <v-chip
         v-if="info"
         :color="online ? 'success' : 'grey'"
-        class="ml-3"
-        small
-        dark
+        class="ml-3 text-white"
+        size="small"
       >
         {{ online ? 'online' : 'offline' }}
       </v-chip>
       <v-spacer />
-      <v-btn-toggle v-model="hours" mandatory dense class="mr-2">
-        <v-btn v-for="h in hourOptions" :key="h" :value="h" small>
+      <v-btn-toggle v-model="hours" mandatory density="compact" class="mr-2">
+        <v-btn v-for="h in hourOptions" :key="h" :value="h" size="small">
           {{ h < 24 ? `${h} h` : `${h / 24} d` }}
         </v-btn>
       </v-btn-toggle>
     </v-card-title>
     <v-card-text>
-      <v-alert v-if="unavailable" type="warning" dense text>
+      <v-alert v-if="unavailable" type="warning" density="compact" variant="text">
         Serwer GPS (Traccar) jest niedostępny – lokalizacja pojawi się, gdy znowu zacznie działać.
       </v-alert>
-      <v-alert v-else-if="info && !info.position" type="info" dense text>
+      <v-alert v-else-if="info && !info.position" type="info" density="compact" variant="text">
         Lokalizator <strong>{{ info.deviceId }}</strong> nie wysłał jeszcze żadnej pozycji.
         Sprawdź, czy jest włączony i ustawiony na serwer Petwatchera.
       </v-alert>
@@ -34,18 +33,18 @@
         <div class="d-flex flex-wrap align-center mb-2 text-body-2">
           <span class="mr-4">
             <strong>{{ timeAgo(position.time, now) }}</strong>
-            <span class="grey--text"> ({{ formatTime(position.time) }})</span>
+            <span class="text-grey"> ({{ formatTime(position.time) }})</span>
           </span>
           <span class="mr-4">{{ formatSpeed(position.speedKmh) }}</span>
-          <span v-if="position.battery !== null" class="mr-4" :class="{ 'error--text': position.battery <= 20 }">
+          <span v-if="position.battery !== null" class="mr-4" :class="{ 'text-error': position.battery <= 20 }">
             bateria {{ position.battery }}%
           </span>
-          <span v-if="position.accuracy" class="mr-4 grey--text">dokładność ±{{ Math.round(position.accuracy) }} m</span>
+          <span v-if="position.accuracy" class="mr-4 text-grey">dokładność ±{{ Math.round(position.accuracy) }} m</span>
           <v-spacer />
-          <v-btn text small @click="$refs.map.fit()">
+          <v-btn variant="text" size="small" @click="$refs.map.fit()">
             Wycentruj
           </v-btn>
-          <v-btn text small :href="googleMapsUrl" target="_blank" rel="noopener">
+          <v-btn variant="text" size="small" :href="googleMapsUrl" target="_blank" rel="noopener">
             Google Maps
           </v-btn>
         </div>
@@ -55,7 +54,7 @@
           :trail="trail"
           :height="380"
         />
-        <div class="text-caption grey--text mt-1">
+        <div class="text-caption text-grey mt-1">
           Trasa z ostatnich {{ hours < 24 ? `${hours} godz.` : `${hours / 24} dni` }}: {{ trailDistance }} · odświeżanie co {{ refreshSeconds }} s
         </div>
       </template>
@@ -151,7 +150,7 @@ export default {
       }
     }, REFRESH_SECONDS * 1000)
   },
-  beforeDestroy () {
+  beforeUnmount () {
     clearInterval(this.timer)
   },
   methods: {

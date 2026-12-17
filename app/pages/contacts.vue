@@ -1,7 +1,7 @@
 <template>
   <div>
-    <v-btn text class="mb-4 px-0" to="/main">
-      <v-icon left>
+    <v-btn variant="text" class="mb-4 px-0" to="/main">
+      <v-icon start>
         {{ $icons.mdiArrowLeft }}
       </v-icon>
       Wróć do listy
@@ -20,8 +20,8 @@ definePageMeta({ layout: 'newlayout', middleware: 'auth' })
 
 export default {
   name: 'ContactsPage',
-  head: {
-    title: 'Kontakty'
+  setup () {
+    useHead({ title: 'Kontakty' })
   }
 }
 </script>

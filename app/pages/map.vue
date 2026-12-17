@@ -1,7 +1,7 @@
 <template>
   <div>
-    <v-btn text class="mb-4 px-0" to="/main">
-      <v-icon left>
+    <v-btn variant="text" class="mb-4 px-0" to="/main">
+      <v-icon start>
         {{ $icons.mdiArrowLeft }}
       </v-icon>
       Wróć do listy
@@ -11,7 +11,7 @@
       Mapa
     </h1>
 
-    <v-alert v-if="unavailable" type="warning" dense text>
+    <v-alert v-if="unavailable" type="warning" density="compact" variant="text">
       Serwer GPS (Traccar) jest niedostępny – lokalizacje pojawią się, gdy znowu zacznie działać.
     </v-alert>
 
@@ -33,30 +33,34 @@
         <v-card>
           <v-list>
             <v-list-item v-for="t in tracked" :key="t.petid" :to="`/pets/${t.petid}`">
-              <v-list-item-avatar size="14" :color="color(t.petid)" />
-              <v-list-item-content>
-                <v-list-item-title>{{ t.petname }}</v-list-item-title>
-                <v-list-item-subtitle v-if="t.position">
+              <template #prepend>
+                <v-avatar size="14" :color="color(t.petid)" />
+              </template>
+              <template #title>
+                {{ t.petname }}
+              </template>
+              <template #subtitle>
+                <template v-if="t.position">
                   {{ timeAgo(t.position.time, now) }}
                   <span v-if="t.position.battery !== null"> · bateria {{ t.position.battery }}%</span>
-                </v-list-item-subtitle>
-                <v-list-item-subtitle v-else>
+                </template>
+                <template v-else>
                   brak pozycji
-                </v-list-item-subtitle>
-              </v-list-item-content>
-              <v-list-item-action>
-                <v-chip :color="isOnline(t) ? 'success' : 'grey'" x-small dark>
+                </template>
+              </template>
+              <template #append>
+                <v-chip :color="isOnline(t) ? 'success' : 'grey'" class="text-white" size="x-small">
                   {{ isOnline(t) ? 'online' : 'offline' }}
                 </v-chip>
-              </v-list-item-action>
+              </template>
             </v-list-item>
           </v-list>
           <v-card-actions>
-            <v-btn text small @click="$refs.map.fit()">
+            <v-btn variant="text" size="small" @click="$refs.map.fit()">
               Pokaż wszystkie
             </v-btn>
             <v-spacer />
-            <span class="text-caption grey--text mr-2">odświeżanie co {{ refreshSeconds }} s</span>
+            <span class="text-caption text-grey mr-2">odświeżanie co {{ refreshSeconds }} s</span>
           </v-card-actions>
         </v-card>
       </v-col>
@@ -75,6 +79,9 @@ definePageMeta({ layout: 'newlayout', middleware: 'auth' })
 
 export default {
   name: 'MapPage',
+  setup () {
+    useHead({ title: 'Mapa' })
+  },
   data () {
     return {
       pets: [],
@@ -84,9 +91,6 @@ export default {
       now: new Date(),
       refreshSeconds: REFRESH_SECONDS
     }
-  },
-  head: {
-    title: 'Mapa'
   },
   computed: {
     markers () {
@@ -107,7 +111,7 @@ export default {
       this.refresh()
     }, REFRESH_SECONDS * 1000)
   },
-  beforeDestroy () {
+  beforeUnmount () {
     clearInterval(this.timer)
   },
   methods: {

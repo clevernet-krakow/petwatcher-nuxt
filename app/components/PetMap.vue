@@ -48,7 +48,7 @@ export default {
     // the map may be created inside a card that's still being laid out
     setTimeout(() => this.map && this.map.invalidateSize(), 200)
   },
-  beforeDestroy () {
+  beforeUnmount () {
     if (this.map) {
       this.map.remove()
       this.map = null

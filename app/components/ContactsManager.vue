@@ -1,20 +1,20 @@
 <template>
   <v-card class="mb-6">
     <v-card-title>
-      <v-icon left color="primary">
+      <v-icon start color="primary">
         {{ $icons.mdiCardAccountPhone }}
       </v-icon>
       {{ title }}
       <v-spacer />
-      <v-btn color="primary" small @click="openForm(null)">
-        <v-icon left small>
+      <v-btn color="primary" size="small" @click="openForm(null)">
+        <v-icon start size="small">
           {{ $icons.mdiPlus }}
         </v-icon>
         Dodaj kontakt
       </v-btn>
     </v-card-title>
     <v-card-text>
-      <v-alert v-if="error" type="error" dense dismissible>
+      <v-alert v-if="error" type="error" density="compact" closable>
         {{ error }}
       </v-alert>
       <v-progress-linear v-if="loading" indeterminate />
@@ -24,75 +24,76 @@
 
       <template v-else>
         <div v-for="group in groups" :key="group.type.value" class="mb-2">
-          <v-subheader v-if="grouped" class="px-0">
+          <v-list-subheader v-if="grouped" class="px-0">
             {{ group.type.plural }}
-          </v-subheader>
-          <v-list dense class="py-0">
+          </v-list-subheader>
+          <v-list density="compact" class="py-0">
             <v-list-item v-for="c in group.items" :key="c._id" class="px-0 align-start">
-              <v-list-item-avatar size="32" class="mt-3">
-                <v-icon :title="contactType(c.contact.type).text">
+              <template #prepend>
+                <v-icon :title="contactType(c.contact.type).text" class="mt-3 mr-2">
                   {{ $icons[contactType(c.contact.type).icon] }}
                 </v-icon>
-              </v-list-item-avatar>
-              <v-list-item-content>
-                <v-list-item-title class="text-wrap">
+              </template>
+              <template #title>
+                <span class="text-wrap">
                   <strong>{{ c.contact.name }}</strong>
-                  <span v-if="!grouped" class="grey--text text-caption"> · {{ contactType(c.contact.type).text }}</span>
-                </v-list-item-title>
-                <div class="text-body-2 mt-1">
+                  <span v-if="!grouped" class="text-grey text-caption"> · {{ contactType(c.contact.type).text }}</span>
+                </span>
+              </template>
+              <template #subtitle>
+                <div class="text-body-2 mt-1 text-wrap">
                   <div v-if="c.contact.phone">
-                    <v-icon small class="mr-2 detail-icon">
+                    <v-icon size="small" class="mr-2 detail-icon">
                       {{ $icons.mdiPhone }}
                     </v-icon>
                     <a :href="telHref(c.contact.phone)">{{ c.contact.phone }}</a>
                   </div>
                   <div v-if="c.contact.email">
-                    <v-icon small class="mr-2 detail-icon">
+                    <v-icon size="small" class="mr-2 detail-icon">
                       {{ $icons.mdiEmail }}
                     </v-icon>
                     <a :href="`mailto:${c.contact.email}`">{{ c.contact.email }}</a>
                   </div>
                   <div v-if="c.contact.address">
-                    <v-icon small class="mr-2 detail-icon">
+                    <v-icon size="small" class="mr-2 detail-icon">
                       {{ $icons.mdiMapMarker }}
                     </v-icon>
                     <a :href="mapsHref(c.contact.address)" target="_blank" rel="noopener">{{ c.contact.address }}</a>
                   </div>
-                  <div v-if="c.contact.notes" class="grey--text text-caption pre-line">
+                  <div v-if="c.contact.notes" class="text-grey text-caption pre-line">
                     {{ c.contact.notes }}
                   </div>
                   <div v-if="showPets" class="mt-1">
-                    <v-chip v-if="c.contact.allPets" x-small>
+                    <v-chip v-if="c.contact.allPets" size="x-small">
                       wszystkie zwierzaki
                     </v-chip>
-                    <v-chip v-else-if="!c.contact.petids.length" x-small outlined>
+                    <v-chip v-else-if="!c.contact.petids.length" size="x-small" variant="outlined">
                       bez zwierzaka
                     </v-chip>
                     <v-chip
                       v-for="id in c.contact.petids"
                       :key="id"
                       :color="petColor(id)"
-                      class="mr-1"
-                      x-small
-                      dark
+                      class="mr-1 text-white"
+                      size="x-small"
                     >
                       {{ petName(id) }}
                     </v-chip>
                   </div>
                 </div>
-              </v-list-item-content>
-              <v-list-item-action class="flex-row mt-2">
-                <v-btn icon small title="Edytuj kontakt" @click="openForm(c)">
-                  <v-icon small>
+              </template>
+              <template #append>
+                <v-btn icon size="small" title="Edytuj kontakt" @click="openForm(c)">
+                  <v-icon size="small">
                     {{ $icons.mdiPencil }}
                   </v-icon>
                 </v-btn>
-                <v-btn icon small title="Usuń kontakt" @click="remove(c)">
-                  <v-icon small>
+                <v-btn icon size="small" title="Usuń kontakt" @click="remove(c)">
+                  <v-icon size="small">
                     {{ $icons.mdiDelete }}
                   </v-icon>
                 </v-btn>
-              </v-list-item-action>
+              </template>
             </v-list-item>
           </v-list>
         </div>
@@ -107,6 +108,8 @@
             <v-select
               v-model="form.type"
               :items="types"
+              item-title="text"
+              item-value="value"
               label="Rodzaj"
             />
             <v-text-field
@@ -140,13 +143,14 @@
             <v-select
               v-model="form.petids"
               :items="petOptions"
+              item-title="text"
+              item-value="value"
               label="Dla zwierzaków"
               hint="Nic nie zaznaczone = wszystkie zwierzaki"
               persistent-hint
               multiple
               chips
-              small-chips
-              deletable-chips
+              closable-chips
             />
             <v-textarea
               v-model="form.notes"
@@ -160,7 +164,7 @@
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn text @click="dialog = false">
+          <v-btn variant="text" @click="dialog = false">
             Anuluj
           </v-btn>
           <v-btn :disabled="!valid" :loading="saving" color="primary" @click="save">
@@ -174,6 +178,7 @@
 
 <script>
 import { CONTACT_TYPES, contactType, mapsHref, telHref } from '~/utils/contacts'
+import { errorMessage } from '~/utils/errorMessage'
 import { petColor, petName } from '~/utils/petColors'
 
 // keep in sync with api/routes/contacts.js
@@ -268,7 +273,8 @@ export default {
       this.dialog = true
     },
     async save () {
-      if (!this.$refs.form.validate()) {
+      const { valid } = await this.$refs.form.validate()
+      if (!valid) {
         return
       }
       const f = this.form
@@ -292,7 +298,7 @@ export default {
         this.dialog = false
         await this.load()
       } catch (e) {
-        this.error = (e.response && e.response.data && e.response.data.error) || 'Nie udało się zapisać kontaktu'
+        this.error = errorMessage(e, 'Nie udało się zapisać kontaktu')
       } finally {
         this.saving = false
       }
