@@ -2,7 +2,7 @@
   <v-row justify="center">
     <v-col cols="12" sm="8" md="5">
       <div class="text-center mb-6">
-        <img class="logo" alt="Petwatcher logo" src="~/assets/logo.svg">
+        <img class="logo" alt="Petwatcher logo" src="~/assets/logo.jpg">
         <h1 class="text-h4 mt-4">
           Witaj w Petwatcher
         </h1>
@@ -98,5 +98,6 @@ export default {
 .logo {
   max-width: 100%;
   max-height: 240px;
+  border-radius: 16px;
 }
 </style>
