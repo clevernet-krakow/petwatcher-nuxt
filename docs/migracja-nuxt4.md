@@ -183,6 +183,21 @@ Etapy 3 i 4 są największe. Każdy etap powinien zmieścić się w jednym oknie
     - Strona `pets/[id].vue` używa jeszcze niemigrowanych komponentów z etapu 4 (`PhotoGallery`, `PetTrackingCard`, `ContactsManager`) – działają (zakładki galeria/lokalizacja/kontakty), ale ich wygląd nadal jest z Vuetify 2 do czasu etapu 4.
     - Ten sam wzorzec `item-title`/`item-value` wart sprawdzenia z góry przy etapach 4–5 (np. `ContactsManager` ma pewnie `v-select` na typie kontaktu).
 
+- **Etap 4 – gotowy (2026-12-17).**
+  - Zakres z planu zrobiony: `PhotoGallery`, `ContactsManager`, `PetTrackingCard`, `PetMap`, strony `map` i `contacts`.
+  - Vuetify 2 → 3 wg tabeli z p. 3.1: `left`/`small`/`text`/`dense` → `start`/`size="small"`/`variant="text"`/`density="compact"`, `fab small` → `icon size="small"` (w Vuetify 3 nie ma propu `fab` – przycisk `icon` jest już okrągły), `v-list-item-avatar`/`-content`/`-title`/`-subtitle`/`-action` → sloty `#prepend`/`#title`/`#subtitle`/`#append` na `v-list-item` (`ContactsManager`, strona `map`), `v-subheader` → `v-list-subheader`, `grey--text`/`success--text`/`error--text` → `text-grey`/`text-success`/`text-error`, `x-small dark` na czipach → `size="x-small" class="text-white"`, `v-select` wielokrotny (`multiple chips small-chips deletable-chips`) → `multiple chips closable-chips` (Vuetify 3 nie ma `small-chips`) z `item-title="text"`/`item-value="value"` (dane mają klucz `text`, jak w etapie 3).
+  - `$vuetify.breakpoint.xsOnly` (pełny ekran lightboxa na telefonie w `PhotoGallery`) → `vuetify.display.xs.value` (ten sam wzorzec co `vuetify.theme`/`vuetify.display.smAndUp` w `newlayout.vue` z etapu 1, zamiast kompozycyjnego `useDisplay()` – komponent zostaje w Options API).
+  - `v-form.validate()` w `ContactsManager` zmienione na `async`/`await` (jak w etapach 2–3).
+  - `head: { title }` (dwie strony statyczne, `map`/`contacts`) → `setup () { useHead({ title }) }`, jak strony z etapu 1 (`index`/`register`).
+  - `ContactsManager.save()` czytał błąd starym sposobem (`e.response.data.error`) – zamienione na `errorMessage()` (helper z etapu 1), tak jak reszta projektu.
+  - `PetMap.vue` (czysty Leaflet, bez Vuetify) – jedyna zmiana to `beforeDestroy` → `beforeUnmount`.
+  - Testy: `tests/e2e/stage4.spec.js` (dodanie zdjęcia + ustawienie jako główne + usunięcie; dodanie kontaktu na stronie zwierzaka widoczne na `/contacts`; strona `/map` i zakładka „Lokalizacja” bez skonfigurowanego lokalizatora GPS). Pełny zestaw (`stage1`–`stage4`, 10 testów) przechodzi na `npm run dev:fake -- --port 3002`.
+  - Scenariusz z prawdziwym Traccarem i symulatorem GPS (ruchoma pozycja, kropki online/offline, trasa) **nie został zautomatyzowany** – wymaga uruchomionych `npm run traccar` i `npm run gps:sim`, do ręcznej weryfikacji przez użytkownika przed scaleniem do `master`.
+  - `npm run lint` i `npm run build` przechodzą czysto dla plików tego etapu (te same 3 przedistniejące błędy spoza etapu 4 – `beforeDestroy` w `ExpensesChart.vue` i `.sync` w `ExpensesTotals.vue`/`expenses.vue` – do etapu 5).
+  - Uwagi dla kolejnych sesji:
+    - Strona zwierzaka (`pets/[id].vue`) już miała gotowy, zgodny z Vuetify 3 fragment dla zakładki „Lokalizacja” (komunikat „brak lokalizatora” z `v-icon size="56"`) – nic nie trzeba było tam zmieniać.
+    - Wzorzec `item-title`/`item-value` (znaleziony w etapie 3) potwierdzony też w `ContactsManager` – każdy kolejny `v-select`/`v-combobox` z danymi `{value, text}` (np. etap 5: filtr miesięcy w `expenses.vue`) będzie potrzebował tego samego.
+
 ## 5. Ryzyka
 
 | Ryzyko | Prawdopodobieństwo | Co robimy |
