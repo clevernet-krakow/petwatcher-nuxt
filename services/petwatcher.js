@@ -4,7 +4,9 @@ export default $axios => ({
     login: (login, password) => $axios.$post('/api/auth/login', { login, password }),
     register: user => $axios.$post('/api/auth/register', user),
     logout: () => $axios.$post('/api/auth/logout'),
-    me: () => $axios.$get('/api/auth/me')
+    me: () => $axios.$get('/api/auth/me'),
+    forgotPassword: login => $axios.$post('/api/auth/forgot-password', { login }),
+    resetPassword: (token, password) => $axios.$post('/api/auth/reset-password', { token, password })
   },
   treatments: {
     list: petid => $axios.$get('/api/treatments', { params: { petid } }),

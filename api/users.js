@@ -1,6 +1,8 @@
 const bcrypt = require('bcryptjs')
+const crypto = require('crypto')
 
 const BCRYPT_ROUNDS = 10
+const RESET_TOKEN_TTL_MS = 60 * 60 * 1000 // 1h
 const LOGIN_PATTERN = /^[a-zA-Z0-9_.-]{3,30}$/
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_PASSWORD_LENGTH = 6
@@ -67,6 +69,18 @@ async function verifyPassword (user, password, users) {
   return true
 }
 
+const hashToken = token => crypto.createHash('sha256').update(token).digest('hex')
+
+// Raw token goes in the email link; only its hash + expiry are stored on the user.
+function createResetToken () {
+  const token = crypto.randomBytes(32).toString('hex')
+  return { token, tokenHash: hashToken(token), expires: new Date(Date.now() + RESET_TOKEN_TTL_MS) }
+}
+
+// user: the document loaded by the stored token hash (or null/expired -> invalid)
+const isResetTokenValid = user =>
+  !!user && !!user.resetTokenExpires && user.resetTokenExpires.getTime() > Date.now()
+
 module.exports = {
   LOGIN_PATTERN,
   hashPassword,
@@ -74,5 +88,8 @@ module.exports = {
   parseAvatar,
   validateEmail,
   validateNewPassword,
-  verifyPassword
+  verifyPassword,
+  hashToken,
+  createResetToken,
+  isResetTokenValid
 }
