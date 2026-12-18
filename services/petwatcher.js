@@ -65,7 +65,13 @@ export default $axios => ({
     // image: data URL = new photo, null = remove, undefined = keep
     create: (pet, image) => $axios.$post('/api/pets', { pet, image }),
     update: (id, pet, image) => $axios.$post(`/api/pets/${id}`, { pet, image }),
-    remove: id => $axios.$delete(`/api/pets/${id}`)
+    remove: id => $axios.$delete(`/api/pets/${id}`),
+    // rescue-card status: 'normal' (default) or 'missing' - unlocks medical details on the public card
+    setStatus: (id, status) => $axios.$post(`/api/pets/${id}/status`, { status })
+  },
+  // public rescue card (pet.shareToken) - no login required, used by the /pet/:shareToken page
+  rescueCard: {
+    get: shareToken => $axios.$get(`/api/public/pets/${shareToken}`)
   },
   notes: {
     list: petid => $axios.$get('/api/notes', { params: { petid } }),

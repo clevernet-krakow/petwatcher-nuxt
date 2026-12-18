@@ -1,3 +1,4 @@
+const crypto = require('crypto')
 const express = require('express')
 const { getCollection } = require('../db')
 const { parseImageInput, readImage, decodeDataUrl } = require('../images')
@@ -7,9 +8,14 @@ const { asyncHandler, parseId, pickStrings } = require('../utils')
 const router = express.Router()
 
 // userid is never taken from the client - it's always the logged-in user (req.userId)
-const PET_TEXT_FIELDS = ['petname', 'petkind', 'petbreed', 'petinfo', 'chip', 'allergies']
+const PET_TEXT_FIELDS = ['petname', 'petkind', 'petbreed', 'petinfo', 'chip', 'allergies', 'contactPhone']
 const SEXES = ['male', 'female']
 const MAX_WEIGHT_KG = 500
+const PHONE_PATTERN = /^[+0-9 ()-]{3,30}$/
+const STATUSES = ['normal', 'missing']
+
+// Unguessable id for the public rescue-card URL - not the Mongo _id, so it can't be enumerated
+const generateShareToken = () => crypto.randomBytes(15).toString('base64url')
 
 // Validates and normalizes pet data from the client; returns { pet } or { error }
 function parsePet (input) {
@@ -54,6 +60,11 @@ function parsePet (input) {
       return { error: 'Invalid GPS tracker id' }
     }
     pet.gpsDeviceId = gps
+  }
+
+  // shown on the public rescue card - phone to call if the pet is found
+  if (pet.contactPhone && !PHONE_PATTERN.test(pet.contactPhone)) {
+    return { error: 'Invalid contact phone number' }
   }
 
   return { pet }
@@ -136,6 +147,13 @@ router.get('/:id', asyncHandler(async (req, res) => {
   if (!pet) {
     return res.sendStatus(404)
   }
+  // backfill for pets created before the rescue-card feature existed
+  if (!pet.pet.shareToken) {
+    pet.pet.shareToken = generateShareToken()
+    pet.pet.status = pet.pet.status || 'normal'
+    const pets = await loadPetsCollection()
+    await pets.updateOne({ _id: id }, { $set: { 'pet.shareToken': pet.pet.shareToken, 'pet.status': pet.pet.status } })
+  }
   res.send(pet)
 }))
 
@@ -169,7 +187,7 @@ router.post('/', asyncHandler(async (req, res) => {
   }
   const pets = await loadPetsCollection()
   const result = await pets.insertOne({
-    pet: { ...pet, userid: req.userId },
+    pet: { ...pet, userid: req.userId, shareToken: generateShareToken(), status: 'normal' },
     ...(imageInput.image && { image: imageInput.image }),
     createdAt: new Date()
   })
@@ -192,7 +210,10 @@ router.post('/:id', asyncHandler(async (req, res) => {
     return res.status(400).json({ error: imageInput.error })
   }
   const pets = await loadPetsCollection()
-  const existing = await pets.findOne({ _id: id, 'pet.userid': req.userId }, { projection: { image: 1, 'pet.petimage': 1, 'pet.gpsDeviceId': 1 } })
+  const existing = await pets.findOne(
+    { _id: id, 'pet.userid': req.userId },
+    { projection: { image: 1, 'pet.petimage': 1, 'pet.gpsDeviceId': 1, 'pet.shareToken': 1, 'pet.status': 1 } }
+  )
   if (!existing) {
     return res.sendStatus(404)
   }
@@ -200,8 +221,17 @@ router.post('/:id', asyncHandler(async (req, res) => {
     return res.status(409).json({ error: 'Ten lokalizator GPS jest już przypisany do innego zwierzaka' })
   }
 
-  // $set of "pet" drops the legacy pet.petimage - move a kept legacy photo to the new format
-  const update = { $set: { pet: { ...pet, userid: req.userId } } }
+  // $set of "pet" replaces the whole subdocument - carry over fields the edit form doesn't send
+  const update = {
+    $set: {
+      pet: {
+        ...pet,
+        userid: req.userId,
+        shareToken: existing.pet.shareToken || generateShareToken(),
+        status: existing.pet.status || 'normal'
+      }
+    }
+  }
   if (imageInput.image) {
     update.$set.image = imageInput.image
   } else if (imageInput.remove) {
@@ -224,6 +254,19 @@ router.post('/:id', asyncHandler(async (req, res) => {
   }
   await registerTracker(pet)
   res.sendStatus(200)
+}))
+
+// toggle the rescue-card status (normal / missing) - shown on the public page at pet.shareToken
+router.post('/:id/status', asyncHandler(async (req, res) => {
+  const id = parseId(req, res)
+  if (!id) { return }
+  const status = String((req.body || {}).status || '')
+  if (!STATUSES.includes(status)) {
+    return res.status(400).json({ error: 'Invalid status' })
+  }
+  const pets = await loadPetsCollection()
+  const result = await pets.updateOne({ _id: id, 'pet.userid': req.userId }, { $set: { 'pet.status': status } })
+  res.sendStatus(result.matchedCount ? 200 : 404)
 }))
 
 // delete pet together with its notes, events, treatments, weight history, medications and photos

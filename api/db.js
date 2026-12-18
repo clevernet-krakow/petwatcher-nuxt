@@ -9,7 +9,9 @@ const INDEXES = {
   pets: [
     [{ 'pet.userid': 1, createdAt: 1 }],
     // one GPS tracker can belong to one pet only
-    [{ 'pet.gpsDeviceId': 1 }, { unique: true, partialFilterExpression: { 'pet.gpsDeviceId': { $type: 'string' } } }]
+    [{ 'pet.gpsDeviceId': 1 }, { unique: true, partialFilterExpression: { 'pet.gpsDeviceId': { $type: 'string' } } }],
+    // looked up by the public rescue-card page
+    [{ 'pet.shareToken': 1 }, { unique: true, partialFilterExpression: { 'pet.shareToken': { $type: 'string' } } }]
   ],
   notes: [[{ 'note.petid': 1 }]],
   events: [[{ 'note.userid': 1, 'note.date': 1 }], [{ 'note.petid': 1 }], [{ 'note.treatmentId': 1 }]],

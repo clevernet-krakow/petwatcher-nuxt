@@ -29,6 +29,7 @@
     "mongodb": "^6.10.0",
     "mongoose": "^8.8.2",
     "nuxt": "^2.15.8",
+    "qrcode": "^1.5.4",
     "serverless-http": "^3.2.0",
     "vue": "^2.7.10",
     "vue-server-renderer": "^2.7.10",
