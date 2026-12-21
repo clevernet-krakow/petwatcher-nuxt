@@ -1,5 +1,5 @@
-const crypto = require('crypto')
 const bcrypt = require('bcryptjs')
+const crypto = require('crypto')
 
 const BCRYPT_ROUNDS = 10
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000 // 1h
