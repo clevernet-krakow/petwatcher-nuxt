@@ -260,3 +260,43 @@ Etapy 3 i 4 są największe. Każdy etap powinien zmieścić się w jednym oknie
 - TypeScript w całym projekcie – robi użytkownik w ramach nauki.
 - Przeniesienie API z Expressa na trasy Nitro (etap 2 z p. 3.4).
 - Przypomnienia e-mailem, wdrożenie na Render – osobne zadania, po migracji.
+
+## 8. Synchronizacja z `master` (po etapie 6)
+
+Po zakończeniu etapu 6 na `master` powstało 16 commitów, których na `nuxt4` jeszcze nie było (gałąź
+odgałęziona wcześniej, 02fa274). Przenoszenie podzielone na kategorie, jedna sesja na kategorię:
+
+- **Poprawki/bugfixy – zrobione (2026-12-21):**
+  - Avatar: karta „Avatar” zawijała się na dwie linie zamiast jednego wiersza (`account.vue`, port
+    master's `3e72a7b`) – w Vuetify 3 `.v-card-title` jest domyślnie `display: block` (w Vuetify 2
+    było `flex`), więc oprócz `align-items: center` z oryginalnej poprawki trzeba było dodać
+    `display: flex` – inaczej 64-pikselowy awatar (zwykły `<div>`) wypychał się na nową linię.
+  - Mobile layout: zakładki na stronie zwierzaka jako kafelki, nagłówek wydatków w kolumnie (port
+    `37288ab`) – `$vuetify.breakpoint.xsOnly` → ustalony w tej gałęzi wzorzec
+    `vuetify.display.xs.value` (z `plugins/vuetify.js`), `::v-deep` → `:deep()`, `depressed` →
+    `variant="flat"`, `grey lighten-4` → `grey-lighten-4`.
+  - PORT/HOST z env (`6c384c8`) – **nie dotyczy tej gałęzi**: Nitro (serwer produkcyjny Nuxt 4) już
+    domyślnie czyta `PORT`/`HOST` z env, bez potrzeby zmian w `nuxt.config.js` (ustalone już w
+    etapie 6 przy pisaniu `render.yaml`).
+  - Przyciski akcji na stronie zwierzaka – zawijanie zamiast obcinania na telefonie (port `74c8ffb`,
+    `301c34e`) – w Vuetify 3 `.v-card-actions` ma domyślnie `gap: 0.5rem`, więc nie trzeba (jak w
+    Vuetify 2) nadpisywać `margin-left` reguły dla przycisku na początku zawiniętej linii – samo
+    `flex-wrap` wystarcza. Na razie tylko 2 przyciski (Edytuj/Karta zdrowia) – trzeci („Karta
+    ratunkowa”) doczeka się tej klasy przy okazji portowania funkcji karty ratunkowej.
+  - Pozostałe 3 commity mobile CSS z tej samej sesji na `master` (`8020d4c`, `5b5f3b4`, `3777529`)
+    dotyczą wyłącznie `RescueCardDialog.vue` – komponentu, który nie istnieje jeszcze na tej gałęzi
+    (patrz niżej) – do zrobienia razem z tą funkcją.
+
+- **CI workflow – zrobione (2026-12-21):** `.github/workflows/ci.yml` skopiowany z `master`, Node
+  22.24.0 zamiast 16.20.2, triggery rozszerzone o `nuxt4` (oprócz `master`) na czas, gdy gałąź jest
+  niezmergowana. Poprawka lintu `b2b4157` (kolejność importów `crypto`/`bcryptjs` w `api/users.js`)
+  nie dotyczy – ten plik na `nuxt4` jeszcze nie importuje `crypto` (doda go dopiero funkcja e-mail
+  poniżej).
+
+- **Nowe funkcje – do zrobienia, osobne sesje:**
+  - Publiczna karta ratunkowa (QR/NFC) – `4b58e7c` (duży zakres: nowy endpoint publiczny bez auth,
+    `RescueCardDialog.vue`, QR, strona `pet/[shareToken]`).
+  - E-mail transakcyjny (Brevo SMTP): reset hasła + powitalny – `3267eac` (dodaje `crypto` i
+    `nodemailer` do `api/`, nowe strony resetu hasła).
+  - Wymiana grafiki powitalnej – `407c284`, `781d9be`, `54e5e1c` (SVG → grafika użytkownika →
+    naturalny rozmiar; prawdopodobnie tylko zasób + jedna strona, najprostsza z trzech kategorii).
