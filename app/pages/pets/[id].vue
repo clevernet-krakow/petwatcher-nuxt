@@ -48,7 +48,7 @@
               </v-alert>
             </v-card-text>
             <v-spacer />
-            <v-card-actions class="px-4 pb-3">
+            <v-card-actions class="px-4 pb-3 flex-wrap">
               <v-btn color="primary" @click="editDialog = true">
                 <v-icon start>
                   {{ $icons.mdiPencil }}
