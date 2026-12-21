@@ -66,7 +66,7 @@ export default {
       type: Array,
       required: true
     },
-    // category under the pointer (shared with the legend next to the chart, .sync)
+    // category under the pointer (shared with the legend next to the chart, v-model:active)
     active: {
       type: String,
       default: null
@@ -112,7 +112,7 @@ export default {
       return this.segments.find(s => s.value === this.active) || null
     },
     trackColor () {
-      return this.$vuetify.theme.dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'
+      return this.$vuetify.theme.current.dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'
     },
     ariaLabel () {
       return 'Wydatki według kategorii: ' + this.segments.map(s => `${s.text} ${s.percent}%`).join(', ')

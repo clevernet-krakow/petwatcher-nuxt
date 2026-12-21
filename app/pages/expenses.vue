@@ -1,7 +1,7 @@
 <template>
   <div>
-    <v-btn text class="mb-4 px-0" to="/main">
-      <v-icon left>
+    <v-btn variant="text" class="mb-4 px-0" to="/main">
+      <v-icon start>
         {{ $icons.mdiArrowLeft }}
       </v-icon>
       Wróć do listy
@@ -15,20 +15,22 @@
       <v-select
         v-model="petFilter"
         :items="petFilterOptions"
+        item-title="text"
+        item-value="value"
         class="pet-filter mr-3"
         label="Zwierzak"
-        dense
+        density="compact"
         hide-details
       />
       <v-btn color="primary" @click="openForm(null)">
-        <v-icon left>
+        <v-icon start>
           {{ $icons.mdiPlus }}
         </v-icon>
         Dodaj wydatek
       </v-btn>
     </div>
 
-    <v-alert v-if="error" type="error" dense dismissible>
+    <v-alert v-if="error" type="error" density="compact" closable>
       {{ error }}
     </v-alert>
 
@@ -50,14 +52,14 @@
                 {{ formatPLN(current.total) }}
               </div>
               <div v-if="previous.total || current.total" class="text-body-2">
-                <span :class="diff > 0 ? 'orange--text' : diff < 0 ? 'green--text' : ''">
+                <span :class="diff > 0 ? 'text-orange' : diff < 0 ? 'text-green' : ''">
                   {{ diff > 0 ? '+' : diff < 0 ? '−' : '' }}{{ formatPLN(Math.abs(diff)) }}
                 </span>
                 niż w poprzednim miesiącu
               </div>
             </div>
 
-            <p v-if="!current.total" class="text-center grey--text mb-0">
+            <p v-if="!current.total" class="text-center text-grey mb-0">
               Brak wydatków w tym miesiącu.
             </p>
             <template v-else>
@@ -66,8 +68,8 @@
               </div>
               <div class="category-block">
                 <ExpensesDonut
+                  v-model:active="monthActive"
                   :items="categoryRows.map(r => ({ value: r.value, text: r.text, color: r.color, amount: r.amount }))"
-                  :active.sync="monthActive"
                 />
                 <div class="category-list">
                   <div
@@ -81,9 +83,9 @@
                     <div class="d-flex text-body-2">
                       <span class="cat-label" :title="row.text"><span class="dot" :style="{ background: row.color }" />{{ row.text }}</span>
                       <v-spacer />
-                      <span class="cat-amount">{{ formatPLN(row.amount) }} <span class="grey--text">· {{ row.percent }}%</span></span>
+                      <span class="cat-amount">{{ formatPLN(row.amount) }} <span class="text-grey">· {{ row.percent }}%</span></span>
                     </div>
-                    <v-progress-linear :value="row.percent" :color="row.color" height="6" rounded />
+                    <v-progress-linear :model-value="row.percent" :color="row.color" height="6" rounded />
                   </div>
                 </div>
               </div>
@@ -108,12 +110,12 @@
       <v-col cols="12" md="7">
         <v-card class="mb-6">
           <v-card-title>
-            <v-icon left color="primary">
+            <v-icon start color="primary">
               {{ $icons.mdiCash }}
             </v-icon>
             Ostatnie 12 miesięcy
             <v-spacer />
-            <span class="text-body-2 grey--text">średnio {{ formatPLN(yearAverage) }} / mies.</span>
+            <span class="text-body-2 text-grey">średnio {{ formatPLN(yearAverage) }} / mies.</span>
           </v-card-title>
           <v-card-text>
             <ExpensesChart :months="summary" :selected="month" @select="m => month = m" />
@@ -127,7 +129,7 @@
 
         <v-card>
           <v-card-title>
-            <v-icon left color="primary">
+            <v-icon start color="primary">
               {{ $icons.mdiFormatListChecks }}
             </v-icon>
             Wpisy – {{ monthLabel(month) }}
@@ -137,7 +139,7 @@
             <p v-else-if="!expenses.length" class="mb-0">
               Brak wpisów.
             </p>
-            <v-simple-table v-else dense>
+            <v-table v-else density="compact">
               <tbody>
                 <tr v-for="e in expenses" :key="e._id">
                   <td class="text-no-wrap">
@@ -146,14 +148,14 @@
                   <td class="py-1">
                     <div>
                       <span class="dot" :style="{ background: category(e.expense.category).color }" />{{ category(e.expense.category).text }}
-                      <v-chip v-if="e.expense.petid" :color="petColor(e.expense.petid)" class="ml-1" x-small dark>
+                      <v-chip v-if="e.expense.petid" :color="petColor(e.expense.petid)" class="ml-1 text-white" size="x-small">
                         {{ petName(e.expense.petid) }}
                       </v-chip>
-                      <v-chip v-else-if="e.expense.deletedPetName" class="ml-1" x-small outlined>
+                      <v-chip v-else-if="e.expense.deletedPetName" class="ml-1" size="x-small" variant="outlined">
                         {{ e.expense.deletedPetName }} (usunięty)
                       </v-chip>
                     </div>
-                    <div v-if="e.expense.description" class="text-caption grey--text">
+                    <div v-if="e.expense.description" class="text-caption text-grey">
                       {{ e.expense.description }}
                     </div>
                   </td>
@@ -161,20 +163,20 @@
                     {{ formatPLN(e.expense.amount) }}
                   </td>
                   <td class="text-right text-no-wrap">
-                    <v-btn icon small title="Edytuj wydatek" @click="openForm(e)">
-                      <v-icon small>
+                    <v-btn icon size="small" title="Edytuj wydatek" @click="openForm(e)">
+                      <v-icon size="small">
                         {{ $icons.mdiPencil }}
                       </v-icon>
                     </v-btn>
-                    <v-btn icon small title="Usuń wydatek" @click="remove(e)">
-                      <v-icon small>
+                    <v-btn icon size="small" title="Usuń wydatek" @click="remove(e)">
+                      <v-icon size="small">
                         {{ $icons.mdiDelete }}
                       </v-icon>
                     </v-btn>
                   </td>
                 </tr>
               </tbody>
-            </v-simple-table>
+            </v-table>
           </v-card-text>
         </v-card>
       </v-col>
@@ -198,6 +200,8 @@
             <v-select
               v-model="form.category"
               :items="categories"
+              item-title="text"
+              item-value="value"
               label="Kategoria"
             />
             <v-text-field
@@ -209,6 +213,8 @@
             <v-select
               v-model="form.petid"
               :items="petOptions"
+              item-title="text"
+              item-value="value"
               label="Zwierzak"
             />
             <v-text-field
@@ -222,7 +228,7 @@
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn text @click="dialog = false">
+          <v-btn variant="text" @click="dialog = false">
             Anuluj
           </v-btn>
           <v-btn :disabled="!valid" :loading="saving" color="primary" @click="save">
@@ -238,6 +244,7 @@
 import { formatDate, toIsoDate } from '~/utils/date'
 import { EXPENSE_CATEGORIES, currentMonth, expenseCategory, formatPLN, monthLabel, shiftMonth } from '~/utils/expenses'
 import { petColor, petName } from '~/utils/petColors'
+import { errorMessage } from '~/utils/errorMessage'
 
 const EMPTY_MONTH = { total: 0, byCategory: {}, byPet: {} }
 
@@ -245,6 +252,9 @@ definePageMeta({ layout: 'newlayout', middleware: 'auth' })
 
 export default {
   name: 'ExpensesPage',
+  setup () {
+    useHead({ title: 'Wydatki' })
+  },
   data () {
     return {
       month: currentMonth(),
@@ -260,11 +270,9 @@ export default {
       saving: false,
       form: {},
       categories: EXPENSE_CATEGORIES,
-      monthActive: null // category highlighted in the month donut
+      monthActive: null, // category highlighted in the month donut
+      unmounted: false
     }
-  },
-  head: {
-    title: 'Wydatki'
   },
   computed: {
     petOptions () {
@@ -323,6 +331,9 @@ export default {
     }
     await Promise.all([this.loadMonth(), this.loadSummary()])
   },
+  beforeUnmount () {
+    this.unmounted = true
+  },
   methods: {
     formatDate,
     formatPLN,
@@ -370,7 +381,8 @@ export default {
       this.dialog = true
     },
     async save () {
-      if (!this.$refs.form.validate()) {
+      const { valid } = await this.$refs.form.validate()
+      if (!valid) {
         return
       }
       const f = this.form
@@ -394,7 +406,7 @@ export default {
         await this.loadSummary()
         this.$refs.totals.refresh()
       } catch (err) {
-        this.error = (err.response && err.response.data && err.response.data.error) || 'Nie udało się zapisać wydatku'
+        this.error = errorMessage(err, 'Nie udało się zapisać wydatku')
       } finally {
         this.saving = false
       }
@@ -405,7 +417,7 @@ export default {
         restore: () => this.loadMonth(),
         commit: async () => {
           await this.$api.expenses.remove(e._id)
-          if (!this._isDestroyed) {
+          if (!this.unmounted) {
             await Promise.all([this.loadMonth(), this.loadSummary()])
             this.$refs.totals.refresh()
           }

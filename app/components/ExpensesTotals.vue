@@ -1,7 +1,7 @@
 <template>
   <v-card class="mb-6">
     <v-card-title>
-      <v-icon left color="primary">
+      <v-icon start color="primary">
         {{ $icons.mdiCash }}
       </v-icon>
       Wszystkie wydatki
@@ -16,13 +16,13 @@
           <div class="text-h4">
             {{ formatPLN(totals.total) }}
           </div>
-          <div class="text-body-2 grey--text">
+          <div class="text-body-2 text-grey">
             {{ totals.count }} {{ entriesWord(totals.count) }}
             · od {{ formatDate(totals.firstDate) }} do {{ formatDate(totals.lastDate) }}
           </div>
           <div class="text-body-2">
             średnio <strong>{{ formatPLN(monthlyAverage) }}</strong> miesięcznie
-            <span class="grey--text">({{ months }} {{ monthsWord(months) }})</span>
+            <span class="text-grey">({{ months }} {{ monthsWord(months) }})</span>
           </div>
         </div>
 
@@ -31,8 +31,8 @@
         </div>
         <div class="category-block">
           <ExpensesDonut
+            v-model:active="totalsActive"
             :items="categoryRows.map(r => ({ value: r.value, text: r.text, color: r.color, amount: r.total }))"
-            :active.sync="totalsActive"
           />
           <div class="category-list">
             <div
@@ -46,9 +46,9 @@
               <div class="d-flex text-body-2">
                 <span class="cat-label" :title="row.text"><span class="dot" :style="{ background: row.color }" />{{ row.text }}</span>
                 <v-spacer />
-                <span class="cat-amount">{{ formatPLN(row.total) }} <span class="grey--text">· {{ row.percent }}%</span></span>
+                <span class="cat-amount">{{ formatPLN(row.total) }} <span class="text-grey">· {{ row.percent }}%</span></span>
               </div>
-              <v-progress-linear :value="row.percent" :color="row.color" height="6" rounded />
+              <v-progress-linear :model-value="row.percent" :color="row.color" height="6" rounded />
             </div>
           </div>
         </div>
@@ -58,7 +58,7 @@
             Zwierzaki
           </div>
           <div v-for="row in petRows" :key="row.key" class="d-flex text-body-2 mb-1">
-            <span>{{ row.name }} <span class="grey--text text-caption">· {{ row.count }} {{ entriesWord(row.count) }}</span></span>
+            <span>{{ row.name }} <span class="text-grey text-caption">· {{ row.count }} {{ entriesWord(row.count) }}</span></span>
             <v-spacer />
             <span>{{ formatPLN(row.total) }}</span>
           </div>
@@ -79,7 +79,7 @@
           <span class="text-caption">Największy wydatek:</span><br>
           <strong>{{ formatPLN(totals.largest.amount) }}</strong>
           – {{ category(totals.largest.category).text }}<span v-if="totals.largest.description">, {{ totals.largest.description }}</span>
-          <span class="grey--text">({{ formatDate(totals.largest.date) }}<span v-if="largestPet">, {{ largestPet }}</span>)</span>
+          <span class="text-grey">({{ formatDate(totals.largest.date) }}<span v-if="largestPet">, {{ largestPet }}</span>)</span>
         </div>
       </template>
     </v-card-text>

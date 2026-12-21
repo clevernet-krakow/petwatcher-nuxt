@@ -164,6 +164,7 @@
 </template>
 
 <script>
+import { ref } from 'vue'
 import { formatAge, formatDate, toIsoDate } from '~/utils/date'
 import { medicationStatus, periodText, scheduleText } from '~/utils/medications'
 import { treatmentTypeLabel, withStatus } from '~/utils/treatments'
@@ -174,6 +175,11 @@ definePageMeta({ layout: 'print', middleware: 'auth' })
 
 export default {
   name: 'HealthCardPage',
+  setup () {
+    const pageTitle = ref('Karta zdrowia')
+    useHead({ title: () => pageTitle.value })
+    return { pageTitle }
+  },
   data () {
     return {
       petId: this.$route.params.id,
@@ -188,9 +194,6 @@ export default {
       loading: true,
       generatedAt: new Date().toLocaleString('pl-PL', { dateStyle: 'long', timeStyle: 'short' })
     }
-  },
-  head () {
-    return { title: this.pet ? `Karta zdrowia – ${this.pet.petname}` : 'Karta zdrowia' }
   },
   computed: {
     facts () {
@@ -237,6 +240,7 @@ export default {
       this.pet = doc.pet
       this.imageUrl = doc.imageUrl
       Object.assign(this, { weights, medications, contacts, notes, owner, treatments: withStatus(treatments) })
+      this.pageTitle = `Karta zdrowia – ${this.pet.petname}`
     } catch (e) {
       this.pet = null
     } finally {

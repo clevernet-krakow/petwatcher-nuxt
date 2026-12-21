@@ -1,7 +1,7 @@
 <template>
   <div>
-    <v-btn text class="mb-4 px-0" to="/main">
-      <v-icon left>
+    <v-btn variant="text" class="mb-4 px-0" to="/main">
+      <v-icon start>
         {{ $icons.mdiArrowLeft }}
       </v-icon>
       Wróć do listy
@@ -12,7 +12,7 @@
     </h1>
 
     <v-progress-linear v-if="loading" indeterminate />
-    <v-alert v-else-if="loadError" type="error" dense>
+    <v-alert v-else-if="loadError" type="error" density="compact">
       {{ loadError }}
     </v-alert>
 
@@ -38,7 +38,7 @@
                 type="email"
                 class="mt-4"
               />
-              <v-alert v-if="emailMessage" :type="emailMessage.type" dense>
+              <v-alert v-if="emailMessage" :type="emailMessage.type" density="compact">
                 {{ emailMessage.text }}
               </v-alert>
               <v-btn
@@ -78,7 +78,7 @@
                 type="password"
                 autocomplete="new-password"
               />
-              <v-alert v-if="passwordMessage" :type="passwordMessage.type" dense>
+              <v-alert v-if="passwordMessage" :type="passwordMessage.type" density="compact">
                 {{ passwordMessage.text }}
               </v-alert>
               <v-btn
@@ -105,8 +105,8 @@
             <UserAvatar :avatar="avatarDraft" :login="user.login" :size="64" />
           </v-card-title>
           <v-card-text>
-            <v-chip-group v-model="avatarDraft.style" mandatory active-class="primary--text" class="mb-2" @change="onStyleChange">
-              <v-chip v-for="st in avatarStyles" :key="st.value" :value="st.value" small outlined>
+            <v-chip-group v-model="avatarDraft.style" mandatory active-class="text-primary" class="mb-2" @update:model-value="onStyleChange">
+              <v-chip v-for="st in avatarStyles" :key="st.value" :value="st.value" size="small" variant="outlined">
                 {{ st.text }}
               </v-chip>
             </v-chip-group>
@@ -147,12 +147,12 @@
                 :title="c.value"
                 @click="avatarDraft = { ...avatarDraft, color: c.value }"
               >
-                <v-icon v-if="avatarDraft.color === c.value" small dark>
+                <v-icon v-if="avatarDraft.color === c.value" size="small" color="white">
                   {{ $icons.mdiCheck }}
                 </v-icon>
               </button>
             </div>
-            <v-alert v-if="avatarMessage" :type="avatarMessage.type" dense>
+            <v-alert v-if="avatarMessage" :type="avatarMessage.type" density="compact">
               {{ avatarMessage.text }}
             </v-alert>
             <v-btn
@@ -166,8 +166,8 @@
           </v-card-text>
         </v-card>
 
-        <v-card outlined :style="{ borderColor: $vuetify.theme.currentTheme.error }">
-          <v-card-title class="error--text">
+        <v-card variant="outlined" :style="{ borderColor: $vuetify.theme.current.colors.error }">
+          <v-card-title class="text-error">
             Usuń konto
           </v-card-title>
           <v-card-text>
@@ -175,7 +175,7 @@
               Usunięcie konta jest nieodwracalne. Razem z kontem usuniemy wszystkie
               Twoje zwierzaki, ich zdjęcia, notatki i wydarzenia.
             </p>
-            <v-btn color="error" outlined @click="deleteDialog = true">
+            <v-btn color="error" variant="outlined" @click="deleteDialog = true">
               Usuń konto
             </v-btn>
           </v-card-text>
@@ -197,13 +197,13 @@
               autofocus
             />
           </v-form>
-          <v-alert v-if="deleteError" type="error" dense>
+          <v-alert v-if="deleteError" type="error" density="compact">
             {{ deleteError }}
           </v-alert>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn text @click="deleteDialog = false">
+          <v-btn variant="text" @click="deleteDialog = false">
             Anuluj
           </v-btn>
           <v-btn :disabled="!deletePassword" :loading="deleting" color="error" @click="deleteAccount">
@@ -218,17 +218,19 @@
 <script>
 import { clearSession, setSession } from '~/utils/session'
 import { AVATAR_COLORS, AVATAR_EMOJI, AVATAR_GRADIENTS, AVATAR_ICONS, AVATAR_SPRITES, AVATAR_STYLES, DEFAULT_AVATAR, defaultsFor, gradientCss, normalizeAvatar } from '~/utils/avatars'
+import { errorMessage } from '~/utils/errorMessage'
 
 // keep in sync with api/users.js
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_PASSWORD_LENGTH = 6
 
-const errorText = (e, fallback) => (e.response && e.response.data && e.response.data.error) || fallback
-
 definePageMeta({ layout: 'newlayout', middleware: 'auth' })
 
 export default {
   name: 'AccountPage',
+  setup () {
+    useHead({ title: 'Konto' })
+  },
   data () {
     return {
       user: {},
@@ -256,9 +258,6 @@ export default {
       deleting: false,
       deleteError: ''
     }
-  },
-  head: {
-    title: 'Konto'
   },
   computed: {
     avatarUnchanged () {
@@ -333,13 +332,14 @@ export default {
         setSession(this.user) // the app bar shows it right away
         this.avatarMessage = { type: 'success', text: 'Zapisano avatar' }
       } catch (e) {
-        this.avatarMessage = { type: 'error', text: errorText(e, 'Nie udało się zapisać avatara') }
+        this.avatarMessage = { type: 'error', text: errorMessage(e, 'Nie udało się zapisać avatara') }
       } finally {
         this.savingAvatar = false
       }
     },
     async saveEmail () {
-      if (!this.$refs.emailForm.validate()) { return }
+      const { valid } = await this.$refs.emailForm.validate()
+      if (!valid) { return }
       this.savingEmail = true
       this.emailMessage = null
       try {
@@ -347,13 +347,14 @@ export default {
         this.email = this.user.email
         this.emailMessage = { type: 'success', text: 'Zapisano adres e-mail' }
       } catch (e) {
-        this.emailMessage = { type: 'error', text: errorText(e, 'Nie udało się zapisać adresu e-mail') }
+        this.emailMessage = { type: 'error', text: errorMessage(e, 'Nie udało się zapisać adresu e-mail') }
       } finally {
         this.savingEmail = false
       }
     },
     async changePassword () {
-      if (!this.$refs.passwordForm.validate()) { return }
+      const { valid } = await this.$refs.passwordForm.validate()
+      if (!valid) { return }
       this.savingPassword = true
       this.passwordMessage = null
       try {
@@ -361,7 +362,7 @@ export default {
         this.$refs.passwordForm.reset()
         this.passwordMessage = { type: 'success', text: 'Hasło zostało zmienione' }
       } catch (e) {
-        this.passwordMessage = { type: 'error', text: errorText(e, 'Nie udało się zmienić hasła') }
+        this.passwordMessage = { type: 'error', text: errorMessage(e, 'Nie udało się zmienić hasła') }
       } finally {
         this.savingPassword = false
       }
@@ -375,7 +376,7 @@ export default {
         clearSession()
         this.$router.push({ name: 'index' })
       } catch (e) {
-        this.deleteError = errorText(e, 'Nie udało się usunąć konta')
+        this.deleteError = errorMessage(e, 'Nie udało się usunąć konta')
       } finally {
         this.deleting = false
       }
