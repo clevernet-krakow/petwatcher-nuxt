@@ -66,7 +66,25 @@
         </v-row>
       </v-card>
 
-      <v-tabs v-model="tab" show-arrows bg-color="transparent" class="mb-4 pet-tabs">
+      <!-- telefon: kafelki zamiast przewijanego paska zakładek -->
+      <v-row v-if="isMobile" dense class="mb-4 pet-tiles">
+        <v-col v-for="(t, i) in tabs" :key="t.id" cols="3">
+          <v-btn
+            :color="tab === i ? 'primary' : 'grey-lighten-4'"
+            variant="flat"
+            block
+            class="pet-tile-btn"
+            @click="tab = i"
+          >
+            <v-icon :color="tab === i ? 'white' : 'primary'">
+              {{ t.icon }}
+            </v-icon>
+            <span class="text-caption">{{ t.text }}</span>
+          </v-btn>
+        </v-col>
+      </v-row>
+
+      <v-tabs v-else v-model="tab" show-arrows bg-color="transparent" class="mb-4 pet-tabs">
         <v-tab v-for="t in tabs" :key="t.id">
           <v-icon start size="small">
             {{ t.icon }}
@@ -211,6 +229,7 @@ import { NOTE_TYPES } from '~/utils/notes'
 import { petColor } from '~/utils/petColors'
 import { speciesIcon } from '~/utils/species'
 import { errorMessage } from '~/utils/errorMessage'
+import { vuetify } from '~/plugins/vuetify.js'
 
 definePageMeta({ layout: 'newlayout', middleware: 'auth' })
 
@@ -236,6 +255,9 @@ export default {
     }
   },
   computed: {
+    isMobile () {
+      return vuetify.display.xs.value
+    },
     tabs () {
       return [
         { id: 'przeglad', text: 'Przegląd', icon: this.$icons.mdiViewDashboard },
@@ -369,5 +391,24 @@ export default {
   text-transform: none;
   font-weight: 700;
   letter-spacing: 0;
+}
+
+.pet-tile-btn {
+  height: 60px !important;
+  min-width: 0;
+  padding: 4px !important;
+}
+
+.pet-tile-btn :deep(.v-btn__content) {
+  flex-direction: column;
+  text-transform: none;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.pet-tile-btn .text-caption {
+  margin-top: 2px;
 }
 </style>
