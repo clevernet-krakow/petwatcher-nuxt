@@ -11,6 +11,15 @@ export default defineNuxtConfig({
     port: 3001
   },
 
+  // Nitro's production bundler (rollup) mis-wraps some CJS packages the Express app in
+  // api/ requires (e.g. express itself becomes non-callable) - keep them external so
+  // Node's own require loads them unbundled, same as it does in dev.
+  nitro: {
+    externals: {
+      external: ['express', 'cookie-parser', 'bcryptjs', 'jsonwebtoken', 'mongodb']
+    }
+  },
+
   app: {
     head: {
       titleTemplate: '%s - Petwatcher',

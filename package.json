@@ -2,6 +2,9 @@
   "name": "petwatcher-nuxt",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "nuxt dev",
     "dev:local": "node scripts/dev-fake-db.js --db-dir .data/mongo",
