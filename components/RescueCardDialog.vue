@@ -35,7 +35,7 @@
         Link skopiowany
       </v-alert>
     </v-card-text>
-    <v-card-actions>
+    <v-card-actions class="flex-wrap action-row">
       <v-btn text :href="shareUrl" target="_blank">
         Podgląd karty
       </v-btn>
@@ -125,3 +125,11 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+/* on narrow screens the action buttons wrap onto a second line instead of
+   overflowing the dialog and getting clipped */
+.action-row {
+  row-gap: 4px;
+}
+</style>

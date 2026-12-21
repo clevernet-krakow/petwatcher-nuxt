@@ -48,7 +48,7 @@
               </v-alert>
             </v-card-text>
             <v-spacer />
-            <v-card-actions class="px-4 pb-3">
+            <v-card-actions class="px-4 pb-3 flex-wrap action-row">
               <v-btn color="primary" depressed @click="editDialog = true">
                 <v-icon left>
                   {{ $icons.mdiPencil }}
@@ -382,6 +382,13 @@ export default {
 <style lang="scss" scoped>
 .pre-line {
   white-space: pre-line;
+}
+
+// on narrow screens the three buttons wrap onto a second line instead of
+// overflowing the card and getting clipped
+.action-row {
+  row-gap: 4px;
+  column-gap: 4px;
 }
 
 .facts {
