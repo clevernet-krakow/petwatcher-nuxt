@@ -3,7 +3,7 @@
     <v-card-title class="d-flex align-center">
       Karta ratunkowa
       <v-spacer />
-      <v-btn icon color="grey" @click="$emit('close')">
+      <v-btn icon small color="grey" class="mr-n1" @click="$emit('close')">
         <v-icon>{{ $icons.mdiClose }}</v-icon>
       </v-btn>
     </v-card-title>
