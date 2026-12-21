@@ -388,7 +388,16 @@ export default {
 // overflowing the card and getting clipped
 .action-row {
   row-gap: 4px;
-  column-gap: 4px;
+  column-gap: 8px;
+
+  // Vuetify's own ".v-card__actions > .v-btn.v-btn + .v-btn { margin-left: 8px }"
+  // is meant for a single row - it also hits the first button of a wrapped
+  // line, pushing it in from the left edge instead of lining it up with the
+  // row above. The gap above already spaces the buttons; !important is needed
+  // because that selector's doubled ".v-btn.v-btn" outweighs ours otherwise.
+  ::v-deep .v-btn + .v-btn {
+    margin-left: 0 !important;
+  }
 }
 
 .facts {
