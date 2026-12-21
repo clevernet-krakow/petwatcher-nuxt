@@ -1,6 +1,12 @@
 <template>
   <v-card>
-    <v-card-title>Karta ratunkowa</v-card-title>
+    <v-card-title class="d-flex align-center">
+      Karta ratunkowa
+      <v-spacer />
+      <v-btn icon color="grey" @click="$emit('close')">
+        <v-icon>{{ $icons.mdiClose }}</v-icon>
+      </v-btn>
+    </v-card-title>
     <v-card-text>
       <p class="text-body-2">
         Publiczna strona (bez logowania) do zeskanowania z kodu QR na obroży. Widzi ją każdy,
@@ -44,9 +50,6 @@
           {{ $icons.mdiPrinter }}
         </v-icon>
         Drukuj zawieszkę
-      </v-btn>
-      <v-btn text @click="$emit('close')">
-        Zamknij
       </v-btn>
     </v-card-actions>
   </v-card>
