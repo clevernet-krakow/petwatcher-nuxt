@@ -99,6 +99,13 @@
           label="Alergie i nietolerancje"
           placeholder="np. kurczak, penicylina"
         />
+        <v-text-field
+          v-model="form.contactPhone"
+          :rules="[phoneRule]"
+          label="Telefon kontaktowy (karta ratunkowa)"
+          hint="Widoczny po zeskanowaniu kodu QR/NFC z obroży, gdyby zwierzak się zgubił"
+          persistent-hint
+        />
         <v-textarea
           v-model="form.petinfo"
           label="Informacje"
@@ -184,6 +191,7 @@ export default {
         petbreed: '',
         petinfo: '',
         allergies: '',
+        contactPhone: '',
         gpsDeviceId: '',
         birthdate: '',
         sex: null,
@@ -239,6 +247,9 @@ export default {
     },
     gpsRule (v) {
       return !v || /^[A-Za-z0-9_-]{3,40}$/.test(v.replace(/\s/g, '')) || 'Same litery, cyfry, - i _ (3–40 znaków)'
+    },
+    phoneRule (v) {
+      return !v || /^[+0-9 ()-]{3,30}$/.test(v) || 'Nieprawidłowy numer telefonu'
     },
     weightRule (v) {
       return v === '' || v === null || (Number(v) > 0 && Number(v) <= 500) || 'Podaj wagę od 0 do 500 kg'

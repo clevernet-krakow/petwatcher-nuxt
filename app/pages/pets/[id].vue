@@ -61,6 +61,12 @@
                 </v-icon>
                 Karta zdrowia
               </v-btn>
+              <v-btn color="primary" variant="text" @click="rescueDialog = true">
+                <v-icon start>
+                  {{ $icons.mdiQrcode }}
+                </v-icon>
+                Karta ratunkowa
+              </v-btn>
             </v-card-actions>
           </v-col>
         </v-row>
@@ -219,6 +225,18 @@
         @cancel="editDialog = false; formError = ''"
       />
     </v-dialog>
+
+    <v-dialog v-model="rescueDialog" max-width="420">
+      <RescueCardDialog
+        v-if="rescueDialog && pet"
+        :pet-id="petId"
+        :pet-name="pet.petname"
+        :share-token="pet.shareToken"
+        :status="pet.status"
+        @status-changed="pet.status = $event"
+        @close="rescueDialog = false"
+      />
+    </v-dialog>
   </div>
 </template>
 
@@ -250,6 +268,7 @@ export default {
       hasDosesToday: false,
       loading: true,
       editDialog: false,
+      rescueDialog: false,
       savingPet: false,
       formError: ''
     }

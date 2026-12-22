@@ -24,6 +24,10 @@ app.get('/health', async (req, res) => {
 const auth = require('./routes/auth')
 app.use('/auth', auth)
 
+// public rescue card (pet.shareToken) - no login, reachable by anyone who scans the QR/NFC tag
+const publicRoutes = require('./routes/public')
+app.use('/public', publicRoutes)
+
 // everything below requires a logged-in user
 app.use(requireAuth)
 

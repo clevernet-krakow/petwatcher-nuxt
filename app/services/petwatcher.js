@@ -65,7 +65,13 @@ export default $fetch => ({
     // image: data URL = new photo, null = remove, undefined = keep
     create: (pet, image) => $fetch('/api/pets', { method: 'POST', body: { pet, image } }),
     update: (id, pet, image) => $fetch(`/api/pets/${id}`, { method: 'POST', body: { pet, image } }),
-    remove: id => $fetch(`/api/pets/${id}`, { method: 'DELETE' })
+    remove: id => $fetch(`/api/pets/${id}`, { method: 'DELETE' }),
+    // rescue-card status: 'normal' (default) or 'missing' - unlocks medical details on the public card
+    setStatus: (id, status) => $fetch(`/api/pets/${id}/status`, { method: 'POST', body: { status } })
+  },
+  // public rescue card (pet.shareToken) - no login required, used by the /pet/:shareToken page
+  rescueCard: {
+    get: shareToken => $fetch(`/api/public/pets/${shareToken}`)
   },
   notes: {
     list: petid => $fetch('/api/notes', { query: { petid } }),
