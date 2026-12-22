@@ -302,8 +302,56 @@ odgałęziona wcześniej, 02fa274). Przenoszenie podzielone na kategorie, jedna 
   i `npm run build` przechodzą czysto (pod Node 22 – trzeba `nvm use 22`, ta maszyna ma `node`
   domyślnie na 14).
 
+- **Publiczna karta ratunkowa (QR/NFC) – zrobione (2026-12-22):** `4b58e7c` plus trzy poprawki
+  mobilnego CSS na `RescueCardDialog` z tej samej sesji na `master` (`8020d4c`, `5b5f3b4`,
+  `3777529`) przeniesione jako jeden commit – liczył się tylko stan końcowy.
+  - `api/routes/pets.js`: `shareToken` (nieodgadywalny, `crypto.randomBytes(15).toString('base64url')`)
+    i `status` (`normal`/`missing`) generowane przy tworzeniu, uzupełniane przy pierwszym odczycie
+    starszych zwierzaków (backfill), przenoszone przy edycji; nowe pole `contactPhone`; `POST
+    /:id/status` do przełączania trybu. Backfill dostosowany do tej gałęzi: `GET /:id` tutaj
+    korzysta z agregacji `findPets` (nie z prostego `findOne` jak na `master`), więc sprawdzenie
+    i `$set` brakującego `shareToken` wykonane na `pet.pet` z wyniku agregacji.
+  - `api/routes/public.js` (nowy) – `GET /api/public/pets/:token` i `.../image`: publiczny
+    endpoint bez logowania, zwraca tylko wybrane pola (więcej po przełączeniu na „zgubiony” – w
+    tym leki i dane weterynarza), własny rate limit per IP. `api/medications-shared.js` (nowy) –
+    kopia `toIsoDate`/`medicationStatus` dla CommonJS (nie może importować `utils/medications.js`,
+    ES-modułowego i front-endowego).
+  - `app/components/RescueCardDialog.vue` (nowy, na stronie zwierzaka): przełącznik statusu, link
+    i QR. Port na Vuetify 3/Vue 3: `v-switch`/`v-text-field` `:input-value`/`@change` →
+    `:model-value`/`@update:model-value` (jak `v-chip-group` w `account.vue` z etapu 5),
+    `append-icon`+`@click:append` (pole tylko do odczytu) → `append-inner-icon`+`@click:append-inner`,
+    `outlined dense` → `variant="outlined" density="compact"`, `::v-deep` → `:deep()`, przyciski
+    akcji `text` → `variant="text"`, `left small` → `start size="small"`. Finalny stan z `master`
+    (po 3 poprawkach CSS): bez `v-spacer`+„Zamknij” w akcjach (zastąpione krzyżykiem przy
+    tytule), `flex-wrap` + `:deep(.v-btn + .v-btn) { margin-left: 0 !important }`, żeby przyciski
+    nie rozjeżdżały się po zawinięciu na telefonie.
+  - `app/pages/pet/[shareToken]/index.vue` i `.../tag.vue` (nowe, routing Nuxt 4 w nawiasach
+    zamiast `pages/pet/_shareToken/` z `master`) – publiczna karta i drukowana zawieszka z QR.
+    Strony bez `middleware` (projekt nie ma globalnego middleware – strona jest publiczna przez
+    sam brak wpisu), `head()`/`layout: 'print'` → `definePageMeta`/`setup () { useHead(...) }` z
+    tytułem aktualizowanym po wczytaniu karty (jak strona zwierzaka z etapu 3). Klasy koloru tła
+    (`error white--text`/`primary white--text` w nagłówku karty) → `bg-error text-white`/
+    `bg-primary text-white` – pierwszy taki przypadek w migracji (wcześniej tylko `text-*`, nigdy
+    `bg-*`, bo nic nie miało koloru tła przez klasę zamiast przez prop komponentu).
+  - `app/components/PetForm.vue`: nowe pole `contactPhone` (telefon na kartę ratunkową) + reguła
+    walidacji, tym samym wzorcem co pole GPS (`gpsRule`).
+  - `app/plugins/icons.js`: `mdiAlertDecagram`, `mdiContentCopy`, `mdiQrcode`.
+  - `qrcode` dodany do zależności (`npm install` pod Node 22 – trzeba `nvm use 22`, ta maszyna ma
+    `node` domyślnie na 14).
+  - Testy: `tests/e2e/rescue-card.spec.js` (nowy) – link+QR w oknie dialogowym, publiczna karta w
+    trybie normalnym (bez sekcji medycznej) i „zgubiony” (alergie/leki/chip widoczne), zawieszka do
+    druku. Pełny zestaw (`stage1`–`stage5` + ten) – **15/15 zielone** na `npm run dev:fake --
+    port 3002`. `npm run lint` i `npm run build` przechodzą czysto (te same pre-istniejące
+    ostrzeżenia `eslint-disable`, teraz też w `api/routes/pets.js` – 2 zamiast 1, bo plik urósł o
+    nowy kod; nie dotyczą tej funkcji).
+  - Uwagi dla kolejnych sesji:
+    - Weryfikacja wyłącznie na throwaway bazie (`dev-fake-db.js`) – backfill `shareToken` dla
+      istniejących zwierzaków z `.data/mongo` (port 3001) nastąpi automatycznie przy pierwszym
+      wejściu na ich stronę po scaleniu, nic ręcznego nie trzeba robić.
+    - Rate limit w `api/routes/public.js` jest w pamięci procesu (`Map`) – wystarczające dla
+      jednego procesu Node (obecny model wdrożenia na Render), ale zresetuje się przy restarcie i
+      nie dzieli się między instancjami, gdyby kiedyś doszło do skalowania poziomego.
+
 - **Nowe funkcje – do zrobienia, osobne sesje:**
-  - Publiczna karta ratunkowa (QR/NFC) – `4b58e7c` (duży zakres: nowy endpoint publiczny bez auth,
-    `RescueCardDialog.vue`, QR, strona `pet/[shareToken]`).
   - E-mail transakcyjny (Brevo SMTP): reset hasła + powitalny – `3267eac` (dodaje `crypto` i
     `nodemailer` do `api/`, nowe strony resetu hasła).
