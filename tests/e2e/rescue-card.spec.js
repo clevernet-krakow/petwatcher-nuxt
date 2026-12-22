@@ -17,6 +17,9 @@ async function openFirstPet (page) {
 }
 
 test('karta ratunkowa: link + QR na stronie zwierzaka, tryb "Zgubiony" odsłania dane medyczne na publicznej karcie', async ({ page }) => {
+  // heavier than the other smoke tests (opens 3 extra pages) - the default 15s budget
+  // (playwright.config.js) can run out under parallel workers before the cleanup "finally" runs
+  test.setTimeout(30000)
   await login(page)
   await openFirstPet(page)
 
@@ -28,33 +31,38 @@ test('karta ratunkowa: link + QR na stronie zwierzaka, tryb "Zgubiony" odsłania
   await expect(page.locator('img[alt="Kod QR"]')).toBeVisible()
 
   // normal mode: public card shows only basic facts, no medical section
+  // (new page = a fresh SPA load, slower under parallel workers - same generous
+  // timeout as stage3's own cross-view checks)
   const publicPage = await page.context().newPage()
   await publicPage.goto(shareUrl)
-  await expect(publicPage.getByText('Karta zwierzaka')).toBeVisible()
+  await expect(publicPage.getByText('Karta zwierzaka')).toBeVisible({ timeout: 10000 })
   await expect(publicPage.getByText('ZAGINĄŁ')).not.toBeVisible()
   await expect(publicPage.getByText('Ważne informacje medyczne')).not.toBeVisible()
   await publicPage.close()
 
-  // switch to "missing" - unlocks allergies/medications/chip/vet
+  // switch to "missing" - unlocks allergies/medications/chip/vet. try/finally so a failed
+  // assertion below still switches it back off - otherwise it would stay "missing" for anna's
+  // pet (shared seed data) and break this same test's next run.
   await page.getByLabel(/Zwierzak zaginął/).click()
   await expect(page.getByText('Tryb "Zgubiony" włączony')).toBeVisible()
+  try {
+    const missingPage = await page.context().newPage()
+    await missingPage.goto(shareUrl)
+    await expect(missingPage.getByText('ZAGINĄŁ')).toBeVisible({ timeout: 10000 })
+    await expect(missingPage.getByText('Ważne informacje medyczne')).toBeVisible()
+    await expect(missingPage.getByText('Numer chipa:')).toBeVisible()
+    await missingPage.close()
 
-  const missingPage = await page.context().newPage()
-  await missingPage.goto(shareUrl)
-  await expect(missingPage.getByText('ZAGINĄŁ')).toBeVisible()
-  await expect(missingPage.getByText('Ważne informacje medyczne')).toBeVisible()
-  await expect(missingPage.getByText('Numer chipa:')).toBeVisible()
-  await missingPage.close()
-
-  // printable tag page - QR + pet name, reachable from the dialog
-  const [tagPage] = await Promise.all([
-    page.context().waitForEvent('page'),
-    page.getByRole('link', { name: 'Drukuj zawieszkę' }).click()
-  ])
-  await expect(tagPage.locator('img[alt="Kod QR"]')).toBeVisible()
-  await tagPage.close()
-
-  // switch back off, so the test is re-runnable
-  await page.getByLabel(/Zwierzak zaginął/).click()
-  await expect(page.getByText('Tryb "Zgubiony" wyłączony')).toBeVisible()
+    // printable tag page - QR + pet name, reachable from the dialog
+    const [tagPage] = await Promise.all([
+      page.context().waitForEvent('page'),
+      page.getByRole('link', { name: 'Drukuj zawieszkę' }).click()
+    ])
+    await expect(tagPage.locator('img[alt="Kod QR"]')).toBeVisible()
+    await tagPage.close()
+  } finally {
+    // switch back off, so the test is re-runnable
+    await page.getByLabel(/Zwierzak zaginął/).click()
+    await expect(page.getByText('Tryb "Zgubiony" wyłączony')).toBeVisible()
+  }
 })

@@ -4,7 +4,9 @@ export default $fetch => ({
     login: (login, password) => $fetch('/api/auth/login', { method: 'POST', body: { login, password } }),
     register: user => $fetch('/api/auth/register', { method: 'POST', body: user }),
     logout: () => $fetch('/api/auth/logout', { method: 'POST' }),
-    me: () => $fetch('/api/auth/me')
+    me: () => $fetch('/api/auth/me'),
+    forgotPassword: login => $fetch('/api/auth/forgot-password', { method: 'POST', body: { login } }),
+    resetPassword: (token, password) => $fetch('/api/auth/reset-password', { method: 'POST', body: { token, password } })
   },
   treatments: {
     list: petid => $fetch('/api/treatments', { query: { petid } }),

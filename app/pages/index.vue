@@ -44,6 +44,11 @@
         </v-card-text>
       </v-card>
       <p class="text-center mt-4">
+        <NuxtLink to="/forgot-password">
+          Zapomniałeś hasła?
+        </NuxtLink>
+      </p>
+      <p class="text-center mt-2">
         Nie masz konta?
         <NuxtLink to="/register">
           Zarejestruj się
