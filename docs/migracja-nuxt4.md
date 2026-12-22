@@ -403,10 +403,12 @@ prawdziwym Traccarem, i zgoda użytkownika na scalenie do `master` / `git push`.
     współdzielonego zwierzaka z danych startowych w trybie „zgubiony” i psuło kolejne uruchomienie
     tego samego testu.
   - Uwagi dla kolejnych sesji / dla użytkownika:
-    - Żeby wysyłka faktycznie działała (lokalnie albo na Render), trzeba samodzielnie dopisać
-      `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS` (i opcjonalnie `MAIL_FROM`/
-      `MAIL_FROM_NAME`/`APP_URL`) do `.env` (lokalnie) albo w panelu Render – ten plik i
-      `.env.example` nie zostały tu ruszone (dane uwierzytelniające SMTP to sekret).
+    - `.env` lokalnie ma już skonfigurowane `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`/
+      `MAIL_FROM`/`MAIL_FROM_NAME`/`APP_URL` (zrobione przez użytkownika, 2026-12-22) – wysyłka
+      maili (reset hasła, powitalny) powinna więc faktycznie działać na `npm run dev:local`, nie
+      tylko się logować jak na `dev:fake` podczas weryfikacji wyżej. Na Render te same klucze
+      trzeba ustawić osobno w panelu (sekcja „Environment”) – `render.yaml` ma je tylko jako
+      `sync: false` placeholdery, bez wartości.
     - Pełny zestaw testów (`stage1`–`stage5` + `rescue-card` + `password-reset`, **18/18
       zielone**) wymaga uruchomienia z osobna po każdym nieudanym przebiegu, jeśli test
       pozostawił współdzieloną danę testową (np. `anna`) w zmienionym stanie – dev:fake trzeba
