@@ -99,6 +99,6 @@ export default {
 <style lang="scss" scoped>
 .logo {
   max-width: 100%;
-  max-height: 240px;
+  border-radius: 16px;
 }
 </style>
