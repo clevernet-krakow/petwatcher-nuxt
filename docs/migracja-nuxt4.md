@@ -264,7 +264,13 @@ Etapy 3 i 4 są największe. Każdy etap powinien zmieścić się w jednym oknie
 ## 8. Synchronizacja z `master` (po etapie 6)
 
 Po zakończeniu etapu 6 na `master` powstało 16 commitów, których na `nuxt4` jeszcze nie było (gałąź
-odgałęziona wcześniej, 02fa274). Przenoszenie podzielone na kategorie, jedna sesja na kategorię:
+odgałęziona wcześniej, 02fa274). Przenoszenie podzielone na kategorie, jedna sesja na kategorię.
+
+**Synchronizacja zakończona (2026-12-22)** – wszystkie cztery kategorie poniżej zrobione. `nuxt4`
+ma teraz pełną treść tamtych 16 commitów z `master` (w migracyjnej, Nuxt 4/Vuetify 3 formie), plus
+własne poprawki i testy z etapów 1–6. Pozostaje to, co z sekcji 6 (kryteria gotowości) i uwag etapu
+6 jeszcze nie zrobione: ręczne porównanie wyglądu ze zrzutami „przed”, ręczna weryfikacja GPS z
+prawdziwym Traccarem, i zgoda użytkownika na scalenie do `master` / `git push`.
 
 - **Poprawki/bugfixy – zrobione (2026-12-21):**
   - Avatar: karta „Avatar” zawijała się na dwie linie zamiast jednego wiersza (`account.vue`, port
@@ -352,6 +358,57 @@ odgałęziona wcześniej, 02fa274). Przenoszenie podzielone na kategorie, jedna 
       jednego procesu Node (obecny model wdrożenia na Render), ale zresetuje się przy restarcie i
       nie dzieli się między instancjami, gdyby kiedyś doszło do skalowania poziomego.
 
-- **Nowe funkcje – do zrobienia, osobne sesje:**
-  - E-mail transakcyjny (Brevo SMTP): reset hasła + powitalny – `3267eac` (dodaje `crypto` i
-    `nodemailer` do `api/`, nowe strony resetu hasła).
+- **E-mail transakcyjny (Brevo SMTP): reset hasła + powitalny – zrobione (2026-12-22):** `3267eac`
+  przeniesiony – logika w `api/` bez zmian (CommonJS, Vue/Vuetify tego nie dotyczy), dwie nowe
+  strony dostosowane do konwencji z etapów 1–6.
+  - `api/mailer.js` (nowy) – `nodemailer` nad SMTP, transporter budowany leniwie (dopiero przy
+    wysyłce), więc aplikacja startuje normalnie bez skonfigurowanego SMTP – wysyłka wtedy po
+    prostu nie udaje się i jest logowana, nie wywala żądania.
+  - `api/users.js`: `hashToken`/`createResetToken`/`isResetTokenValid` – token w linku z maila
+    jest surowy, w bazie trzyma się tylko jego hash (SHA-256) + czas wygaśnięcia (1h).
+  - `api/routes/auth.js`: mail powitalny po `POST /register` (best-effort, błąd wysyłki tylko
+    logowany – rejestracja i tak się udaje); `POST /forgot-password` (ta sama odpowiedź
+    niezależnie od tego, czy konto istnieje – nie da się tą drogą sprawdzić, czyj login/e-mail
+    jest zarejestrowany) i `POST /reset-password` (token jednorazowy, zużywany przy użyciu;
+    zmiana hasła ustawia `passwordChangedAt` – **ten mechanizm już istniał na tej gałęzi** przy
+    zmianie hasła w `account.vue`, więc reset od razu unieważnia też stare sesje, bez dodatkowej
+    pracy w `api/auth.js`).
+  - `app/pages/forgot-password.vue`, `app/pages/reset-password.vue` (nowe) – prosty wzorzec
+    `v-model="form"` (boolean) + `:disabled="!form"`, jak strona logowania, a nie wzorzec
+    `ref="form"` + `await this.$refs.form.validate()` ze strony rejestracji (tu nie jest
+    potrzebny, bo nie ma współzależnych pól jak "hasło"/"powtórz hasło"). Reszta jak w innych
+    stronach bez auth (`index`/`register`): `definePageMeta`/`setup () { useHead(...) }`,
+    `density="compact"` zamiast `dense`, `append-inner-icon`/`@click:append-inner` zamiast
+    `append-icon`/`@click:append` dla przełącznika widoczności hasła (ten sam wzorzec co już
+    istniejący na stronie logowania), `errorMessage()` zamiast ręcznego czytania
+    `e.response.data.error`.
+  - `render.yaml`: dodane klucze `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`/`MAIL_FROM`/
+    `MAIL_FROM_NAME`/`APP_URL` jako `sync: false` (same wartości – sekrety – ustawia się w panelu
+    Render, nie w tym pliku ani w `.env`/`.env.example`).
+  - Weryfikacja: ręcznie end-to-end na `dev:fake` (SMTP tam nieskonfigurowany, więc `sendMail`
+    nie udaje się i jest tylko logowane – tak samo zachowałoby się przy błędnej prawdziwej
+    konfiguracji, więc to nie przeszkadzało w sprawdzeniu reszty): `forgot-password` dla
+    istniejącego i nieistniejącego loginu daje tę samą odpowiedź; token zbudowany ręcznie tym
+    samym mechanizmem co `createResetToken()` (wstrzyknięty bezpośrednio do throwaway bazy, bo
+    prawdziwy token inaczej nie wychodzi poza maila) dał się zużyć dokładnie raz; stare hasło
+    przestało działać, nowe zadziałało; **sesja (ciasteczko) sprzed resetu też przestała działać**
+    – potwierdza, że `passwordChangedAt` faktycznie chroni przed używaniem starych sesji po
+    resecie. `tests/e2e/password-reset.spec.js` (nowy) pokrywa to, co da się przetestować bez
+    surowego tokenu (sam komunikat, strona bez tokenu, błędy API) – reszta zweryfikowana
+    ręcznie, jak wyżej, bo surowy token normalnie nigdy nie opuszcza serwera poza treścią maila.
+  - Przy okazji poprawiony `tests/e2e/rescue-card.spec.js` (z poprzedniej sesji): dodany
+    `test.setTimeout(30000)` i `try/finally` wokół przełącznika „zgubiony” – pod 4 równoległymi
+    workerami na tej maszynie domyślny budżet 15 s (`playwright.config.js`) potrafił się
+    skończyć, zanim zdążył się wykonać przełącznik z powrotem na „normal”, co zostawiało
+    współdzielonego zwierzaka z danych startowych w trybie „zgubiony” i psuło kolejne uruchomienie
+    tego samego testu.
+  - Uwagi dla kolejnych sesji / dla użytkownika:
+    - Żeby wysyłka faktycznie działała (lokalnie albo na Render), trzeba samodzielnie dopisać
+      `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS` (i opcjonalnie `MAIL_FROM`/
+      `MAIL_FROM_NAME`/`APP_URL`) do `.env` (lokalnie) albo w panelu Render – ten plik i
+      `.env.example` nie zostały tu ruszone (dane uwierzytelniające SMTP to sekret).
+    - Pełny zestaw testów (`stage1`–`stage5` + `rescue-card` + `password-reset`, **18/18
+      zielone**) wymaga uruchomienia z osobna po każdym nieudanym przebiegu, jeśli test
+      pozostawił współdzieloną danę testową (np. `anna`) w zmienionym stanie – dev:fake trzeba
+      wtedy zrestartować dla świeżego seeda, zanim ponowi się przebieg. `npm run lint` i
+      `npm run build` przechodzą czysto.
