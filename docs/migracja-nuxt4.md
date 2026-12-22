@@ -293,10 +293,17 @@ odgałęziona wcześniej, 02fa274). Przenoszenie podzielone na kategorie, jedna 
   nie dotyczy – ten plik na `nuxt4` jeszcze nie importuje `crypto` (doda go dopiero funkcja e-mail
   poniżej).
 
+- **Wymiana grafiki powitalnej – zrobione (2026-12-22):** `407c284`, `781d9be`, `54e5e1c`
+  (SVG → grafika użytkownika → naturalny rozmiar) przeniesione jako jeden commit – tylko stan
+  końcowy był istotny: `app/assets/logo.jpg` nadpisany finalną ilustracją z `master`, `.logo` w
+  `app/pages/index.vue` straciło `max-height: 240px` na rzecz `border-radius: 16px` (jak w
+  `master`), żeby obraz skalował się naturalnie z szerokością kolumny. Pośredni `logo.svg`
+  (nieużywany na `master`) pominięty – nie ma go i nie jest potrzebny na tej gałęzi. `npm run lint`
+  i `npm run build` przechodzą czysto (pod Node 22 – trzeba `nvm use 22`, ta maszyna ma `node`
+  domyślnie na 14).
+
 - **Nowe funkcje – do zrobienia, osobne sesje:**
   - Publiczna karta ratunkowa (QR/NFC) – `4b58e7c` (duży zakres: nowy endpoint publiczny bez auth,
     `RescueCardDialog.vue`, QR, strona `pet/[shareToken]`).
   - E-mail transakcyjny (Brevo SMTP): reset hasła + powitalny – `3267eac` (dodaje `crypto` i
     `nodemailer` do `api/`, nowe strony resetu hasła).
-  - Wymiana grafiki powitalnej – `407c284`, `781d9be`, `54e5e1c` (SVG → grafika użytkownika →
-    naturalny rozmiar; prawdopodobnie tylko zasób + jedna strona, najprostsza z trzech kategorii).
