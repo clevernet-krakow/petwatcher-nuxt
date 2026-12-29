@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: petwatcher-nuxt
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: node .output/server/index.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      # transactional e-mail (password reset, welcome mail) - api/mailer.js over Brevo SMTP;
+      # without these the app still runs fine, sending just fails and is logged (not fatal)
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_FROM_NAME
+        sync: false
+      # base URL used to build the reset-password link in the e-mail; falls back to the
+      # request's own host if unset, but Render sits behind a proxy so this is safer
+      - key: APP_URL
+        sync: false

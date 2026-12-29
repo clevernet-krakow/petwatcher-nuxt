@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, nuxt4]
   pull_request:
-    branches: [master]
+    branches: [master, nuxt4]
 
 jobs:
   lint-and-build:
@@ -14,10 +14,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '16.20.2'
+          node-version: '22.24.0'
           cache: 'npm'
 
       - run: npm ci
+
+      - run: npx nuxi prepare
 
       - run: npm run lint
 

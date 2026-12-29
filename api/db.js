@@ -67,4 +67,4 @@ async function getCollection (name) {
   return client.db(dbName).collection(name)
 }
 
-module.exports = { getCollection }
+module.exports = { getClient, getCollection }

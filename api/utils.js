@@ -26,4 +26,14 @@ function pickStrings (source, keys) {
   return result
 }
 
-module.exports = { asyncHandler, parseId, pickStrings }
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+
+// Escapes text before it's inserted into an HTML e-mail/page as plain content -
+// prevents tags, attributes or scripts hidden in user input from being interpreted.
+const escapeHtml = str => String(str).replace(/[&<>"']/g, c => HTML_ESCAPES[c])
+
+// Strips characters with no legitimate use in a short user-submitted message
+// (null bytes, other C0/C1 control codes) while keeping normal newlines/tabs.
+const stripControlChars = str => str.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '') // eslint-disable-line no-control-regex
+
+module.exports = { asyncHandler, parseId, pickStrings, escapeHtml, stripControlChars }
