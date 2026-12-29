@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Node · Vue · Nuxt — Teoria działania</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    color: #1f2937;
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0;
+  }
+  .cover {
+    height: 240mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: 60mm;
+  }
+  .cover h1 {
+    font-size: 42px;
+    color: #1e2555;
+    margin: 0 0 14px 0;
+  }
+  .cover p.sub {
+    font-size: 17px;
+    color: #4b5563;
+    max-width: 420px;
+    margin: 0 0 24px 0;
+  }
+  .cover .tag {
+    border-left: 4px solid #4f46e5;
+    padding-left: 12px;
+    color: #9ca3af;
+    font-size: 13px;
+  }
+  .page-break { page-break-before: always; }
+  h2 {
+    font-size: 22px;
+    color: #1e2555;
+    border-bottom: 2px solid #4338ca;
+    padding-bottom: 8px;
+    margin-top: 0;
+  }
+  h3 {
+    font-size: 16px;
+    color: #1e2555;
+    margin-top: 26px;
+  }
+  .toc h2 { border: none; }
+  .toc ol { padding-left: 22px; }
+  .toc li { margin-bottom: 8px; font-size: 14px; }
+  code {
+    background: #111827;
+    color: #e5e7eb;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 12.5px;
+  }
+  pre {
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  pre code { background: none; color: #111827; padding: 0; }
+  .callout {
+    border-left: 4px solid #4f46e5;
+    background: #eef2ff;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 13.5px;
+  }
+  .callout b.label { color: #4338ca; }
+  .callout.warn {
+    border-left-color: #6b7280;
+    background: #f3f4f6;
+  }
+  .callout.warn b.label { color: #374151; }
+  .callout.why {
+    border-left-color: #7c3aed;
+    background: #f5f3ff;
+  }
+  .callout.why b.label { color: #6d28d9; }
+  .qbox {
+    border: 1px solid #fcd9a8;
+    background: #fff7ed;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 14px 0 0 0;
+    font-size: 13.5px;
+  }
+  .abox {
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 8px 0 18px 0;
+    font-size: 13.5px;
+  }
+  .qbox b, .abox b.ans { color: #15803d; }
+  .qbox b { color: #c2410c; }
+  figure {
+    margin: 18px 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fafafa;
+    padding: 18px;
+  }
+  figcaption {
+    text-align: center;
+    color: #6b7280;
+    font-size: 12px;
+    font-style: italic;
+    margin-top: 10px;
+  }
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .flow .arrow { font-size: 20px; color: #4b5563; }
+  .box {
+    border: 1.5px solid;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    text-align: center;
+    min-width: 120px;
+  }
+  .box b { display: block; font-size: 13px; margin-bottom: 4px; }
+  .box.blue { border-color: #93c5fd; background: #eff6ff; color: #1e40af; }
+  .box.green { border-color: #86efac; background: #f0fdf4; color: #15803d; }
+  .box.orange { border-color: #fdba74; background: #fff7ed; color: #c2410c; }
+  .box.pink { border-color: #f9a8d4; background: #fdf2f8; color: #be185d; }
+  .box.purple { border-color: #c4b5fd; background: #f5f3ff; color: #6d28d9; }
+  .box.red { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f4f6; }
+  .new-tag {
+    display: inline-block;
+    background: #4f46e5;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <h1>Node · Vue · Nuxt</h1>
+  <p class="sub">Teoria działania — jak naprawdę pracuje aplikacja, którą piszesz w Petwatcherze</p>
+  <div class="tag">Materiał do nauki własnej · część konspektu „Nauka Frontend” · wersja rozszerzona o mechanizmy Vue/Nuxt</div>
+</div>
+
+<!-- TOC -->
+<div class="page-break toc">
+<h2>Spis treści</h2>
+<ol>
+  <li>Node.js — jak działa jeden wątek, który obsługuje wielu użytkowników</li>
+  <li>Droga requestu w Petwatcherze — od kliknięcia do bazy danych i z powrotem</li>
+  <li>Vue — reaktywność: jak dane „same” aktualizują ekran</li>
+  <li><b>computed() i watch()/watchEffect() — reagowanie na zmiany danych</b><span class="new-tag">NOWE</span></li>
+  <li><b>Komunikacja między komponentami: props, emit, v-model</b><span class="new-tag">NOWE</span></li>
+  <li><b>v-for i klucz (key) — jak Vue rozpoznaje elementy listy</b><span class="new-tag">NOWE</span></li>
+  <li>Nuxt — trzy fazy życia aplikacji: pisanie, budowanie, działanie</li>
+  <li>SSR vs SPA — i dlaczego Petwatcher jest SPA <span class="new-tag">+ hydratacja</span></li>
+  <li>Uwierzytelnianie: JWT + httpOnly cookie</li>
+  <li>npm, node_modules i narzędzia budowania</li>
+  <li>Domknięcia, refy, composable'y i Promise <span class="new-tag">+ template refs</span></li>
+  <li>Pytania kontrolne</li>
+  <li>Odpowiedzi do pytań kontrolnych</li>
+  <li>JavaScript — składnia, którą zobaczysz wszędzie w kodzie Vue/Nuxt</li>
+  <li>Mechanika Nuxt: system plików, utils, composables, middleware, pluginy</li>
+  <li>Nuxt 2 vs Nuxt 3 vs Nuxt 4 — co naprawdę się zmienia <span class="new-tag">+ API Nuxt 3/4</span></li>
+  <li><b>Composition API — osobno, w jednym miejscu</b><span class="new-tag">NOWE</span></li>
+</ol>
+</div>
+
+<!-- 1. NODE.JS -->
+<div class="page-break">
+<h2>1. Node.js — jeden wątek, event loop, I/O bez blokowania</h2>
+<p>Node.js to silnik JavaScript (V8 — ten sam, co w Chrome) uruchomiony poza przeglądarką, plus zestaw API do pracy z systemem: siecią, plikami, procesami. Kluczowa różnica względem np. PHP czy Javy: <b>Node ma jeden główny wątek JavaScriptu</b>, a mimo to potrafi obsłużyć tysiące jednoczesnych połączeń.</p>
+<h3>Jak to możliwe?</h3>
+<p>Gdy kod robi coś „powolnego” — zapytanie do MongoDB, odczyt pliku, request HTTP — Node <b>nie czeka w miejscu</b>. Oddaje tę operację do systemu operacyjnego / biblioteki C++ (libuv) i od razu wraca do wykonywania kolejnego kodu w kolejce. Gdy operacja się skończy, jej wynik (callback albo rozwiązana Promise) trafia do kolejki zadań, a <b>event loop</b> odpala go, gdy tylko główny wątek jest wolny.</p>
+<figure>
+  <div class="flow">
+    <div class="box blue"><b>Call Stack</b>jeden wątek JS<br>handleRequest()<br>await db.find()</div>
+    <div class="arrow">→</div>
+    <div class="box orange"><b>libuv / system</b>wątki w tle, dysk,<br>sieć, MongoDB driver<br>robi powolną pracę<br>bez blokowania JS</div>
+    <div class="arrow">→</div>
+    <div class="box green"><b>Kolejka zadań</b>gotowe callbacki<br>i Promise czekają<br>na wolny Call Stack</div>
+  </div>
+  <figcaption>Rys. 1 — Event loop: główny wątek nigdy nie „czeka w miejscu” na wolne operacje I/O.<br>W tym czasie Call Stack jest wolny i może obsłużyć request innego użytkownika — dlatego jeden proces Node obsługuje wielu użytkowników naraz.</figcaption>
+</figure>
+<div class="callout">
+  <b class="label">Gdzie to widać w Petwatcherze:</b> każda funkcja obsługująca request w <code>api/routes/*</code> jest <code>async</code> i robi <code>await collection.find(...)</code> w <code>api/db.js</code>. Dzięki temu, gdy jeden użytkownik czeka na zapis wagi do MongoDB, Node może w tym samym czasie obsłużyć zapytanie innego użytkownika — żaden z nich nie blokuje drugiego.
+</div>
+<div class="callout warn">
+  <b class="label">Uwaga:</b> ten model jest świetny do operacji I/O (sieć, dysk, baza danych), ale <b>źle</b> nadaje się do ciężkich obliczeń CPU (np. przetwarzanie dużego obrazu w pętli) — to zablokowałoby jedyny wątek i zawiesiłoby wszystkich innych użytkowników na raz.
+</div>
+</div>
+
+<!-- 2. DROGA REQUESTU -->
+<div class="page-break">
+<h2>2. Droga requestu w Petwatcherze</h2>
+<p>Prześledźmy konkretny przypadek: użytkownik klika „Dodaj wagę” na stronie zwierzaka.</p>
+<figure>
+  <div class="flow">
+    <div class="box blue"><b>Przeglądarka</b>komponent Vue<br>axios.post('/api/weights')</div>
+    <div class="arrow">→</div>
+    <div class="box orange"><b>nuxt.config.js</b>serverMiddleware<br>→ api/index.js (Express)</div>
+  </div>
+  <div class="flow" style="margin-top:10px">
+    <div class="box pink"><b>api/routes/weights.js</b>sprawdza auth (JWT),<br>waliduje dane</div>
+    <div class="arrow">↓</div>
+  </div>
+  <div class="flow">
+    <div class="box green"><b>api/db.js</b>await collection<br>.insertOne(...)</div>
+    <div class="arrow">→</div>
+    <div class="box green"><b>MongoDB</b>.data/mongo</div>
+  </div>
+  <figcaption>Rys. 2 — Pełna droga requestu „Dodaj wagę” w Petwatcherze, tam i z powrotem. Odpowiedź JSON wraca tą samą drogą, a Vue reaktywnie dorysowuje nowy punkt na wykresie wagi.</figcaption>
+</figure>
+<p>Cały ten cykl — od kliknięcia do zaktualizowanego wykresu — dzieje się asynchronicznie. Żaden krok nie blokuje przeglądarki ani serwera: użytkownik mógłby w międzyczasie przełączyć zakładkę, a drugi użytkownik mógłby w tym samym momencie dodawać swoją wagę na innym zwierzaku — Node obsłuży oba requesty „na przemian”, nie jeden po drugim z czekaniem.</p>
+</div>
+
+<!-- 3. VUE REAKTYWNOSC -->
+<div class="page-break">
+<h2>3. Vue — reaktywność</h2>
+<p>Reaktywność to mechanizm, dzięki któremu zmiana danych <b>automatycznie</b> aktualizuje tylko te fragmenty ekranu, które od tych danych zależą — bez ręcznego przeliczania, co trzeba odświeżyć.</p>
+<h3>Jak to działa pod maską</h3>
+<p>Vue „opakowuje” Twoje dane (np. <code>data() { return { pets: [] } }</code>) tak, by wiedzieć, kiedy ktoś je czyta i kiedy ktoś je zmienia:</p>
+<ul>
+  <li><b>Vue 2</b> (to, czego dziś używasz w Petwatcherze) — przez <code>Object.defineProperty</code>, podmieniając gettery/settery każdego pola. Słaby punkt: nie widzi dodania <i>nowego</i> klucza do obiektu ani zmiany indeksu w tablicy bez specjalnych metod (stąd historyczne <code>Vue.set(...)</code>).</li>
+  <li><b>Vue 3</b> (cel migracji) — przez <code>Proxy</code>, który „owija” cały obiekt i łapie każdą operację (odczyt, zapis, usunięcie klucza) bez tych ograniczeń. Stąd <code>ref()</code> i <code>reactive()</code> w Composition API.</li>
+</ul>
+<figure>
+  <div class="flow">
+    <div class="box red"><b>Zmiana danych</b>weight.value = 4.2</div>
+    <div class="arrow">→</div>
+    <div class="box orange"><b>Reaktywny system</b>wie, kto „słuchał” tej wartości</div>
+    <div class="arrow">→</div>
+    <div class="box green"><b>Re-render</b>tylko zależnych fragmentów DOM</div>
+  </div>
+  <figcaption>Rys. 3 — Zmiana jednej wartości powoduje re-render tylko komponentu, który z niej korzysta (tu: WeightChart), nie całej strony.</figcaption>
+</figure>
+<div class="callout">
+  <b class="label">Gdzie to widać w Petwatcherze:</b> gdy dodajesz nową wagę, tylko komponent wykresu wagi się przerysowuje — zdjęcie zwierzaka (<code>PetPhoto</code>) czy lista notatek obok nie są dotykane, mimo że są na tej samej stronie.
+</div>
+</div>
+
+<!-- 4. NEW: COMPUTED / WATCH -->
+<div class="page-break">
+<h2>4. computed() i watch()/watchEffect() — reagowanie na zmiany danych <span class="new-tag">NOWE</span></h2>
+<p>Sama reaktywność (rozdział 3) mówi tylko: „ta wartość się zmieniła, przelicz to, co z niej korzysta”. Ale w praktyce potrzebujesz dwóch różnych rzeczy: <b>wartości wyliczonej z innych danych</b> (ile waży zwierzak w funcie na podstawie kilogramów) oraz <b>zareagowania na zmianę</b> czymś, co nie jest samym renderem (np. zapisaniem czegoś do localStorage, wysłaniem requestu). Do tego służą odpowiednio <code>computed()</code> i <code>watch()</code>/<code>watchEffect()</code>.</p>
+
+<h3>computed() — wartość wyliczona, która sama wie, kiedy się przeliczyć</h3>
+<p><code>computed()</code> tworzy reaktywną wartość pochodną, która przelicza się automatycznie, gdy zmieni się którakolwiek z danych, z których korzysta — i <b>cache'uje wynik</b>, dopóki nic się nie zmieni (w przeciwieństwie do zwykłej metody, która liczy się od nowa przy każdym wywołaniu, np. przy każdym renderze).</p>
+<pre><code>import { ref, computed } from 'vue'
+
+const weightKg = ref(4.2)
+
+// przelicza się tylko wtedy, gdy zmieni się weightKg.value
+const weightLbs = computed(() => (weightKg.value * 2.20462).toFixed(2))
+
+weightKg.value = 5.0   // dopiero teraz weightLbs przeliczy się ponownie
+</code></pre>
+<div class="callout">
+  <b class="label">Gdzie to widać w Petwatcherze:</b> gdyby na stronie zwierzaka liczyć np. „średnią wagę z ostatnich 30 dni” albo „ile dni minęło od ostatniej wizyty u weterynarza” na podstawie tablicy wpisów — to naturalny kandydat na <code>computed()</code>, a nie na metodę przeliczaną ręcznie przy każdym renderze listy.
+</div>
+
+<h3>watch() — reaguj na konkretną zmianę efektem ubocznym</h3>
+<p><code>watch()</code> nie zwraca nowej wartości do szablonu — zamiast tego <b>wykonuje kod</b> (efekt uboczny), gdy obserwowana wartość się zmieni. Jest jawny co do tego, czego słucha, i dostaje starą oraz nową wartość:</p>
+<pre><code>import { ref, watch } from 'vue'
+
+const petId = ref(route.params.id)
+
+watch(petId, (newId, oldId) => {
+  console.log(`Zmiana zwierzaka: ${oldId} → ${newId}`)
+  loadPetData(newId)   // np. nowy request do API
+})
+</code></pre>
+<h3>watchEffect() — automatyczne śledzenie zależności</h3>
+<p><code>watchEffect()</code> robi to samo co <code>watch()</code>, ale nie musisz mówić, czego ma słuchać — sam wykrywa, jakich reaktywnych wartości użyłeś w środku, i uruchamia się od razu oraz przy każdej ich zmianie:</p>
+<pre><code>watchEffect(() => {
+  // automatycznie śledzi i petId.value, i sortOrder.value
+  console.log(`Ładuję zwierzaka ${petId.value}, sort: ${sortOrder.value}`)
+})
+</code></pre>
+
+<h3>Kiedy co wybrać — szybka ściąga</h3>
+<table>
+  <tr><th>Potrzebujesz</th><th>Użyj</th><th>Dlaczego</th></tr>
+  <tr><td>Wartości do wyświetlenia w szablonie, wyliczonej z innych danych</td><td><code>computed()</code></td><td>Cache'owana, deklaratywna, czytelna w <code>{{ }}</code></td></tr>
+  <tr><td>Efektu ubocznego przy zmianie jednej, konkretnej wartości (request, log, zapis)</td><td><code>watch()</code></td><td>Jawnie widać, czego słucha, i masz starą/nową wartość</td></tr>
+  <tr><td>Efektu ubocznego zależnego od kilku wartości naraz, bez wymieniania ich ręcznie</td><td><code>watchEffect()</code></td><td>Sam wykrywa zależności, mniej kodu</td></tr>
+</table>
+<div class="callout warn">
+  <b class="label">Uwaga — częsty błąd początkujących:</b> nie używaj <code>watch()</code> tam, gdzie wystarczy <code>computed()</code>. Jeśli piszesz <code>watch(a, () => { b.value = oblicz(a.value) })</code>, to w 99% przypadków powinno być po prostu <code>const b = computed(() => oblicz(a.value))</code> — krócej, czytelniej i bez ryzyka, że zapomnisz obsłużyć jakiś przypadek brzegowy.
+</div>
+</div>
+
+<!-- 5. NEW: KOMUNIKACJA MIEDZY KOMPONENTAMI -->
+<div class="page-break">
+<h2>5. Komunikacja między komponentami: props, emit, v-model <span class="new-tag">NOWE</span></h2>
+<p>Dotychczasowe rozdziały pokazywały, co dzieje się <i>wewnątrz</i> jednego komponentu (reaktywność) albo między przeglądarką a serwerem (requesty). Ale aplikacja Vue to drzewo komponentów zagnieżdżonych jedne w drugich — i potrzebują one sposobu, żeby ze sobą „rozmawiać”. Zasada jest jedna, prosta i konsekwentna w całym Vue: <b>dane płyną w dół przez propsy, zdarzenia płyną w górę przez emit</b>.</p>
+
+<figure>
+  <div class="flow">
+    <div class="box blue"><b>PetPage (rodzic)</b>trzyma stan: pets = [...]</div>
+  </div>
+  <div class="flow" style="margin-top:4px">
+    <div class="arrow">↓ props (dane)</div>
+  </div>
+  <div class="flow">
+    <div class="box green"><b>PetCard (dziecko)</b>dostaje :pet="pet"<br>wyświetla, nie zmienia</div>
+  </div>
+  <div class="flow" style="margin-top:4px">
+    <div class="arrow">↑ emit (zdarzenie)</div>
+  </div>
+  <div class="flow">
+    <div class="box orange"><b>PetPage (rodzic)</b>łapie @delete="usunZwierzaka"<br>sam zmienia swój stan</div>
+  </div>
+  <figcaption>Rys. 4a — Jednokierunkowy przepływ danych: dziecko nigdy nie zmienia propsa bezpośrednio, tylko „prosi” rodzica o zmianę przez emit.</figcaption>
+</figure>
+
+<h3>Props — dane płynące w dół</h3>
+<pre><code>&lt;!-- PetPage.vue (rodzic) --&gt;
+&lt;PetCard :pet="pet" /&gt;
+
+&lt;!-- PetCard.vue (dziecko) --&gt;
+&lt;script setup&gt;
+defineProps({
+  pet: { type: Object, required: true }
+})
+&lt;/script&gt;
+&lt;template&gt;
+  &lt;h3&gt;{{ pet.name }}&lt;/h3&gt;
+&lt;/template&gt;
+</code></pre>
+<p>Props są <b>jednokierunkowe i tylko do odczytu</b> po stronie dziecka — dziecko dostaje kopię referencji, ale nie powinno samo nadpisywać <code>props.pet = ...</code>. To celowe ograniczenie: gdyby dowolny komponent w drzewie mógł zmieniać dane, których nie jest właścicielem, trudno byłoby znaleźć, kto i kiedy zmienił dany stan.</p>
+
+<h3>emit — zdarzenia płynące w górę</h3>
+<pre><code>&lt;!-- PetCard.vue (dziecko) --&gt;
+&lt;script setup&gt;
+const emit = defineEmits(['delete'])
+&lt;/script&gt;
+&lt;template&gt;
+  &lt;button @click="emit('delete', pet.id)"&gt;Usuń&lt;/button&gt;
+&lt;/template&gt;
+
+&lt;!-- PetPage.vue (rodzic) --&gt;
+&lt;PetCard :pet="pet" @delete="usunZwierzaka" /&gt;
+</code></pre>
+<p>Dziecko nie usuwa niczego samo — tylko „zgłasza” zdarzenie z informacją (<code>pet.id</code>). To rodzic, który jest właścicielem listy <code>pets</code>, decyduje co z tym zrobić i faktycznie zmienia swój stan.</p>
+
+<h3>v-model na własnym komponencie — props + emit opakowane w jedną dyrektywę</h3>
+<p><code>v-model</code> na formularzach (<code>&lt;input v-model="name"&gt;</code>) to w gruncie rzeczy skrót na <code>:value</code> + <code>@input</code>. Dokładnie ten sam mechanizm możesz zastosować do <b>własnego</b> komponentu, np. pola do edycji wagi:</p>
+<pre><code>&lt;!-- WeightInput.vue --&gt;
+&lt;script setup&gt;
+defineProps(['modelValue'])
+const emit = defineEmits(['update:modelValue'])
+&lt;/script&gt;
+&lt;template&gt;
+  &lt;input
+    :value="modelValue"
+    @input="emit('update:modelValue', $event.target.value)"
+  /&gt;
+&lt;/template&gt;
+
+&lt;!-- użycie: --&gt;
+&lt;WeightInput v-model="newWeight" /&gt;
+</code></pre>
+<p>Pod spodem to nic magicznego — <code>v-model="newWeight"</code> rozwija się do <code>:modelValue="newWeight" @update:modelValue="newWeight = $event"</code>. To ten sam wzorzec props-w-dół / emit-w-górę, tylko zapakowany w wygodniejszą składnię.</p>
+
+<h3>slots — przekazywanie fragmentu szablonu, nie tylko danych</h3>
+<p>Czasem rodzic chce przekazać dziecku nie dane, a <i>kawałek HTML-a</i> do wstawienia w środku — np. własną zawartość karty czy modala. Do tego służą sloty:</p>
+<pre><code>&lt;!-- Card.vue --&gt;
+&lt;template&gt;
+  &lt;div class="card"&gt;&lt;slot /&gt;&lt;/div&gt;
+&lt;/template&gt;
+
+&lt;!-- użycie --&gt;
+&lt;Card&gt;&lt;p&gt;To trafia do slota&lt;/p&gt;&lt;/Card&gt;
+</code></pre>
+<div class="callout">
+  <b class="label">Gdzie to widać w Petwatcherze:</b> każdy komponent z folderu <code>components/</code>, który dostaje dane zwierzaka i pokazuje przycisk akcji (np. <code>PetCard</code>, <code>WeightChart</code>), działa dokładnie wg tego wzorca — rodzic (strona z <code>pages/</code>) trzyma prawdziwy stan, dziecko tylko wyświetla i zgłasza zamiar zmiany.
+</div>
+</div>
+
+<!-- 6. NEW: V-FOR i KEY -->
+<div class="page-break">
+<h2>6. v-for i klucz (key) — jak Vue rozpoznaje elementy listy <span class="new-tag">NOWE</span></h2>
+<p>Rozdział 3 pokazał, że Vue przy zmianie danych przerysowuje tylko to, co trzeba — ale przy listach (<code>v-for</code>) pojawia się dodatkowe pytanie: skąd Vue wie, <i>który</i> element listy odpowiada któremu DOM-owemu węzłowi, gdy lista się zmienia (dodanie, usunięcie, zmiana kolejności)?</p>
+
+<h3>Bez klucza — Vue zgaduje po pozycji</h3>
+<p>Bez atrybutu <code>:key</code> (albo z <code>:key="index"</code>) Vue domyślnie dopasowuje elementy <b>po pozycji w tablicy</b>, nie po tożsamości obiektu. To działa, dopóki lista się tylko wydłuża na końcu — ale psuje się, gdy coś wstawiasz na początek albo usuwasz środkowy element.</p>
+
+<figure>
+  <div class="flow">
+    <div class="box red"><b>Lista: [Burek, Mruczek]</b>input#0 = "Burek"<br>input#1 = "Mruczek"</div>
+    <div class="arrow">→ usuń Burek →</div>
+    <div class="box orange"><b>Vue bez :key</b>dopasowuje po POZYCJI:<br>input#0 dostaje dane "Mruczek",<br>ale DOM input#0 wciąż ma<br>stary focus/wpisany tekst Burka!</div>
+  </div>
+  <figcaption>Rys. 5 — Bez :key Vue może "przykleić" stare dane wejściowe (np. zawartość pola formularza, scroll, focus) do złego elementu po usunięciu/przesunięciu pozycji w liście.</figcaption>
+</figure>
+
+<pre><code>&lt;!-- źle: index jako klucz nie rozwiązuje problemu przy usuwaniu/sortowaniu --&gt;
+&lt;li v-for="(pet, index) in pets" :key="index"&gt;{{ pet.name }}&lt;/li&gt;
+
+&lt;!-- dobrze: unikalny, stabilny identyfikator z samych danych --&gt;
+&lt;li v-for="pet in pets" :key="pet.id"&gt;{{ pet.name }}&lt;/li&gt;
+</code></pre>
+
+<h3>Z właściwym kluczem — Vue śledzi tożsamość, nie pozycję</h3>
+<p>Gdy każdy element ma unikalny, stabilny <code>:key</code> (najlepiej <code>id</code> z bazy danych, nie indeks tablicy), Vue wie dokładnie, który węzeł DOM odpowiada któremu obiektowi danych — niezależnie od tego, gdzie ten obiekt teraz jest w tablicy. Dzięki temu przy usunięciu środkowego elementu Vue usuwa <i>dokładnie ten</i> węzeł DOM, zamiast przesuwać zawartość wszystkich pozostałych.</p>
+
+<div class="callout">
+  <b class="label">Gdzie to widać w Petwatcherze:</b> lista zwierzaków na stronie głównej i lista wpisów wagi powinny używać <code>:key="pet._id"</code> / <code>:key="entry._id"</code> (MongoDB daje unikalne <code>_id</code> za darmo) — nigdy indeksu tablicy, bo po usunięciu zwierzaka ze środka listy indeksy wszystkich kolejnych elementów się przesuwają.
+</div>
+<div class="callout why">
+  <b class="label">Dlaczego to ważne na rozmowie rekrutacyjnej:</b> pytanie „po co jest <code>:key</code> w <code>v-for</code> i co się stanie bez niego” to jedno z najczęstszych pytań o Vue — bo dotyka samego serca algorytmu diffingu (porównywania starego i nowego drzewa wirtualnego DOM), nie tylko składni.
+</div>
+</div>
+
+<!-- 7. NUXT TRZY FAZY (was 4) -->
+<div class="page-break">
+<h2>7. Nuxt — trzy fazy życia aplikacji</h2>
+<p>Żeby nie mylić pojęć, warto rozdzielić w głowie trzy zupełnie różne momenty:</p>
+<table>
+  <tr><th>Faza</th><th>Co się dzieje</th><th>Narzędzie</th></tr>
+  <tr><td><b>1. Dev (pisanie)</b></td><td>Piszesz pliki <code>.vue</code> (template + script + style). Nuxt generuje routing na podstawie struktury folderu <code>pages/</code>.</td><td>Twój edytor</td></tr>
+  <tr><td><b>2. Build (budowanie)</b></td><td>Webpack/Vite kompiluje template do funkcji <code>render()</code>, łączy pliki w paczki (bundle), usuwa nieużywany kod (tree-shaking).</td><td><code>npm run build</code> → folder <code>.nuxt</code>/<code>dist</code></td></tr>
+  <tr><td><b>3. Runtime (działanie)</b></td><td>Przeglądarka pobiera paczkę JS, Vue „ożywia” DOM i zaczyna śledzić reaktywność (patrz rozdział 3).</td><td>Przeglądarka użytkownika</td></tr>
+</table>
+<figure>
+  <div class="flow">
+    <div class="box blue"><b>Dev</b>pliki .vue, pages/</div>
+    <div class="arrow">→</div>
+    <div class="box orange"><b>Build</b>kompilacja, bundling</div>
+    <div class="arrow">→</div>
+    <div class="box green"><b>Runtime</b>przeglądarka, reaktywność</div>
+  </div>
+  <figcaption>Rys. 6 — Trzy fazy: to, co piszesz, nie jest tym, co biegnie w przeglądarce.</figcaption>
+</figure>
+</div>
+
+<!-- 8. SSR vs SPA (was 5), EXPANDED with hydration -->
+<div class="page-break">
+<h2>8. SSR vs SPA — i dlaczego Petwatcher jest SPA</h2>
+<p>Nuxt może renderować stronę na dwa główne sposoby:</p>
+<ul>
+  <li><b>SSR (Server-Side Rendering)</b> — serwer od razu wysyła gotowy HTML z treścią. Dobre dla SEO (wyszukiwarki widzą pełną treść) i szybszego pierwszego wyświetlenia.</li>
+  <li><b>SPA (Single Page Application)</b> — serwer wysyła niemal pusty HTML + paczkę JS. Dopiero JS w przeglądarce buduje całą stronę.</li>
+</ul>
+<figure>
+  <div class="flow">
+    <div class="box blue"><b>SSR</b>Request → serwer</div>
+    <div class="arrow">→</div>
+    <div class="box green"><b>Gotowy HTML od razu</b></div>
+    <div class="arrow">→</div>
+    <div class="box orange"><b>JS „dołącza się”<br>(hydratacja)</b></div>
+  </div>
+  <div class="flow" style="margin-top:10px">
+    <div class="box blue"><b>SPA (Petwatcher: ssr:false)</b>Request → serwer</div>
+    <div class="arrow">→</div>
+    <div class="box red"><b>Prawie pusty HTML<br>+ paczka JS</b></div>
+    <div class="arrow">→</div>
+    <div class="box green"><b>JS w przeglądarce<br>buduje całą stronę</b></div>
+  </div>
+  <figcaption>Rys. 7 — SSR renderuje na serwerze i „dołącza” JS; SPA wysyła pustą stronę i buduje wszystko w przeglądarce.</figcaption>
+</figure>
+<div class="callout">
+  <b class="label">Dlaczego Petwatcher ma <code>ssr: false</code>:</b> prawdziwa autoryzacja opiera się na httpOnly cookie z JWT (rozdział 9) — serwer renderujący stronę <i>mógłby</i> je odczytać, ale wymagałoby to dodatkowej pracy (ręczne parsowanie cookie z requestu i przekazanie danych zalogowanego użytkownika do kontekstu renderowania), a nikt tego nie zaimplementował, bo i tak nie dałoby to korzyści: to appka „za logowaniem” (jak panel administracyjny), a nie publiczna strona, której SEO miałoby zależeć na tym, by Google widział treść w HTML-u. <code>localStorage</code> trzyma tu tylko <i>kopię</i> danych do wyświetlenia w UI (login, avatar) — nie jest realne źródło sesji (patrz nota w rozdziale 9 o <code>utils/session.js</code>). Przy migracji do Nuxt 4 warto świadomie zdecydować, czy to założenie się nie zmieni (np. jeśli dojdzie publiczna strona profilu zwierzaka).
+</div>
+
+<h3>Hydratacja i „hydration mismatch” — najczęstsza pułapka SSR <span class="new-tag">NOWE</span></h3>
+<p>Przy SSR serwer renderuje gotowy HTML, a potem przeglądarka musi „dołączyć” do niego Vue — czyli podpiąć reaktywność i event listenery do <i>już istniejącego</i> DOM-u, zamiast budować go od zera (to właśnie jest hydratacja, krok „JS dołącza się” na Rys. 7). Żeby to zadziałało bez błędów, Vue zakłada, że HTML wygenerowany przez serwer jest <b>identyczny</b> z tym, co wyrenderowałby ten sam komponent w przeglądarce.</p>
+<p>Problem pojawia się, gdy te dwa rendery dają <i>różny</i> wynik — klasyczne przykłady:</p>
+<pre><code>&lt;!-- źle: serwer i przeglądarka wylosują/wygenerują różne wartości --&gt;
+&lt;p&gt;{{ Math.random() }}&lt;/p&gt;
+&lt;p&gt;{{ new Date().toLocaleTimeString() }}&lt;/p&gt;
+&lt;p&gt;{{ typeof window !== 'undefined' ? 'tak' : 'nie' }}&lt;/p&gt;
+</code></pre>
+<p>Vue wtedy wypisuje w konsoli ostrzeżenie o „hydration mismatch” i w najlepszym razie przerysowuje różniący się fragment od nowa po stronie klienta (tracąc częściowo korzyść z SSR), a w gorszym — UI na chwilę „mignie” inną treścią niż ta, którą zobaczył serwer.</p>
+<div class="callout warn">
+  <b class="label">Uwaga:</b> Petwatcher ma <code>ssr: false</code>, więc hydratacja w tym sensie <i>go dziś nie dotyczy</i> — cały HTML buduje wyłącznie przeglądarka, nie ma dwóch rendererów do zsynchronizowania. Ale to się zmienia, jeśli przy migracji do Nuxt 4 (gdzie SSR jest domyślnie włączony, rozdział 16) ktoś włączy SSR dla którejś trasy przez <code>routeRules</code> — wtedy kod odwołujący się do <code>window</code>, <code>localStorage</code> czy losowości w czasie renderu trzeba świadomie przenieść do <code>onMounted()</code> (który uruchamia się tylko w przeglądarce, już po hydratacji).
+</div>
+</div>
+
+<!-- 9. UWIERZYTELNIANIE (was 6) -->
+<div class="page-break">
+<h2>9. Uwierzytelnianie: JWT + httpOnly cookie</h2>
+<p>Petwatcher sprawdza, kto jest zalogowany, bez trzymania sesji „w pamięci” serwera (tzw. sesja bezstanowa). Zamiast tego serwer wydaje <b>podpisany token</b> (JWT — JSON Web Token), który przeglądarka automatycznie dołącza do każdego kolejnego żądania.</p>
+<h3>Co to jest JWT</h3>
+<p>To trzy części oddzielone kropką: nagłówek, dane (payload) i podpis kryptograficzny — np. <code>eyJhbGc...header.eyJzdWIi...payload.SflKxw...signature</code>. Payload i nagłówek są tylko zakodowane Base64 (<b>nie zaszyfrowane</b> — każdy może je odczytać!), ale podpis gwarantuje, że nikt nie zmienił zawartości bez znajomości sekretnego klucza serwera. Jeśli ktoś zmieni choć jeden znak w payloadzie, podpis przestaje się zgadzać i serwer odrzuci token.</p>
+<h3>Dlaczego httpOnly cookie, a nie localStorage</h3>
+<p>Token trzeba gdzieś przechować w przeglądarce między requestami. Dwie opcje i dlaczego Petwatcher wybrał cookie:</p>
+<ul>
+  <li><b>localStorage</b> — dostępny z poziomu JavaScriptu na stronie. Wygodny, ale podatny na atak <b>XSS</b>: jeśli ktoś przez lukę wstrzyknie złośliwy skrypt, może odczytać token i go ukraść.</li>
+  <li><b>httpOnly cookie</b> (wybór Petwatchera) — <i>niedostępny</i> z poziomu JavaScriptu (<code>document.cookie</code> go nie widzi), przeglądarka dołącza go automatycznie do każdego requestu HTTP. Odporny na kradzież przez XSS, ale wymaga innej ochrony — przed atakiem <b>CSRF</b> (gdy inna strona nakłania przeglądarkę do wysłania requestu z Twoim cookie) chroni atrybut <code>sameSite: 'lax'</code>.</li>
+</ul>
+<figure>
+  <div class="flow">
+    <div class="box blue"><b>Przeglądarka</b>formularz logowania</div>
+    <div class="arrow">→</div>
+    <div class="box orange"><b>POST /api/login</b>login + hasło</div>
+  </div>
+  <div class="flow" style="margin-top:10px">
+    <div class="box pink"><b>api/auth.js</b>weryfikuje hasło,<br>podpisuje JWT (jwt.sign)</div>
+    <div class="arrow">→</div>
+    <div class="box green"><b>res.cookie(...)</b>httpOnly, sameSite: lax,<br>secure (prod), 7 dni</div>
+    <div class="arrow">→</div>
+    <div class="box blue"><b>Przeglądarka</b>zapisuje cookie,<br>nie widzi go z JS</div>
+  </div>
+  <figcaption>Rys. 8 — Logowanie: serwer podpisuje token i oddaje go w httpOnly cookie; przeglądarka od tej pory wysyła go automatycznie. Każdy kolejny request przeglądarka dołącza cookie automatycznie → requireAuth() w api/auth.js sprawdza podpis i wyciąga req.userId.</figcaption>
+</figure>
+<div class="callout">
+  <b class="label">Gdzie to widać w Petwatcherze:</b> <code>api/auth.js</code> ma funkcję <code>setAuthCookie</code>, która podpisuje token (<code>jwt.sign</code>) sekretem z <code>process.env.JWT_SECRET</code> i ustawia go jako cookie o nazwie <code>petwatcher_token</code>. Middleware <code>requireAuth</code> na każdym chronionym żądaniu odczytuje cookie, weryfikuje podpis (<code>jwt.verify</code>) i dodatkowo sprawdza w bazie, czy konto nie zostało usunięte albo hasło nie zostało zmienione <i>po</i> wydaniu tego tokena (porównanie <code>payload.iat</code> z <code>passwordChangedAt</code>) — dzięki temu stary, skradziony token przestaje działać od razu po zmianie hasła, mimo że JWT samo w sobie nie da się „unieważnić” przed upływem czasu ważności.
+</div>
+<div class="callout warn">
+  <b class="label">Uwaga — nie myl z localStorage:</b> Petwatcher trzyma w <code>localStorage</code> (plik <code>utils/session.js</code>) osobną, „kosmetyczną” kopię danych zalogowanego użytkownika (id, login, avatar) — używaną wyłącznie do wyświetlenia w interfejsie (menu, awatar, warunki w route guardach typu „pokaż link tylko zalogowanym”). To <i>nie jest</i> mechanizm autoryzacji — sam plik ma wprost komentarz: „The real session is the httpOnly cookie checked by the API - this can't grant access to anything.” Nawet gdyby ktoś ręcznie podmienił te dane w localStorage, nie dałoby mu to dostępu do niczego, bo API i tak weryfikuje tylko cookie.
+</div>
+<div class="callout why">
+  <b class="label">Dlaczego to ważne na rozmowie rekrutacyjnej:</b> pytanie „jak bezpiecznie przechowywać token — cookie czy localStorage, i dlaczego” jest jednym z klasycznych pytań z bezpieczeństwa frontendowego (patrz też: konspekt, Etap 9 — XSS/CSRF, cookies vs localStorage).
+</div>
+</div>
+
+<!-- 10. npm (was 7) -->
+<div class="page-break">
+<h2>10. npm, node_modules i narzędzia budowania</h2>
+<p>Petwatcher deklaruje swoje zależności w <code>package.json</code> (np. <code>vue</code>, <code>mongodb</code>, <code>jsonwebtoken</code>). <code>npm install</code> czyta tę listę, ściąga dokładne wersje (zapisane precyzyjnie w <code>package-lock.json</code>, żeby „u mnie działa” znaczyło to samo u każdego) i wrzuca je do folderu <code>node_modules</code> — razem z zależnościami zależności (jedna biblioteka zwykle korzysta z wielu innych).</p>
+<h3>Skrypty npm</h3>
+<p>Sekcja <code>scripts</code> w <code>package.json</code> to nazwane skróty na polecenia. W Petwatcherze np. <code>npm run dev:local:lan</code> uruchamia <code>node scripts/dev-fake-db.js</code>, który najpierw odpala lokalną bazę MongoDB, a potem serwer deweloperski Nuxta.</p>
+<h3>Co robi narzędzie budowania (Webpack/Vite) poza samą kompilacją</h3>
+<ul>
+  <li><b>Dev server + Hot Module Replacement (HMR)</b> — gdy zapiszesz plik <code>.vue</code>, narzędzie budowania podmienia w przeglądarce <i>tylko ten moduł</i>, bez przeładowania całej strony i bez utraty aktualnego stanu aplikacji (np. wypełnionego formularza).</li>
+  <li><b>Bundling</b> — łączenie dziesiątek/setek małych plików w kilka większych paczek, bo mniej requestów HTTP = szybsze ładowanie strony.</li>
+  <li><b>Tree-shaking</b> — usuwanie z paczki kodu, który nigdzie nie jest użyty (np. nieużywana funkcja pomocnicza z biblioteki).</li>
+  <li><b>Transpilacja</b> — zamiana nowszej składni JS/TS na kod, który obsłużą starsze przeglądarki.</li>
+</ul>
+<figure>
+  <div class="flow">
+    <div class="box blue"><b>package.json</b>lista zależności</div>
+    <div class="arrow">→</div>
+    <div class="box orange"><b>npm install</b>ściąga paczki</div>
+    <div class="arrow">→</div>
+    <div class="box green"><b>node_modules/</b>kod zależności</div>
+  </div>
+  <div class="flow" style="margin-top:10px">
+    <div class="box pink"><b>Twoje pliki .vue/.js</b>+ node_modules</div>
+    <div class="arrow">→</div>
+    <div class="box green"><b>Webpack/Vite</b>bundling, tree-shaking,<br>transpilacja</div>
+  </div>
+  <figcaption>Rys. 9 — Od deklaracji zależności w package.json, przez instalację, po bundling Twojego kodu razem z bibliotekami.</figcaption>
+</figure>
+<div class="callout">
+  <b class="label">Gdzie to widać w Petwatcherze:</b> Nuxt 2 (dzisiejsza wersja) używa pod spodem Webpacka; Nuxt 3/4 (cel migracji) domyślnie używa Vite, które jest znacznie szybsze w trybie dev, bo dla większości plików nie buduje pełnej paczki od razu — serwuje moduły ES na żądanie przeglądarki, kompilując „w locie” tylko to, co faktycznie jest w danym momencie potrzebne.
+</div>
+</div>
+
+<!-- 11. DOMKNIECIA (was 8), + template refs -->
+<div class="page-break">
+<h2>11. Domknięcia, refy, composable'y i Promise</h2>
+<p>To fundament, bez którego trudno zrozumieć zarówno Node.js (rozdział 1), reaktywność Vue (rozdział 3), jak i TypeScript (Etap 1 konspektu) oraz Composition API (Etap 2 konspektu) — wszystko to opiera się na tych samych kilku mechanizmach JavaScriptu. Omówmy je po kolei, od najbardziej podstawowego.</p>
+
+<h3>Domknięcia (closures) — fundament pod wszystko poniżej</h3>
+<p>Domknięcie to funkcja, która „pamięta” zmienne ze swojego otoczenia, nawet gdy to otoczenie już formalnie „się skończyło” (funkcja zewnętrzna zwróciła wynik). Zwykła funkcja po zakończeniu działania zapomina swoje lokalne zmienne — nikt poza nią nie ma do nich dostępu, i znikają z pamięci. Domknięcie jest wyjątkiem: JavaScript nie usuwa zmiennej z pamięci, dopóki coś — tu: zwrócona funkcja — wciąż się do niej odwołuje.</p>
+<figure>
+  <div class="flow">
+    <div class="box blue"><b>funkcja zewnętrzna</b>let count = 0<br>zwracana funkcja wewnętrzna<br>„pamięta” count</div>
+    <div class="arrow">→</div>
+    <div class="box green"><b>po wywołaniu na zewnątrz</b>funkcja zewnętrzna „skończyła się”,<br>ale count wciąż żyje<br>w domknięciu</div>
+  </div>
+  <figcaption>Rys. 10 — Klasyczny przykład: licznik makeCounter() — zwrócona funkcja wciąż ma dostęp do swojej prywatnej zmiennej.</figcaption>
+</figure>
+<p>Konkretnie: <code>function makeCounter() { let n = 0; return () => ++n }</code> — każde wywołanie <code>makeCounter()</code> tworzy <b>nową, niezależną</b> zmienną <code>n</code>, a zwrócona funkcja strzałkowa „pamięta” dokładnie swoją kopię tej zmiennej. Dwa osobne wywołania <code>makeCounter()</code> dają dwa, zupełnie od siebie niezależne liczniki — mimo że pochodzą z tego samego kodu.</p>
+<div class="callout">
+  <b class="label">Gdzie to widać w Petwatcherze naprawdę:</b> w <code>plugins/ui.js</code> zmienna <code>let pending = null</code> jest zdefiniowana raz, na zewnątrz funkcji <code>show()</code> i <code>flush()</code> — obie te funkcje „współdzielą” to samo domknięcie, więc obie widzą i mogą zmieniać tę samą zmienną <code>pending</code>, mimo że technicznie są osobnymi funkcjami. To domknięcie żyje tak długo, jak żyje cała aplikacja (plugin uruchamia się raz, przy starcie Nuxta).
+</div>
+
+<h3>Refy (ref()) — dlaczego w ogóle istnieją</h3>
+<p>Mechanizm reaktywności Vue 3 (rozdział 3) opiera się na <code>Proxy</code>, który potrafi „owinąć” tylko <b>obiekty</b> — bo obiekty mają klucze, które da się przechwycić przy odczycie i zapisie. Problem: co z prymitywem, np. liczbą <code>let count = 0</code>? Liczba nie ma kluczy, nie da się jej owinąć w Proxy bezpośrednio.</p>
+<p><code>ref()</code> rozwiązuje to, opakowując wartość w mały obiekt z jednym polem, <code>.value</code>:</p>
+<figure>
+  <div class="flow">
+    <div class="box orange"><b>const count = ref(0)</b></div>
+  </div>
+  <div class="flow" style="margin-top:4px">
+    <div class="box blue">liczba 0<br>(nie da się owinąć w Proxy)</div>
+    <div class="arrow">→</div>
+    <div class="box green">obiekt opakowujący (ref)<br>.value = 0 ← Proxy łapie to pole</div>
+  </div>
+  <figcaption>Rys. 11 — ref() opakowuje prymityw w obiekt, żeby dało się go „owinąć” reaktywnością — stąd konieczność .value.</figcaption>
+</figure>
+<p>Dlaczego w template nie piszesz <code>.value</code>: Vue automatycznie „odpakowuje” (unwraps) refy w szablonie — <code>{{ count }}</code> zamiast <code>{{ count.value }}</code>. To czysta wygoda kompilatora szablonów — w zwykłym kodzie JS/TS (poza templatem) zawsze musisz pisać <code>.value</code>.</p>
+<p><code>reactive()</code> działa inaczej — wprost na obiektach/tablicach przez Proxy, bez potrzeby <code>.value</code>. Ma za to swoją pułapkę: jeśli zdestrukturyzujesz pole z obiektu <code>reactive()</code> (<code>const { pets } = reactiveState</code>), tracisz reaktywność — wyciągnięta zmienna staje się zwykłą, „odpiętą” kopią wartości w danym momencie. Stąd w Pinii potrzebne jest <code>storeToRefs()</code> (Etap 3 konspektu): zamienia pola store'a z powrotem na osobne <code>ref</code>-y, które bezpiecznie można zdestrukturyzować, bo każdy z nich sam w sobie już jest tym „opakowującym obiektem” z Rys. 11.</p>
+
+<h3>Template refs — ten sam wyraz "ref", zupełnie inne zastosowanie <span class="new-tag">NOWE</span></h3>
+<p>Uwaga na pułapkę terminologiczną: słowo „ref” w Vue ma <b>dwa niezwiązane ze sobą</b> znaczenia, i warto je rozróżniać, żeby się nie pogubić przy czytaniu kodu:</p>
+<table>
+  <tr><th></th><th>Reaktywny ref() (rozdział 3/11)</th><th>Template ref</th></tr>
+  <tr><td>Co to jest</td><td>Opakowanie prymitywnej wartości w reaktywny obiekt</td><td>Sposób na bezpośredni dostęp do elementu DOM albo instancji komponentu</td></tr>
+  <tr><td>Do czego służy</td><td>Trzymanie stanu (liczby, stringi, itd.)</td><td>Wywołanie metody natywnej DOM (np. <code>.focus()</code>) albo metody komponentu dziecka</td></tr>
+  <tr><td>Jak wygląda</td><td><code>const count = ref(0)</code></td><td><code>const inputEl = ref(null)</code> + <code>&lt;input ref="inputEl"&gt;</code></td></tr>
+</table>
+<pre><code>&lt;script setup&gt;
+import { ref, onMounted } from 'vue'
+
+const inputEl = ref(null)   // na razie null — element jeszcze nie istnieje
+
+onMounted(() =&gt; {
+  inputEl.value.focus()     // po zamontowaniu .value to prawdziwy element DOM
+})
+&lt;/script&gt;
+&lt;template&gt;
+  &lt;input ref="inputEl" /&gt;
+&lt;/template&gt;
+</code></pre>
+<p>Mechanizm pod spodem jest ten sam (opakowanie w <code>.value</code>), ale <i>cel</i> jest inny: reaktywny <code>ref()</code> trzyma Twoje własne dane; template ref to „uchwyt” do rzeczywistego elementu DOM lub komponentu, który Vue sam wypełnia po zamontowaniu — dlatego jego wartość jest dostępna dopiero w <code>onMounted()</code>, nie wcześniej.</p>
+
+<h3>Composable — co to dokładnie jest</h3>
+<p>Composable to zwykła funkcja JavaScript, konwencjonalnie nazwana <code>useCośtam()</code>, która nie jest żadną specjalną konstrukcją języka ani Vue — to zwyczajna funkcja wykorzystująca domknięcia (poprzedni podrozdział) do „spakowania” logiki w kawałek wielokrotnego użytku. Typowo:</p>
+<ol>
+  <li>tworzy lokalny stan reaktywny przez <code>ref()</code>/<code>reactive()</code>,</li>
+  <li>opcjonalnie podpina się pod cykl życia komponentu (<code>onMounted</code>, <code>onUnmounted</code>),</li>
+  <li><b>zwraca</b> ten stan i funkcje do jego zmiany — żeby komponent mógł z nich korzystać jak ze swojego własnego stanu.</li>
+</ol>
+<p>Logika z <code>plugins/ui.js</code> (ta sama, co w nocie o domknięciach wyżej) jako composable Vue 3 wyglądałaby tak:</p>
+<pre><code>// composables/useUndoableDelete.js
+export function useUndoableDelete () {
+  let pending = null   // domknięcie: żyje, dopóki żyje zwrócona funkcja
+
+  function remove ({ hide, restore, commit }) {
+    hide()
+    pending = { commit, restore, timer: setTimeout(flush, 6000) }
+  }
+
+  function flush () {
+    if (!pending) return
+    const { commit } = pending
+    pending = null
+    commit()
+  }
+
+  return { remove }   // komponent dostaje tylko to, co potrzebuje na zewnątrz
+}
+</code></pre>
+<figure>
+  <div class="flow">
+    <div class="box blue"><b>PetPage.vue</b>useUndoableDelete()<br>→ własne „pending”</div>
+    <div class="box pink"><b>NotesPage.vue</b>useUndoableDelete()<br>→ własne „pending”</div>
+  </div>
+  <figcaption>Rys. 12 — Dwa komponenty wołające ten sam composable dostają niezależne kopie jego stanu — to konsekwencja domknięć z Rys. 10.</figcaption>
+</figure>
+<div class="callout why">
+  <b class="label">Composable a zwykła funkcja pomocnicza — czym się różnią:</b> composable zwykle <i>korzysta z API Vue</i> wewnątrz (tworzy <code>ref</code>/<code>reactive</code>, czyta <code>inject()</code>, podpina <code>onMounted</code>) — jest „świadomy”, że działa w kontekście komponentu. Zwykła funkcja pomocnicza, jak Twoje <code>utils/date.js</code>, nic nie wie o Vue — tylko liczy coś i zwraca wynik, bez żadnego stanu reaktywnego w środku.
+</div>
+<div class="callout warn">
+  <b class="label">Ograniczenie, o którym trzeba wiedzieć:</b> composable (i każdy hook Composition API w jego środku, np. <code>onMounted</code>) musi być wywołany <b>bezpośrednio</b> w ciele <code>setup()</code>/<code>&lt;script setup&gt;</code> albo w ciele innego composable'a wywołanego stamtąd — nie wolno go wywołać warunkowo (<code>if (x) { useFetchPets() }</code>) ani wewnątrz pętli czy zwykłego callbacku (np. w <code>setTimeout</code>). Vue wewnętrznie „wie”, do którego komponentu przypisać powstały stan, tylko dopóki trwa to pierwsze, synchroniczne wywołanie <code>setup()</code> — stąd ta reguła.
+</div>
+
+<h3>Promise — obietnica przyszłej wartości, krok po kroku</h3>
+<p>Promise reprezentuje wynik operacji asynchronicznej, który jeszcze nie jest znany, ale będzie. Ma dokładnie jeden z trzech stanów:</p>
+<figure>
+  <div class="flow">
+    <div class="box orange"><b>pending</b>operacja trwa</div>
+    <div class="arrow">→</div>
+    <div class="box green"><b>fulfilled</b>sukces, jest wynik</div>
+  </div>
+  <div class="flow" style="margin-top:6px">
+    <div class="box orange"><b>pending</b></div>
+    <div class="arrow">→</div>
+    <div class="box red"><b>rejected</b>błąd</div>
+  </div>
+  <figcaption>Rys. 13 — Trzy stany Promise. async/await to tylko wygodniejszy zapis pracy z Promise — pod spodem to dokładnie ten sam mechanizm.</figcaption>
+</figure>
+<p><b>1. Tworzenie</b> — <code>new Promise(executor)</code>. Funkcja w środku („executor”) wykonuje się natychmiast, synchronicznie, w momencie tworzenia Promise — nie czeka na nic. Jej jedynym zadaniem jest w pewnym momencie (może od razu, może później, może nigdy) wywołać <code>resolve(wynik)</code> albo <code>reject(błąd)</code>.</p>
+<p><b>2. Dostęp do wyniku</b> — <code>.then()</code> albo <code>await</code>. <code>await</code> to tylko składniowy cukier na <code>.then()</code> — silnik JS pod spodem buduje łańcuch <code>.then()</code>, tylko bez zagnieżdżonych callbacków. Kod po <code>await</code> nie wykonuje się, dopóki Promise nie przejdzie do <code>fulfilled</code> (albo nie rzuci wyjątku przy <code>rejected</code>) — ale, jak w rozdziale 1, <b>nie blokuje przy tym głównego wątku</b>: inne rzeczy na stronie działają normalnie, podczas gdy ta jedna funkcja czeka na swoją kolej w kolejce zadań.</p>
+<div class="callout">
+  <b class="label">Gdzie jeszcze to widać w Petwatcherze:</b> <code>await collection.insertOne(...)</code> w <code>api/db.js</code> „czeka” aż Promise zwrócone przez sterownik MongoDB przejdzie ze stanu <code>pending</code> do <code>fulfilled</code> (albo <code>rejected</code> — wtedy rzuca wyjątek, który łapiesz blokiem <code>try/catch</code>, jak w <code>requireAuth</code> w <code>api/auth.js</code>).
+</div>
+</div>
+
+<!-- 12. PYTANIA KONTROLNE (was 9) -->
+<div class="page-break">
+<h2>12. Pytania kontrolne</h2>
+<p>Spróbuj odpowiedzieć własnymi słowami, zanim przejdziesz dalej w nauce:</p>
+<div class="qbox"><b>1.</b> Gdy klikniesz „Dodaj wagę”, co się dzieje krok po kroku, od kliknięcia aż do pojawienia się nowego punktu na wykresie — i dlaczego Node nie „zawiesza się”, czekając na zapis do MongoDB?</div>
+<div class="qbox"><b>2.</b> Dlaczego zmiana jednej wartości w Vue nie przerysowuje całej strony, tylko jeden komponent? Co by się stało, gdyby Vue musiało przerysowywać wszystko przy każdej zmianie?</div>
+<div class="qbox"><b>3.</b> <span class="new-tag">NOWE</span> Czym różni się <code>computed()</code> od <code>watch()</code>? Podaj przykład sytuacji, w której użycie <code>watch()</code> tam, gdzie wystarczyłby <code>computed()</code>, byłoby błędem.</div>
+<div class="qbox"><b>4.</b> <span class="new-tag">NOWE</span> Dlaczego komponent-dziecko nie powinien bezpośrednio zmieniać propsa, który dostał od rodzica? Jak powinien to zrobić zamiast tego?</div>
+<div class="qbox"><b>5.</b> <span class="new-tag">NOWE</span> Co dokładnie psuje się w liście renderowanej przez <code>v-for</code>, jeśli użyjesz indeksu tablicy jako <code>:key</code>, a lista pozwala na usuwanie elementów ze środka?</div>
+<div class="qbox"><b>6.</b> Czym różni się to, co piszesz w plikach <code>.vue</code>, od tego, co faktycznie dostaje przeglądarka użytkownika? Gdzie w tym procesie jest „build”?</div>
+<div class="qbox"><b>7.</b> Dlaczego Petwatcher ustawił <code>ssr: false</code>? Co by się zmieniło, gdyby ta appka miała publiczną, indeksowaną przez Google stronę z profilami zwierzaków do adopcji?</div>
+<div class="qbox"><b>8.</b> <span class="new-tag">NOWE</span> Co to jest „hydration mismatch” i dlaczego dzisiejszy Petwatcher (z <code>ssr: false</code>) nie jest na niego narażony — ale mógłby być po migracji do Nuxt 4?</div>
+<div class="qbox"><b>9.</b> Dlaczego token JWT trzymany w httpOnly cookie jest bezpieczniejszy niż w localStorage — i przed jakim konkretnie atakiem chroni <code>sameSite: 'lax'</code>?</div>
+<div class="qbox"><b>10.</b> Co dokładnie robi <code>npm install</code>, i dlaczego w repo jest zarówno <code>package.json</code>, jak i <code>package-lock.json</code>?</div>
+<div class="qbox"><b>11.</b> Czym różni się zwykła funkcja zwracająca wartość od domknięcia (closure)? Podaj własny przykład (niekoniecznie z Petwatchera).</div>
+<div class="qbox"><b>12.</b> <span class="new-tag">NOWE</span> Dlaczego zwykły <code>ref()</code> (reaktywny) i template ref (<code>ref="inputEl"</code> w szablonie) nazywają się tak samo, mimo że robią coś zupełnie innego? Co by się stało, gdybyś spróbował odczytać template ref przed <code>onMounted()</code>?</div>
+</div>
+
+<!-- 13. ODPOWIEDZI (was 10) -->
+<div class="page-break">
+<h2>13. Odpowiedzi do pytań kontrolnych</h2>
+<p>Przeczytaj dopiero <b>po</b> tym, jak sam/-a spróbujesz odpowiedzieć — porównaj swoją wersję z poniższą, nie traktuj jej jako jedynej możliwej, dobrej formy odpowiedzi.</p>
+
+<div class="qbox"><b>1.</b> Gdy klikniesz „Dodaj wagę”, co się dzieje krok po kroku...?</div>
+<div class="abox"><b class="ans">Odpowiedź:</b> Komponent Vue wywołuje <code>axios.post('/api/weights')</code> → request trafia do <code>serverMiddleware</code> zdefiniowanego w <code>nuxt.config.js</code>, który kieruje go do apki Express w <code>api/index.js</code> → stamtąd do <code>api/routes/weights.js</code>, który sprawdza token JWT i waliduje dane → handler robi <code>await collection.insertOne(...)</code> w <code>api/db.js</code> → MongoDB zapisuje dokument i zwraca potwierdzenie → odpowiedź JSON wraca tą samą drogą do przeglądarki → Vue aktualizuje reaktywną zmienną (np. tablicę wag), co powoduje re-render tylko komponentu <code>WeightChart</code>.<br><br>Node nie „zawiesza się”, bo <code>await</code> nie blokuje głównego wątku — w momencie oczekiwania na MongoDB, Node oddaje kontrolę i może w tym czasie obsłużyć request innego użytkownika (albo kolejny request tego samego). Dopiero gdy MongoDB odpowie, callback wraca do kolejki zadań i event loop wykonuje dalszą część funkcji.</div>
+
+<div class="qbox"><b>2.</b> Dlaczego zmiana jednej wartości w Vue nie przerysowuje całej strony...?</div>
+<div class="abox"><b class="ans">Odpowiedź:</b> Vue śledzi, który komponent faktycznie <i>odczytuje</i> daną reaktywną wartość podczas renderowania (przez <code>Object.defineProperty</code> w Vue 2 albo <code>Proxy</code> w Vue 3) i buduje na tej podstawie wykres zależności. Gdy wartość się zmienia, Vue wie dokładnie, które komponenty trzeba przerenderować, a które nie miały z tą wartością nic wspólnego — więc dotyka tylko ich.<br><br>Gdyby Vue (albo jakikolwiek framework) musiało przerysowywać całą stronę przy każdej, nawet najmniejszej zmianie — aplikacja byłaby bardzo wolna przy większej ilości danych/komponentów (np. długa lista zwierzaków albo wykres z setkami punktów), a dodatkowo traciłaby stan rzeczy niezwiązanych z daną zmianą (np. pozycję scrolla, fokus w polu formularza, otwarty dropdown) — bo wszystko byłoby budowane od nowa.</div>
+
+<div class="qbox"><b>3.</b> Czym różni się computed() od watch()?</div>
+<div class="abox"><b class="ans">Odpowiedź:</b> <code>computed()</code> zwraca nową, reaktywną wartość wyliczoną z innych danych i jest cache'owana — przelicza się tylko wtedy, gdy zmieni się któraś z jej zależności. <code>watch()</code> nic nie zwraca do szablonu — wykonuje efekt uboczny (request, log, zapis do localStorage) w reakcji na zmianę konkretnej, wskazanej wartości.<br><br>Błąd: jeśli piszesz <code>watch(kg, () =&gt; { lbs.value = kg.value * 2.20462 })</code>, żeby „przeliczyć” jedną wartość na podstawie drugiej, to powinno być po prostu <code>const lbs = computed(() =&gt; kg.value * 2.20462)</code> — krócej, czytelniej, i bez ryzyka że zapomnisz zainicjować <code>lbs</code> poprawną wartością na starcie (bo <code>watch()</code> domyślnie nie uruchamia się od razu, tylko dopiero przy pierwszej zmianie).</div>
+
+<div class="qbox"><b>4.</b> Dlaczego komponent-dziecko nie powinien bezpośrednio zmieniać propsa?</div>
+<div class="abox"><b class="ans">Odpowiedź:</b> Props płyną jednokierunkowo, od rodzica do dziecka — rodzic jest „właścicielem” tych danych i to on decyduje, kiedy i jak się zmieniają. Gdyby dziecko mogło nadpisywać props bezpośrednio, powstałyby dwa niezależne źródła prawdy o tej samej wartości (to, co trzyma rodzic, i to, co lokalnie nadpisało dziecko) — przy następnej zmianie u rodzica dziecko zostałoby z nieaktualną, nadpisaną wersją, a debugowanie „skąd się wzięła ta wartość” stałoby się bardzo trudne w większej aplikacji.<br><br>Zamiast tego dziecko emituje zdarzenie (<code>emit('delete', id)</code>), a to rodzic — jedyny właściciel stanu — faktycznie go zmienia.</div>
+
+<div class="qbox"><b>5.</b> Co psuje się przy użyciu indeksu tablicy jako :key?</div>
+<div class="abox"><b class="ans">Odpowiedź:</b> Gdy klucz to indeks, a element zostanie usunięty ze środka listy, wszystkie elementy za nim „przesuwają się” na wcześniejszy indeks — Vue widzi to jako zmianę <i>zawartości</i> istniejących węzłów DOM o danych indeksach, a nie jako usunięcie jednego konkretnego węzła. W efekcie np. wpisany tekst w polu formularza, stan otwarcia/zamknięcia, albo fokus „przyklejają się” do złego elementu po usunięciu — bo DOM pod spodem nie został usunięty, tylko dostał nowe dane z przesuniętej pozycji.</div>
+
+<div class="qbox"><b>6.</b> Czym różni się to, co piszesz w plikach .vue...?</div>
+<div class="abox"><b class="ans">Odpowiedź:</b> Plik <code>.vue</code> to format wygodny dla programisty (template + script + style w jednym pliku), ale przeglądarka nie potrafi go bezpośrednio uruchomić. „Build” (<code>npm run build</code>) to krok, w którym Webpack/Vite kompiluje każdy <code>.vue</code> do zwykłych funkcji JavaScript (template zamienia się w funkcję <code>render()</code>, która tworzy/aktualizuje DOM), scala wszystkie pliki projektu w jedną lub kilka paczek (bundli), usuwa nieużywany kod (tree-shaking) i opcjonalnie minifikuje. Efekt tej kompilacji trafia do folderu <code>.nuxt</code>/<code>dist</code> — i to właśnie te wygenerowane pliki JS (nie oryginalne <code>.vue</code>) są wysyłane do przeglądarki użytkownika.</div>
+
+<div class="qbox"><b>7.</b> Dlaczego Petwatcher ustawił ssr: false?</div>
+<div class="abox"><b class="ans">Odpowiedź:</b> Realna autoryzacja w Petwatcherze opiera się na httpOnly cookie z JWT, weryfikowanym przez serwer przy każdym żądaniu do API (rozdział 9) — <code>localStorage</code> trzyma tylko kopię danych do wyświetlenia w UI (login, avatar), nie jest źródłem prawdziwej sesji. Serwer renderujący stronę <i>mógłby</i> odczytać cookie i wiedzieć, kto jest zalogowany, ale nikt tego nie zaimplementował, bo nie dałoby to korzyści — to appka działająca „za logowaniem”, więc nie zależy jej też na SEO (Google i tak nie zaindeksuje prywatnych danych użytkownika), a dodanie SSR tylko po to dodałoby złożoność bez realnego zysku.<br><br>Gdyby jednak doszła <b>publiczna</b> strona (np. profil zwierzaka do adopcji, który ma być widoczny w wynikach wyszukiwania i szybko się ładować przy pierwszym wejściu) — wtedy SSR miałoby sens <i>dla tej konkretnej trasy</i>: Nuxt pozwala mieszać tryby per-trasa (np. przez <code>routeRules</code> w Nuxt 3/4), więc nie trzeba włączać SSR dla całej aplikacji, tylko dla publicznych, niezalogowanych stron.</div>
+
+<div class="qbox"><b>8.</b> Co to jest "hydration mismatch"?</div>
+<div class="abox"><b class="ans">Odpowiedź:</b> To sytuacja, w której HTML wygenerowany przez serwer (SSR) różni się od tego, co wyrenderowałby ten sam komponent w przeglądarce — np. przez użycie <code>Math.random()</code>, bieżącej daty/godziny, albo sprawdzenia <code>typeof window</code> bezpośrednio w szablonie. Vue podczas hydratacji zakłada, że oba rendery są identyczne, więc taka rozbieżność kończy się ostrzeżeniem w konsoli i przerysowaniem różniącego się fragmentu od nowa po stronie klienta.<br><br>Dzisiejszy Petwatcher ma <code>ssr: false</code> — cały HTML buduje wyłącznie przeglądarka, więc nie ma dwóch oddzielnych rendererów (serwer + klient) do zsynchronizowania, a więc i hydratacja w tym sensie nie zachodzi. Po migracji do Nuxt 4, gdzie SSR jest domyślnie włączony, włączenie go choćby dla jednej trasy przez <code>routeRules</code> otworzyłoby na to ryzyko — stąd kod zależny od <code>window</code> czy losowości trzeba by przenieść do <code>onMounted()</code>.</div>
+
+<div class="qbox"><b>9.</b> Dlaczego token JWT w httpOnly cookie jest bezpieczniejszy niż w localStorage?</div>
+<div class="abox"><b class="ans">Odpowiedź:</b> <code>localStorage</code> jest dostępny z poziomu JavaScriptu uruchomionego na stronie — jeśli przez lukę (np. niewłaściwie oczyszczony input użytkownika wyświetlony bez escapowania) ktoś wstrzyknie złośliwy skrypt (atak XSS), ten skrypt może po prostu odczytać token z <code>localStorage</code> i wysłać go na zewnętrzny serwer. Cookie z flagą <code>httpOnly</code> jest niewidoczne dla <code>document.cookie</code> — JavaScript na stronie (także ten złośliwy) nie ma do niego dostępu, więc XSS nie wystarczy, by ukraść token.<br><br><code>sameSite: 'lax'</code> chroni przed CSRF (Cross-Site Request Forgery): scenariuszem, w którym inna, złośliwa strona (np. otwarta w innej karcie) próbuje wysłać request do Petwatchera, licząc na to, że przeglądarka automatycznie dołączy Twoje cookie sesji. Przy <code>sameSite: 'lax'</code> przeglądarka nie dołącza cookie do większości requestów inicjowanych z innej domeny (np. przez formularz albo fetch z obcej strony), więc taki request trafia do serwera bez ważnego tokena i zostaje odrzucony.</div>
+
+<div class="qbox"><b>10.</b> Co dokładnie robi npm install?</div>
+<div class="abox"><b class="ans">Odpowiedź:</b> <code>npm install</code> czyta listę zależności z <code>package.json</code> (zwykle z zakresami wersji, np. <code>^6.10.0</code> — „6.10.0 lub nowsza w obrębie 6.x”), rozwiązuje też zależności zależności (każda biblioteka ma własne <code>package.json</code>), i zapisuje wszystko do folderu <code>node_modules</code>.<br><br><code>package.json</code> mówi, <i>jakie zakresy</i> wersji są akceptowalne — ale dwie osoby instalujące w różne dni mogłyby dostać różne, konkretne wersje w ramach tego zakresu. <code>package-lock.json</code> zapisuje <i>dokładne</i> wersje, które faktycznie zostały zainstalowane za pierwszym razem (łącznie z całym drzewem zależności), żeby każdy — Ty, kolega z zespołu, serwer CI — dostał identyczne wersje przy <code>npm ci</code>. Bez tego pliku „u mnie działa” mogłoby nie znaczyć „u Ciebie też zadziała”.</div>
+
+<div class="qbox"><b>11.</b> Czym różni się zwykła funkcja od domknięcia?</div>
+<div class="abox"><b class="ans">Odpowiedź:</b> Zwykła funkcja po zakończeniu działania „zapomina” swoje lokalne zmienne — nie ma do nich dostępu nikt poza nią, i znikają z pamięci. Domknięcie to funkcja (zwykle zwrócona z innej funkcji), która zachowuje <i>żywy</i> dostęp do zmiennych ze swojego otoczenia, nawet gdy ta zewnętrzna funkcja już dawno zwróciła wynik — bo JavaScript nie usuwa z pamięci zmiennych, dopóki coś (tu: zwrócona funkcja) wciąż się do nich odwołuje.<br><br>Przykładowo: <code>function makeCounter() { let n = 0; return () =&gt; ++n }</code> — każde wywołanie <code>makeCounter()</code> tworzy nową, niezależną zmienną <code>n</code>, a zwrócona funkcja strzałkowa „pamięta” dokładnie swoją kopię tej zmiennej i może ją zwiększać przy każdym wywołaniu, mimo że <code>makeCounter</code> już dawno zakończył działanie.</div>
+
+<div class="qbox"><b>12.</b> Dlaczego ref() i template ref nazywają się tak samo?</div>
+<div class="abox"><b class="ans">Odpowiedź:</b> Obie konstrukcje nazywają się „ref”, bo mechanicznie działają podobnie — opakowują coś w obiekt z polem <code>.value</code>, do którego Vue może się „podpiąć”. Różni je jednak cel: reaktywny <code>ref()</code> trzyma Twoje własne dane aplikacji (liczbę, string, obiekt), a template ref to „uchwyt”, który Vue samo wypełnia prawdziwym elementem DOM lub instancją komponentu, gdy ten zostanie zamontowany na stronie.<br><br>Dlatego template ref przed zamontowaniem ma wartość <code>null</code> — element jeszcze fizycznie nie istnieje w DOM. Próba odczytania go (np. <code>inputEl.value.focus()</code>) przed <code>onMounted()</code> skończy się błędem w stylu „nie można wywołać <code>.focus()</code> na <code>null</code>”, bo Vue nie zdążyło jeszcze przypisać do niego prawdziwego elementu.</div>
+</div>
+
+<!-- 14. JS SKLADNIA (was 11) -->
+<div class="page-break">
+<h2>14. JavaScript — składnia, którą zobaczysz wszędzie w kodzie Vue/Nuxt</h2>
+<p>To nie są osobne „tematy” do wykucia — to skróty składniowe, które pojawiają się praktycznie w każdym pliku <code>.vue</code>, w composables i w API routes. Warto je rozpoznawać od razu, bez zastanawiania się, bo inaczej czytanie cudzego kodu (albo kodu wygenerowanego przez narzędzia) jest dużo wolniejsze niż powinno.</p>
+
+<h3>Destrukturyzacja obiektu i tablicy</h3>
+<p>Wyciąganie pól z obiektu (albo elementów z tablicy) od razu do osobnych zmiennych, zamiast odwoływać się do nich przez kropkę za każdym razem:</p>
+<pre><code>const pet = { name: 'Fido', age: 3 }
+const { name, age } = pet              // zamiast pet.name, pet.age
+const { name: petName, color = 'brak' } = pet  // alias + wartość domyślna
+
+const [first, second] = ['a', 'b', 'c']  // destrukturyzacja tablicy
+</code></pre>
+<p>To dokładnie to, co robisz pisząc <code>const { count, increment } = useCounter()</code> — composable zwraca jeden obiekt, a destrukturyzacja od razu rozkłada go na osobne zmienne.</p>
+
+<h3>Rest (<code>...args</code>) i spread — dwa różne kierunki tej samej składni</h3>
+<p><b>Rest</b> (w parametrach funkcji) <i>zbiera</i> dowolną liczbę argumentów do jednej tablicy. <b>Spread</b> (gdziekolwiek indziej) <i>rozbija</i> tablicę/obiekt z powrotem na osobne elementy:</p>
+<pre><code>function debounce(fn, delay) {
+  let timer = null
+  return function (...args) {        // rest: zbiera argumenty wywołania
+    clearTimeout(timer)
+    timer = setTimeout(() =&gt; fn(...args), delay)  // spread: rozbija je z powrotem
+  }
+}
+
+const arr2 = [...arr1, 3, 4]        // spread w tablicy: kopia + dodatkowe elementy
+const extended = { ...base, b: 99 }  // spread w obiekcie: kopia + nadpisanie pola b
+</code></pre>
+
+<h3>Arrow function (<code>=&gt;</code>) i <code>this</code></h3>
+<p>Krótszy zapis funkcji, z jedną istotną różnicą wobec <code>function</code>: arrow function <b>nie ma własnego <code>this</code></b> — dziedziczy je z otaczającego zasięgu (dokładnie tak, jak domknięcie dziedziczy zmienne, rozdział 11). Zwykła funkcja dostaje <code>this</code> zależnie od tego, <i>jak</i> ją wywołano, co bywa zaskakujące w callbackach (np. w <code>setTimeout</code>):</p>
+<pre><code>const obj = {
+  name: 'Fido',
+  bark() {
+    setTimeout(function () { console.log(this.name) }, 100)  // undefined - złe "this"
+    setTimeout(() =&gt;         { console.log(this.name) }, 100)  // 'Fido' - arrow "pożycza" this z bark()
+  }
+}
+</code></pre>
+<p>Uwaga: samo użycie <code>=&gt;</code> nie zawsze wynika z potrzeby <code>this</code> — czasem to tylko krótszy zapis. Pytanie, które warto sobie zadać przy czytaniu cudzego kodu: „czy ta funkcja w ogóle odwołuje się do <code>this</code>?” — jeśli nie, wybór <code>function</code> vs <code>=&gt;</code> jest czysto stylistyczny.</p>
+
+<h3>Optional chaining <code>?.</code> i nullish coalescing <code>??</code></h3>
+<p>Bezpieczny dostęp do zagnieżdżonych pól, które mogą nie istnieć — bez serii ręcznych sprawdzeń <code>if</code>:</p>
+<pre><code>const city = user?.address?.city   // undefined zamiast rzucenia błędu, jeśli user/address brak
+const first = pet?.treatments?.[0]?.name
+
+const count = 0
+console.log(count || 10)   // 10  - błąd! 0 jest "falsy", || go podmienia
+console.log(count ?? 10)   // 0   - poprawnie, ?? reaguje tylko na null/undefined
+</code></pre>
+<p><code>??</code> to częsty, subtelny błąd początkujących: <code>||</code> podstawia wartość domyślną też dla <code>0</code>, <code>''</code> czy <code>false</code> — co bywa niepożądane, gdy wartość jest jak najbardziej poprawna (np. licznik <code>0</code>, pusty, ale istniejący string).</p>
+
+<h3>Template literals, skrócony zapis właściwości, krótkie obwody</h3>
+<pre><code>const name = 'Fido', age = 3
+console.log(`Witaj, ${name}! Masz ${age} lata.`)  // template literal - wstawianie wyrażeń
+
+const pet = { name, age }         // skrót zamiast { name: name, age: age }
+
+isLoggedIn && showDashboard()     // wywoła showDashboard() tylko jeśli isLoggedIn jest "truthy"
+</code></pre>
+<div class="callout why">
+  <b class="label">Po co to wszystko w jednym rozdziale:</b> żaden z tych mechanizmów nie jest specyficzny dla Vue — to zwykły, nowoczesny JavaScript (ES2015+). Ale Vue i Nuxt używają ich tak gęsto (w composables, w propsach komponentów, w odpowiedziach API), że bez ich biegłej znajomości czytanie nawet prostego pliku <code>.vue</code> zajmuje dużo więcej czasu, niż powinno. Dobra wiadomość: to kwestia rozpoznawania wzorców, nie nowej logiki — każdy z nich widziałeś już w praktyce w ćwiczeniach z rozdziału 11.
+</div>
+</div>
+
+<!-- 15. MECHANIKA NUXT (was 12) -->
+<div class="page-break">
+<h2>15. Mechanika Nuxt: system plików, utils, composables, middleware, pluginy</h2>
+<p>Nuxt to w gruncie rzeczy Vue + zestaw <b>konwencji opartych na strukturze folderów</b> — zamiast ręcznie konfigurować router, wstrzykiwać zależności czy rejestrować komponenty, kładziesz plik w odpowiednim folderze, a Nuxt „sam się domyśla”, co z nim zrobić. To bardzo wygodne, dopóki wiesz, który folder odpowiada za co — a mylące, dopóki nie wiesz. Poniżej realna struktura Petwatchera (Nuxt 2), folder po folderze.</p>
+<figure>
+  <div class="flow">
+    <div class="box blue"><b>pages/pets/_id.vue</b>plik na dysku</div>
+    <div class="arrow">→</div>
+    <div class="box orange"><b>Nuxt generuje router</b>(na etapie build, rozdz. 7)</div>
+    <div class="arrow">→</div>
+    <div class="box green"><b>trasa /pets/:id</b>param. w $route.params<br>(wewnątrz komponentu)</div>
+  </div>
+  <figcaption>Rys. 14 — Nazwa i lokalizacja pliku w pages/ decydują o trasie, bez ręcznej konfiguracji routera.</figcaption>
+</figure>
+<table>
+  <tr><th>Folder</th><th>Rola</th></tr>
+  <tr><td><code>pages/</code></td><td>Routing z nazw plików + <code>layout</code>/<code>middleware</code> per strona (Rys. 14)</td></tr>
+  <tr><td><code>layouts/</code></td><td>Wspólny szkielet wielu stron (menu, pasek boczny)</td></tr>
+  <tr><td><code>components/</code></td><td>Auto-import: użyj <code>&lt;PetPhoto /&gt;</code> bez ręcznego <code>import</code></td></tr>
+  <tr><td><code>middleware/</code></td><td>Funkcja odpalana PRZED wejściem na stronę (np. <code>auth.js</code>)</td></tr>
+  <tr><td><code>plugins/</code></td><td>Kod uruchamiany raz, przy starcie appki (np. <code>ui.js</code>)</td></tr>
+  <tr><td><code>store/</code></td><td>Vuex — obecny w repo, ale nieużywany w Petwatcherze</td></tr>
+  <tr><td><code>utils/</code></td><td>Zwykłe funkcje JS, bez wiedzy o Vue (np. <code>date.js</code>)</td></tr>
+  <tr><td><code>api/</code></td><td>Backend Express, serwowany przez <code>serverMiddleware</code> — jedyny folder tu, który nie jest konwencją Nuxta</td></tr>
+</table>
+<p style="font-style:italic;color:#6b7280">Każdy z tych folderów to osobna konwencja — Nuxt „wie”, co z nim zrobić, bo tak się nazywa i gdzie leży, nie dlatego, że coś w kodzie go jawnie importuje.</p>
+
+<h3><code>pages/</code> — routing z nazw plików</h3>
+<p>Każdy plik w <code>pages/</code> staje się trasą. <code>pages/account.vue</code> → <code>/account</code>. Podkreślnik w nazwie pliku oznacza <b>parametr dynamiczny</b>: <code>pages/pets/_id.vue</code> → trasa <code>/pets/:id</code>, a wewnątrz komponentu dostajesz ten parametr przez <code>this.$route.params.id</code>. Sam komponent strony może dodatkowo wyeksportować opcje specjalne dla Nuxta:</p>
+<pre><code>// pages/main.vue
+export default {
+  layout: 'newlayout',   // który plik z layouts/ opakuje tę stronę
+  middleware: 'auth',    // która funkcja z middleware/ uruchamia się przed wejściem
+  ...
+}
+</code></pre>
+
+<h3><code>layouts/</code> — wspólny szkielet wielu stron</h3>
+<p>Layout to komponent z <code>&lt;Nuxt /&gt;</code> w środku — Nuxt wstawia tam aktualną stronę. Petwatcher ma kilka: <code>default.vue</code>, <code>newlayout.vue</code> (używany przez większość stron „za logowaniem”), <code>error.vue</code> (specjalny, pokazywany przy błędach typu 404) i <code>print.vue</code> (osobny, minimalny szkielet do widoków do druku).</p>
+
+<h3><code>middleware/</code> — strażnik przed wejściem na stronę</h3>
+<p>Funkcja, która uruchamia się <b>zanim</b> strona się wyrenderuje, i może przekierować gdzie indziej. Realny przykład z Petwatchera:</p>
+<pre><code>// middleware/auth.js
+import { getSession } from '~/utils/session'
+
+export default function ({ redirect }) {
+  if (!getSession()) {
+    return redirect('/')   // brak sesji w UI -&gt; wracaj na stronę logowania
+  }
+}
+</code></pre>
+<p>To <b>pierwsza linia obrony tylko w UI</b> — chowa stronę przed niezalogowanym użytkownikiem w przeglądarce. Prawdziwe bezpieczeństwo danych i tak zapewnia dopiero <code>requireAuth</code> po stronie API (rozdział 9), bo middleware Nuxta nikogo nie powstrzyma przed wywołaniem API bezpośrednio, z pominięciem interfejsu.</p>
+
+<h3><code>plugins/</code> — kod uruchamiany raz, przy starcie</h3>
+<p>Plugin odpala się jednorazowo, zanim Nuxt zacznie renderować jakąkolwiek stronę — dobre miejsce na rzeczy „globalne”: konfigurację axios, rejestrację ikon, czy — jak w <code>plugins/ui.js</code> — stan UI współdzielony przez całą appkę (motyw jasny/ciemny, system powiadomień). Plugin często używa wzorca <code>inject()</code>, żeby udostępnić coś pod <code>this.$cośtam</code> w <b>każdym</b> komponencie, bez importowania tego ręcznie wszędzie:</p>
+<pre><code>// plugins/api.js
+export default ({ $axios, redirect }, inject) =&gt; {
+  $axios.onError((error) =&gt; {
+    if (error.response?.status === 401) redirect('/')
+  })
+  inject('api', createApi($axios))   // odtąd: this.$api w KAŻDYM komponencie
+}
+</code></pre>
+
+<h3><code>components/</code> — auto-import</h3>
+<p>Każdy plik w <code>components/</code> (np. <code>WeightChart.vue</code>) jest automatycznie dostępny w każdym szablonie jako <code>&lt;WeightChart /&gt;</code> — bez ręcznego <code>import</code> i wpisu w <code>components: {}</code>. To opcja <code>components: true</code> w <code>nuxt.config.js</code>.</p>
+
+<h3><code>utils/</code> vs composable'y — różnica, którą już znasz z rozdziału 11</h3>
+<p><code>utils/</code> w Petwatcherze (<code>date.js</code>, <code>expenses.js</code>, <code>session.js</code> itd.) to zwykłe funkcje JS — liczą coś i zwracają wynik, bez żadnego stanu reaktywnego w środku. Composable (<code>useXxx()</code>, rozdział 11) to też zwykła funkcja JS, ale <i>tworzy</i> reaktywny stan (<code>ref</code>/<code>reactive</code>) i czasem podpina się pod cykl życia komponentu.</p>
+<p>Petwatcher, będąc na Nuxt 2 z Options API, <b>nie ma jeszcze</b> folderu <code>composables/</code> — to konwencja Nuxt 3/4 (Etap 2 konspektu). Skoro już jesteśmy przy mechanice Nuxta (ten rozdział), warto dokładnie zobaczyć, co ta konwencja oznacza w praktyce — nie tylko czym composable <i>jest</i> jako funkcja (rozdział 11), ale jak Nuxt automatycznie go znajduje i udostępnia.</p>
+<p><b>Konwencja nazewnicza:</b> plik w folderze <code>composables/</code> eksportujący funkcję nazwaną <code>useCośtam</code> — np. <code>composables/useFetchPets.js</code> z <code>export function useFetchPets() {...}</code>. To tylko konwencja (prefiks <code>use</code>), ale Nuxt jej <i>wymaga</i>, żeby zadziałał auto-import.</p>
+<p><b>Co znaczy „auto-import” tutaj dokładnie:</b> przy starcie Nuxt skanuje folder <code>composables/</code> (silnik o nazwie <code>unimport</code>) i buduje mapę „nazwa funkcji → plik, z którego ją zaimportować”. Dzięki temu w <i>każdym</i> komponencie <code>.vue</code> możesz napisać:</p>
+<pre><code>// &lt;script setup&gt; w PetPage.vue — bez żadnego import!
+const { pets, loading, error } = useFetchPets()
+</code></pre>
+<p>— i to działa, mimo że nigdzie w tym pliku nie ma <code>import { useFetchPets } from '~/composables/useFetchPets'</code>. Build (Vite, rozdział 10) sam dokleja ten import przy kompilacji, zanim kod trafi do przeglądarki — to czysto mechanizm <i>build-time</i>, nie żadna magia działająca w runtime.</p>
+<p><b>Zagnieżdżanie composable'ów:</b> composable może w środku wywoływać <i>inny</i> composable — to zwykłe wywołanie funkcji, więc działa dokładnie tak, jak się spodziewasz po rozdziale 11 (każde wywołanie tworzy swoje domknięcie):</p>
+<pre><code>// composables/useFetchPets.js
+export function useFetchPets() {
+  const { value: token } = useAuthToken()   // inny composable, własne domknięcie
+  const pets = ref([])
+  const loading = ref(false)
+  const error = ref(null)
+
+  async function load() {
+    loading.value = true
+    try {
+      pets.value = await $fetch('/api/pets', { headers: { Authorization: token } })
+    } catch (e) {
+      error.value = e
+    } finally {
+      loading.value = false
+    }
+  }
+
+  return { pets, loading, error, load }
+}
+</code></pre>
+<p>Dokładnie ta sama mechanika auto-importu działa dla <code>utils/</code> w Nuxt 3/4: zwykłe funkcje z tego folderu też są dostępne bez <code>import</code>, różnica jest wyłącznie w tym, <i>co</i> dana funkcja robi w środku (reaktywny stan Vue vs czyste obliczenie), nie w mechanizmie, który ją „podaje” komponentowi.</p>
+
+<h3>Dyrektywy (<code>v-model</code>, <code>v-if</code>...) — i czego Petwatcher nie ma</h3>
+<p>Dyrektywa to specjalny atrybut w szablonie zaczynający się od <code>v-</code>, który Vue interpretuje jako polecenie, a nie zwykły atrybut HTML — <code>v-if</code> (warunkowe renderowanie), <code>v-for</code> (pętla, rozdział 6), <code>v-model</code> (dwukierunkowe wiązanie input ↔ dana, rozdział 5). Te wbudowane dyrektywy widzisz w Petwatcherze wszędzie. Można też zdefiniować <b>własną</b> dyrektywę (np. <code>v-focus</code>, która automatycznie ustawia fokus na polu) — Petwatcher obecnie żadnej własnej nie definiuje, bo dotąd nie było takiej potrzeby; to mechanizm do użycia, gdy chcesz bezpośrednio manipulować elementem DOM w sposób nie do osiągnięcia samymi danymi/propsami.</p>
+
+<h3><code>store/</code> — Vuex, obecny, ale „uśpiony”</h3>
+<p>Folder <code>store/</code> istnieje w repo (z domyślnym <code>README.md</code> od Nuxta), ale nie zawiera żadnych modułów — Petwatcher nie używa globalnego store'u Vuex. Stan dzielony między komponentami (np. sesja użytkownika) jest zamiast tego trzymany przez <code>Vue.observable()</code> bezpośrednio w <code>utils/session.js</code> i <code>plugins/ui.js</code> — prostszy odpowiednik store'a, wystarczający przy obecnej skali aplikacji. Przy migracji do Nuxt 4 ten mechanizm naturalnie zamieni się w Pinię (Etap 3 konspektu).</p>
+
+<h3><code>api/</code> — backend nie jest „Nuxtowy”</h3>
+<p>To jedyny folder z tej listy, który nie jest konwencją Nuxt, tylko zwykłą apką Express, podpiętą przez <code>serverMiddleware</code> w <code>nuxt.config.js</code> (rozdział 2 i 9). Nuxt tu tylko „uruchamia” ten kod przy starcie serwera deweloperskiego/produkcyjnego — sam w sobie nic z niego nie generuje automatycznie.</p>
+<div class="callout">
+  <b class="label">Jak to złożyć w całość:</b> użytkownik wchodzi na <code>/pets/123</code> → Nuxt dopasowuje trasę do <code>pages/pets/_id.vue</code> → najpierw odpala <code>middleware: 'auth'</code> (sprawdza UI-sesję) → opakowuje stronę w <code>layout: 'newlayout'</code> → renderuje komponent, który wewnątrz używa auto-zaimportowanych komponentów z <code>components/</code>, funkcji z <code>utils/</code> i globalnie wstrzykniętego <code>this.$api</code> z <code>plugins/api.js</code>, żeby pobrać dane zwierzaka z prawdziwego backendu w <code>api/</code>.
+</div>
+</div>
+
+<!-- 16. NUXT 2 vs 3 vs 4 (was 13), EXPANDED -->
+<div class="page-break">
+<h2>16. Nuxt 2 vs Nuxt 3 vs Nuxt 4 — co naprawdę się zmienia</h2>
+<p>Petwatcher stoi dziś na Nuxt 2 (Vue 2.7), a plan migracji (konspekt, Etap 4) prowadzi docelowo do Nuxt 4. To nie jest jedna zmiana numerku w <code>package.json</code> — Nuxt 3 to w praktyce przepisanie frameworka od zera na Vue 3 i nowy silnik serwera, a Nuxt 4 to głównie porządki w konwencjach na tym nowym fundamencie. Warto rozumieć różnicę między tymi dwoma skokami.</p>
+<table>
+  <tr><th>Co</th><th>Nuxt 2 (dziś w Petwatcherze)</th><th>Nuxt 3 / 4 (cel migracji)</th></tr>
+  <tr><td>Silnik Vue</td><td>Vue 2.7 — Options API (<code>data()</code>, <code>methods</code>), reaktywność przez <code>Object.defineProperty</code> (rozdział 3)</td><td>Vue 3 — Composition API (<code>ref</code>, <code>reactive</code>, composable'y, rozdział 11), reaktywność przez <code>Proxy</code></td></tr>
+  <tr><td>Bundler</td><td>Webpack</td><td>Vite (domyślnie) — szybszy dev server, moduły ES na żądanie (rozdział 10)</td></tr>
+  <tr><td>Backend / API</td><td><code>serverMiddleware</code> — ręcznie podpięta apka Express (<code>api/index.js</code> w Petwatcherze)</td><td>Nitro — wbudowany silnik serwera; pliki w <code>server/api/</code> automatycznie stają się endpointami (bez ręcznego Express/routingu), łatwy deploy na serverless/edge</td></tr>
+  <tr><td>Pobieranie danych w stronie</td><td>specjalne opcje komponentu: <code>asyncData()</code>, <code>fetch()</code></td><td>composable'y: <code>useAsyncData()</code>, <code>useFetch()</code> — zwracają <code>ref</code>-y (<code>data</code>, <code>pending</code>, <code>error</code>), wywoływane bezpośrednio w <code>&lt;script setup&gt;</code></td></tr>
+  <tr><td>Globalny stan</td><td>Vuex (w Petwatcherze nieużywany — zamiast tego <code>Vue.observable()</code>, rozdział 15)</td><td>Pinia — oficjalnie zalecany store Vue 3; store'y to composable'y ze <code>storeToRefs()</code> do bezpiecznej destrukturyzacji (rozdział 11, Etap 3 konspektu)</td></tr>
+  <tr><td>Dynamiczne trasy</td><td>podkreślnik: <code>pages/pets/_id.vue</code></td><td>nawiasy kwadratowe: <code>pages/pets/[id].vue</code></td></tr>
+  <tr><td>Auto-import</td><td>tylko <code>components/</code></td><td><code>components/</code> + <code>composables/</code> + <code>utils/</code> — Nuxt sam wykrywa i importuje funkcje z tych folderów, bez jawnego <code>import</code> (rozdział 15)</td></tr>
+  <tr><td>TypeScript</td><td>opcjonalny, słabo zintegrowany</td><td>pierwszoklasowy — typowanie <code>useFetch</code>, propsów, store'ów Pinii (Etap 1 konspektu)</td></tr>
+  <tr><td>SSR domyślnie</td><td><code>ssr: false</code> ustawiane jawnie dla całej appki (rozdział 8)</td><td>SSR włączony domyślnie, ale sterowalny <i>per trasa</i> (<code>routeRules</code>) — nie trzeba wybierać jednego trybu dla całej aplikacji</td></tr>
+</table>
+<div class="callout">
+  <b class="label">Co konkretnie zmienia się między Nuxt 3 a Nuxt 4:</b> to już nie jest zmiana fundamentu (ten sam Vue 3 + Nitro), tylko porządki w konwencjach — największa to przeniesienie <code>pages/</code>, <code>components/</code>, <code>composables/</code>, <code>middleware/</code> itd. domyślnie do wspólnego folderu <code>app/</code> (np. <code>app/pages/</code> zamiast <code>pages/</code> w katalogu głównym), plus drobne zmiany domyślnego zachowania <code>useAsyncData</code> (dane stają się domyślnie płytko reaktywne, dla wydajności przy dużych odpowiedziach API). Dla Petwatchera oznacza to głównie pracę porządkową, nie kolejną przebudowę logiki — stąd w konspekcie Nuxt 4 jest jednym, końcowym etapem migracji (Etap 4), a nie osobnym dużym projektem.
+</div>
+<div class="callout why">
+  <b class="label">Dlaczego to nie jest zwykły „upgrade wersji”:</b> przejście Nuxt 2 → 3 wymaga w praktyce przepisania <i>każdego</i> komponentu z Options API na Composition API (albo trzymania się starej składni z adnotacją kompatybilności, co nie jest zalecane długoterminowo), przeniesienia całego <code>api/index.js</code> (Express) na strukturę plików <code>server/api/</code>, i zamiany każdego <code>asyncData()</code> na <code>useFetch()</code>/<code>useAsyncData()</code>. To dlatego konspekt rozkłada tę migrację na wiele tygodni i etapów, zamiast robić to jednym commitem — każdy z powyższych elementów to osobna, sensowna jednostka pracy do przećwiczenia osobno.
+</div>
+
+<h3>Mechanizmy API Nuxt 3/4, których warto się spodziewać <span class="new-tag">NOWE</span></h3>
+<p>Poza zmianami już wymienionymi w tabeli, Nuxt 3/4 wprowadza kilka własnych funkcji (composable'ów dostarczanych przez sam framework, nie przez Vue), które nie mają odpowiednika w Nuxt 2 — warto je znać <i>zanim</i> napotka się je po raz pierwszy w kodzie, żeby nie szukać ich przez pomyłkę w dokumentacji samego Vue:</p>
+<table>
+  <tr><th>Funkcja</th><th>Do czego służy</th><th>Odpowiednik/kontekst w Nuxt 2</th></tr>
+  <tr><td><code>defineNuxtPlugin()</code></td><td>Opakowuje kod pluginu w jawną, typowaną funkcję; udostępnianie globalnych rzeczy przez zwrócony obiekt <code>provide</code>, zamiast przez <code>inject()</code> jako drugi argument</td><td><code>plugins/*.js</code> z <code>export default (ctx, inject) =&gt; {...}</code>, rozdział 15</td></tr>
+  <tr><td><code>defineNuxtRouteMiddleware()</code></td><td>Definiuje middleware trasy jako composable; wewnątrz dostępne <code>useRouter()</code>/<code>useRoute()</code> zamiast obiektu kontekstu</td><td><code>middleware/*.js</code> z <code>export default ({ redirect }) =&gt; {...}</code>, rozdział 15</td></tr>
+  <tr><td><code>useState(key, init)</code></td><td>Stan dzielony między komponentami, bezpieczny dla SSR (każdy request na serwerze dostaje osobną kopię — w przeciwieństwie do zwykłego modułowego <code>let</code>, które „przeciekałoby” między użytkownikami)</td><td>Brak dobrego odpowiednika — w SPA (<code>ssr: false</code>) wystarczał zwykły <code>Vue.observable()</code>/composable, bo nie było ryzyka współdzielenia stanu między różnymi użytkownikami na serwerze</td></tr>
+  <tr><td><code>createError()</code> / <code>useError()</code></td><td>Rzucenie/odczytanie błędu, który Nuxt pokazuje na dedykowanej stronie błędu (kody HTTP, komunikat)</td><td><code>layouts/error.vue</code> renderowany ręcznie przy błędach, rozdział 15</td></tr>
+</table>
+<div class="callout warn">
+  <b class="label">Uwaga — dlaczego <code>useState()</code> jest ważne specyficznie przy SSR:</b> gdy serwer renderuje stronę dla wielu użytkowników naraz (rozdział 1 — jeden wątek, event loop), zwykła zmienna modułowa (<code>let currentUser = null</code> poza funkcją komponentu) byłaby <b>współdzielona między wszystkimi requestami</b>, bo moduł JS ładuje się raz, a request dla użytkownika A i request dla użytkownika B działają w tym samym procesie Node. <code>useState()</code> rozwiązuje to, tworząc osobną kopię stanu per-request po stronie serwera, a po stronie przeglądarki (gdzie jest tylko jeden użytkownik) zachowuje się jak zwykły, współdzielony stan. Dzisiejszy Petwatcher z <code>ssr: false</code> nie ma tego problemu, bo każdy request dostaje tylko pusty HTML — cały stan i tak żyje wyłącznie w przeglądarce jednego użytkownika.
+</div>
+</div>
+
+<!-- 17. COMPOSITION API, OSOBNO -->
+<div class="page-break">
+<h2>17. Composition API — osobno, w jednym miejscu <span class="new-tag">NOWE</span></h2>
+<p>Composition API pojawiało się już kilka razy przy okazji innych tematów: skąd się biorą <code>ref()</code>/<code>reactive()</code> (rozdział 3), jak działają <code>computed()</code>/<code>watch()</code> (rozdział 4), jak komponenty rozmawiają ze sobą przez <code>defineProps</code>/<code>defineEmits</code> (rozdział 5) i czym jest composable (rozdział 11). Ten rozdział nie powtarza tamtych wyjaśnień — zbiera resztę układanki w jedno miejsce: <b>dwa sposoby zapisu</b> (<code>setup()</code> i <code>&lt;script setup&gt;</code>), <b>cykl życia</b> w nowej formie, i <b>pełną konwersję</b> prawdziwego komponentu Petwatchera z Options API na Composition API, krok po kroku. To dokładnie materiał Etapu 2 konspektu nauki.</p>
+
+<h3>Dwa sposoby zapisu: <code>setup()</code> i <code>&lt;script setup&gt;</code></h3>
+<p><code>setup()</code> to <b>jedyna prawdziwa</b> opcja komponentu, przez którą Composition API w ogóle działa — wykonuje się raz, zanim komponent zamontuje dane do szablonu, i musi <b>zwrócić obiekt</b> z tym, co ma być widoczne w <code>&lt;template&gt;</code>:</p>
+<pre><code>&lt;script&gt;
+import { ref, computed } from 'vue'
+
+export default {
+  name: 'WeightBadge',
+  props: { kg: { type: Number, required: true } },
+  setup (props) {
+    const unit = ref('kg')
+    const label = computed(() =&gt; `${props.kg} ${unit.value}`)
+    return { unit, label }   // tylko to, co tu jest, widzi &lt;template&gt;
+  }
+}
+&lt;/script&gt;
+&lt;template&gt;
+  &lt;span&gt;{{ label }}&lt;/span&gt;
+&lt;/template&gt;
+</code></pre>
+<p><code>&lt;script setup&gt;</code> to <b>czysty cukier składniowy</b> nad dokładnie tym samym mechanizmem — kompilator Vue sam generuje ten <code>setup()</code> i to <code>return</code> w tle, więc nie piszesz ich ręcznie: wszystko, co zadeklarujesz na najwyższym poziomie bloku, jest automatycznie widoczne w szablonie.</p>
+<pre><code>&lt;script setup&gt;
+import { ref, computed } from 'vue'
+
+const props = defineProps({ kg: { type: Number, required: true } })
+const unit = ref('kg')
+const label = computed(() =&gt; `${props.kg} ${unit.value}`)
+// brak return — kompilator sam "wystawia" unit i label do szablonu
+&lt;/script&gt;
+&lt;template&gt;
+  &lt;span&gt;{{ label }}&lt;/span&gt;
+&lt;/template&gt;
+</code></pre>
+<div class="callout why">
+  <b class="label">Dlaczego to ważne — skąd ten błąd w konsoli, który już widziałeś/aś:</b> <code>defineProps</code>, <code>defineEmits</code> i <code>definePageMeta</code> to tzw. <i>compiler macro</i> — nie są prawdziwymi funkcjami JavaScriptu, tylko sygnałem dla kompilatora Vue/Nuxt, który w czasie builda <b>wycina</b> to wywołanie i zamienia je na gotowy kod (dokładnie tak, jak <code>&lt;script setup&gt;</code> wyżej zamienia się w <code>setup()</code> + <code>return</code>). Kompilator robi to najpewniej właśnie wewnątrz bloku <code>&lt;script setup&gt;</code> strony/komponentu w <code>pages/</code>. Petwatcher używa Options API (zwykły <code>&lt;script&gt;</code>, nie <code>&lt;script setup&gt;</code>) i woła <code>definePageMeta(...)</code> na poziomie modułu — to wciąż działa (Nuxt i tak wyciąga stąd konfigurację trasy przy generowaniu routingu), ale bywa, że w trybie dev po drodze uruchomi się też prawdziwa, „zaślepkowa” wersja tej funkcji, która tylko rzuca ten komunikat ostrzegawczy — stąd <code>[NUXT_E1007] definePageMeta is a compiler macro...</code> w konsoli, nieszkodliwy, ale wyjaśniony dopiero teraz, mechanizmem z tego rozdziału.
+</div>
+<table>
+  <tr><th></th><th><code>setup()</code></th><th><code>&lt;script setup&gt;</code></th></tr>
+  <tr><td>Trzeba pisać <code>return</code>?</td><td>Tak — ręcznie, tylko to, co ma trafić do szablonu</td><td>Nie — wszystko z najwyższego poziomu jest widoczne automatycznie</td></tr>
+  <tr><td>Props</td><td>parametr funkcji: <code>setup (props)</code></td><td><code>const props = defineProps({...})</code></td></tr>
+  <tr><td>Emit</td><td>drugi parametr: <code>setup (props, { emit })</code></td><td><code>const emit = defineEmits([...])</code></td></tr>
+  <tr><td>Gdzie w Petwatcherze</td><td>nigdzie — nieużywane</td><td>jedyna forma Composition API w projekcie: strony z <code>definePageMeta</code>/<code>useHead</code> (rozdział 15/16), reszta komponentów zostaje w Options API do Etapu 2</td></tr>
+</table>
+
+<h3>Cykl życia — te same momenty, nowe nazwy</h3>
+<p>Options API (<code>mounted()</code>, <code>beforeDestroy()</code> itd.) i Composition API (<code>onMounted()</code>, <code>onBeforeUnmount()</code> itd.) opisują <b>dokładnie te same momenty</b> w życiu komponentu — zmienia się tylko składnia: zamiast nazwanej metody w obiekcie komponentu, wołasz funkcję wewnątrz <code>setup()</code>/<code>&lt;script setup&gt;</code>, i możesz to zrobić wiele razy dla tego samego momentu (np. dwa niezależne composable'y, każdy z własnym <code>onMounted</code>).</p>
+<table>
+  <tr><th>Options API</th><th>Composition API</th><th>Kiedy</th></tr>
+  <tr><td><code>data()</code>, <code>created()</code></td><td>zwykły kod na początku <code>setup()</code></td><td>komponent jeszcze nie ma dostępu do DOM — dobre miejsce na inicjalizację stanu i pierwsze żądania do API</td></tr>
+  <tr><td><code>beforeMount()</code></td><td><code>onBeforeMount()</code></td><td>tuż przed pierwszym wyrenderowaniem do DOM</td></tr>
+  <tr><td><code>mounted()</code></td><td><code>onMounted()</code></td><td>DOM już istnieje — jedyny moment, w którym wolno czytać <code>this.$el</code>/template ref (rozdział 11)</td></tr>
+  <tr><td><code>beforeUpdate()</code> / <code>updated()</code></td><td><code>onBeforeUpdate()</code> / <code>onUpdated()</code></td><td>wokół re-renderu po zmianie reaktywnych danych (rozdział 3)</td></tr>
+  <tr><td><code>beforeDestroy()</code> (Vue 2) / <code>beforeUnmount()</code> (Vue 3 Options)</td><td><code>onBeforeUnmount()</code></td><td>komponent jeszcze istnieje — ostatni moment na odczyt jego stanu przed zniknięciem</td></tr>
+  <tr><td><code>destroyed()</code> (Vue 2) / <code>unmounted()</code> (Vue 3 Options)</td><td><code>onUnmounted()</code></td><td>sprzątanie: zdjęcie nasłuchów, <code>clearInterval</code>, anulowanie requestów</td></tr>
+</table>
+<div class="callout warn">
+  <b class="label">Jest jeden hak:</b> nie ma <code>onCreated()</code> — po prostu nie jest potrzebny. W Options API <code>created()</code> istniał, bo <code>data()</code>/<code>methods</code> trzeba było „zebrać” zanim cokolwiek innego mogło ich użyć. W Composition API <code>setup()</code> sam <i>jest</i> tym momentem — kod na jego początku wykonuje się dokładnie wtedy, co dawny <code>created()</code>, bez żadnego dodatkowego hooka.
+</div>
+
+<h3>Konwersja prawdziwego komponentu Petwatchera, krok po kroku</h3>
+<p>Najlepiej to zobaczyć na małym, realnym przykładzie z projektu: <code>PetPhoto.vue</code> (zdjęcie zwierzaka albo ikona gatunku w jego kolorze, gdy zdjęcia brak) — props, jeden <code>computed</code>, dwie metody pomocnicze, nic więcej. Dzisiejsza wersja, Options API:</p>
+<pre><code>&lt;script&gt;
+import { speciesIcon } from '~/utils/species'
+
+export default {
+  name: 'PetPhoto',
+  props: {
+    src: { type: String, default: '' },
+    kind: { type: String, default: '' },
+    color: { type: String, default: '#00897B' },
+    iconSize: { type: Number, default: 56 }
+  },
+  computed: {
+    tint () {
+      const hex = /^#[0-9a-f]{6}$/i.test(this.color)
+      return hex ? `${this.color}22` : 'rgba(128, 128, 128, 0.15)'
+    }
+  },
+  methods: {
+    speciesIcon,
+    px: v =&gt; (v === undefined ? undefined : /^\d+$/.test(String(v)) ? `${v}px` : v)
+  }
+}
+&lt;/script&gt;
+</code></pre>
+<p>Ta sama logika, <code>&lt;script setup&gt;</code>:</p>
+<pre><code>&lt;script setup&gt;
+import { computed } from 'vue'
+import { speciesIcon } from '~/utils/species'
+
+const props = defineProps({
+  src: { type: String, default: '' },
+  kind: { type: String, default: '' },
+  color: { type: String, default: '#00897B' },
+  iconSize: { type: Number, default: 56 }
+})
+
+// computed() zamiast obiektu computed: { tint () {...} } — ta sama leniwa,
+// cache'owana wartość (rozdział 4), tylko jako osobna zmienna, nie pole "this"
+const tint = computed(() =&gt; {
+  const hex = /^#[0-9a-f]{6}$/i.test(props.color)
+  return hex ? `${props.color}22` : 'rgba(128, 128, 128, 0.15)'
+})
+
+// zwykłe funkcje pomocnicze - bez zmian, nie potrzebują "this"
+function px (v) {
+  if (v === undefined) return undefined
+  return /^\d+$/.test(String(v)) ? `${v}px` : v
+}
+&lt;/script&gt;
+</code></pre>
+<p>Co się konkretnie zmieniło, punkt po punkcie:</p>
+<ol>
+  <li><code>props: {...}</code> (obiekt opcji) → <code>defineProps({...})</code> (ten sam kształt danych, inne wywołanie — rozdział 5), zwraca obiekt propsów do zmiennej <code>props</code>;</li>
+  <li><code>this.color</code> → <code>props.color</code> — nie ma już <code>this</code> w Composition API, każdy dostęp jest przez jawnie nazwaną zmienną;</li>
+  <li><code>computed: { tint () {...} }</code> → <code>const tint = computed(() =&gt; ...)</code> — w szablonie dalej piszesz <code>{{ tint }}</code> bez zmian (Vue odpakowuje <code>ref</code>/<code>computed</code> w template, rozdział 11), ale w kodzie JS trzeba by użyć <code>tint.value</code>, gdyby było to potrzebne poza szablonem;</li>
+  <li><code>methods: { speciesIcon, px }</code> → zwykłe <code>const</code>/<code>function</code> na najwyższym poziomie — composable'owa część Composition API (rozdział 11) do funkcji bez stanu w ogóle nie jest potrzebna, to po prostu zwykły JavaScript.</li>
+</ol>
+
+<h3>Drugi przykład: cykl życia i sprzątanie po komponencie</h3>
+<p><code>WeightChart.vue</code> (wykres wagi na stronie zwierzaka) mierzy swoją szerokość po zamontowaniu i nasłuchuje zmiany rozmiaru okna, żeby przerysować wykres — klasyczny wzorzec „zarejestruj nasłuch w <code>mounted</code>, zdejmij w <code>beforeUnmount</code>”, bez czego nasłuch zostałby zarejestrowany na zawsze, nawet po zniknięciu komponentu ze strony (wyciek pamięci):</p>
+<pre><code>&lt;!-- Options API (dzisiejszy kod) --&gt;
+&lt;script&gt;
+export default {
+  mounted () {
+    this.measure()
+    window.addEventListener('resize', this.measure)
+  },
+  beforeUnmount () {
+    window.removeEventListener('resize', this.measure)
+  },
+  methods: {
+    measure () {
+      const width = this.$el.clientWidth
+      if (width) this.width = Math.max(width, 260)
+    }
+  }
+}
+&lt;/script&gt;
+
+&lt;!-- Composition API --&gt;
+&lt;script setup&gt;
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+
+const width = ref(0)
+const el = ref(null)   // template ref - potrzebny zamiast this.$el (rozdział 11)
+
+function measure () {
+  const w = el.value?.clientWidth
+  if (w) width.value = Math.max(w, 260)
+}
+
+onMounted(() =&gt; {
+  measure()
+  window.addEventListener('resize', measure)
+})
+onBeforeUnmount(() =&gt; {
+  window.removeEventListener('resize', measure)
+})
+&lt;/script&gt;
+&lt;template&gt;
+  &lt;div ref="el"&gt;&lt;!-- ... --&gt;&lt;/div&gt;
+&lt;/template&gt;
+</code></pre>
+<div class="callout">
+  <b class="label">Jedna rzecz zmienia się nie z wyboru, a z konieczności:</b> Options API ma zawsze gotowe <code>this.$el</code> (korzeń komponentu w DOM) bez żadnej deklaracji. W Composition API nie ma <code>this</code>, więc ten sam dostęp wymaga jawnego template refa (<code>const el = ref(null)</code> + <code>&lt;div ref="el"&gt;</code>) — mechanizm dokładnie opisany w rozdziale 11 (tabela „ref() a template ref”), tylko tu zastosowany praktycznie, nie na przykładzie z inputem.
+</div>
+
+<h3>Pułapka, której jeszcze nie było: utrata reaktywności przy destrukturyzacji propsów</h3>
+<p>Rozdział 11 pokazał tę samą pułapkę dla <code>reactive()</code> i store'ów Pinii (stąd <code>storeToRefs()</code>). Propsy mają dokładnie ten sam problem — <code>defineProps()</code> zwraca obiekt reaktywny, więc:</p>
+<pre><code>const props = defineProps(['kg'])
+
+const { kg } = props
+// ❌ kg to teraz zwykła, "odpięta" liczba - nie zareaguje na zmianę propsa
+
+import { toRef } from 'vue'
+const kg = toRef(props, 'kg')   // ✅ osobny ref, wciąż połączony z props.kg
+</code></pre>
+<p>Praktyczna rada: jeśli nie musisz destrukturyzować, po prostu zostaw <code>props.kg</code> wszędzie, tak jak w przykładzie z <code>PetPhoto</code> wyżej — to najprostszy sposób, żeby nigdy nie wpaść w tę pułapkę.</p>
+
+<h3>Options API vs Composition API — ściąga</h3>
+<table>
+  <tr><th>Co</th><th>Options API (dziś w Petwatcherze)</th><th>Composition API (Etap 2 konspektu)</th></tr>
+  <tr><td>Stan komponentu</td><td><code>data() { return { x: 1 } }</code>, dostęp przez <code>this.x</code></td><td><code>const x = ref(1)</code>, dostęp przez <code>x.value</code> (poza template)</td></tr>
+  <tr><td>Wartość wyliczona</td><td><code>computed: { y () {...} }</code></td><td><code>const y = computed(() =&gt; ...)</code></td></tr>
+  <tr><td>Reakcja na zmianę</td><td><code>watch: { x (nowe, stare) {...} }</code></td><td><code>watch(x, (nowe, stare) =&gt; {...})</code></td></tr>
+  <tr><td>Metody</td><td><code>methods: { f () {...} }</code>, <code>this</code> wskazuje na komponent</td><td>zwykłe funkcje/<code>const</code>, bez <code>this</code></td></tr>
+  <tr><td>Props</td><td><code>props: {...}</code>, dostęp przez <code>this.prop</code></td><td><code>defineProps({...})</code>, dostęp przez <code>props.prop</code></td></tr>
+  <tr><td>Emit</td><td><code>this.$emit('x', dane)</code></td><td><code>const emit = defineEmits([...]); emit('x', dane)</code></td></tr>
+  <tr><td>Cykl życia</td><td><code>mounted()</code>, <code>beforeUnmount()</code> itd. (tabela wyżej)</td><td><code>onMounted()</code>, <code>onBeforeUnmount()</code> itd.</td></tr>
+  <tr><td>Reużywalna logika</td><td>mixiny (niezalecane — konflikty nazw) albo skopiuj-wklej</td><td>composable'y (rozdział 11) — jawny import, brak konfliktów</td></tr>
+  <tr><td>Grupowanie kodu</td><td>wg <i>rodzaju</i> opcji (wszystkie <code>data</code> razem, wszystkie <code>methods</code> razem)</td><td>wg <i>funkcji/cechy</i> — kod jednej funkcjonalności może stać obok siebie</td></tr>
+</table>
+<div class="callout">
+  <b class="label">Dlaczego Petwatcher na razie zostaje w Options API:</b> migracja do Nuxt 4 (rozdział 16) celowo <b>nie</b> przepisuje komponentów na Composition API przy okazji — to osobna jednostka pracy, zaplanowana jako Etap 2 konspektu nauki, do zrobienia świadomie, plik po pliku, już po zakończonej migracji technicznej. Dwa przykłady wyżej (<code>PetPhoto</code>, <code>WeightChart</code>) pokazują dokładnie, jak będzie wyglądał każdy z tych kroków.
+</div>
+</div>
+
+</body>
+</html>
