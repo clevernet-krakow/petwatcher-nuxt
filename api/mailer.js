@@ -1,35 +1,44 @@
-const nodemailer = require('nodemailer')
+const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email'
 
-let transporter = null
-
-// Lazily built once: throws at send time (not at require time) when SMTP env vars are missing,
-// so the app still boots fine without mail configured (e.g. local dev without a .env entry).
-function getTransporter () {
-  if (transporter) {
-    return transporter
-  }
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
-    throw new Error('SMTP_HOST / SMTP_USER / SMTP_PASS are not set')
-  }
-  transporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT) || 587,
-    secure: Number(SMTP_PORT) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-    // Fail fast instead of hanging the whole request if the SMTP host is
-    // unreachable from the current network (seen on Render's free plan).
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 10000
-  })
-  return transporter
-}
-
+// Brevo's HTTP API (port 443) instead of SMTP: Render's free web services block all
+// outbound traffic to SMTP ports (25/465/587), so SMTP can never work there, regardless
+// of how correctly SMTP_HOST/PORT/USER/PASS are set - see
+// https://render.com/articles/can-i-send-email-over-smtp-from-render
 async function sendMail ({ to, subject, html, text, replyTo }) {
-  const address = process.env.MAIL_FROM || process.env.SMTP_USER
-  const name = process.env.MAIL_FROM_NAME || 'Petwatcher'
-  await getTransporter().sendMail({ from: `${name} <${address}>`, to, subject, html, text, replyTo })
+  const { BREVO_API_KEY, MAIL_FROM, MAIL_FROM_NAME } = process.env
+  if (!BREVO_API_KEY || !MAIL_FROM) {
+    throw new Error('BREVO_API_KEY / MAIL_FROM are not set')
+  }
+
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 10000)
+  let res
+  try {
+    res = await fetch(BREVO_API_URL, {
+      method: 'POST',
+      headers: {
+        'api-key': BREVO_API_KEY,
+        'content-type': 'application/json',
+        accept: 'application/json'
+      },
+      body: JSON.stringify({
+        sender: { email: MAIL_FROM, name: MAIL_FROM_NAME || 'Petwatcher' },
+        to: [{ email: to }],
+        ...(replyTo ? { replyTo: { email: replyTo } } : {}),
+        subject,
+        htmlContent: html,
+        textContent: text
+      }),
+      signal: controller.signal
+    })
+  } finally {
+    clearTimeout(timeout)
+  }
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => '')
+    throw new Error(`Brevo API error ${res.status}: ${body}`)
+  }
 }
 
 module.exports = { sendMail }

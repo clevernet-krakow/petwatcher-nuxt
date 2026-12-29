@@ -9,15 +9,11 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22.24.0
-      # transactional e-mail (password reset, welcome mail) - api/mailer.js over Brevo SMTP;
+      # transactional e-mail (password reset, welcome mail, contact form) -
+      # api/mailer.js over Brevo's HTTP API (SMTP is blocked outbound on Render's
+      # free plan, see https://render.com/articles/can-i-send-email-over-smtp-from-render) -
       # without these the app still runs fine, sending just fails and is logged (not fatal)
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        sync: false
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASS
+      - key: BREVO_API_KEY
         sync: false
       - key: MAIL_FROM
         sync: false
