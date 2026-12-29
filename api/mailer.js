@@ -16,7 +16,12 @@ function getTransporter () {
     host: SMTP_HOST,
     port: Number(SMTP_PORT) || 587,
     secure: Number(SMTP_PORT) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS }
+    auth: { user: SMTP_USER, pass: SMTP_PASS },
+    // Fail fast instead of hanging the whole request if the SMTP host is
+    // unreachable from the current network (seen on Render's free plan).
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 10000
   })
   return transporter
 }
