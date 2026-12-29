@@ -6,7 +6,6 @@
     "node": "22.x"
   },
   "scripts": {
-    "postinstall": "nuxt prepare",
     "dev": "nuxt dev",
     "dev:local": "node scripts/dev-fake-db.js --db-dir .data/mongo",
     "dev:local:lan": "node scripts/dev-fake-db.js --db-dir .data/mongo --hostname 0.0.0.0",

@@ -3,7 +3,7 @@ services:
     name: petwatcher-nuxt
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: node .output/server/index.mjs
     healthCheckPath: /api/health
     envVars:
