@@ -45,17 +45,22 @@ router.post('/', asyncHandler(async (req, res) => {
 
   // user.login/user.email are safe as-is (login is restricted to LOGIN_PATTERN at
   // registration, e-mail to EMAIL_PATTERN) - only the free-text message needs escaping
-  await sendMail({
-    to: CONTACT_TO,
-    replyTo: user.email || undefined,
-    subject: `Petwatcher - wiadomość od ${user.login}`,
-    html: await renderEmail('contact-message', {
-      login: user.login,
-      email: user.email || '(brak adresu w koncie)',
-      message: escapeHtml(trimmed).replace(/\n/g, '<br />')
-    }),
-    text: `Od: ${user.login} (${user.email || 'brak adresu w koncie'})\n\n${trimmed}`
-  })
+  try {
+    await sendMail({
+      to: CONTACT_TO,
+      replyTo: user.email || undefined,
+      subject: `Petwatcher - wiadomość od ${user.login}`,
+      html: await renderEmail('contact-message', {
+        login: user.login,
+        email: user.email || '(brak adresu w koncie)',
+        message: escapeHtml(trimmed).replace(/\n/g, '<br />')
+      }),
+      text: `Od: ${user.login} (${user.email || 'brak adresu w koncie'})\n\n${trimmed}`
+    })
+  } catch (e) {
+    console.error('contact: failed to send e-mail', e)
+    return res.status(502).json({ error: 'Nie udało się wysłać wiadomości - spróbuj ponownie później' })
+  }
 
   res.json({ ok: true })
 }))
