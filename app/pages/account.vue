@@ -23,7 +23,7 @@
           <v-card-text>
             <v-form ref="emailForm" @submit.prevent="saveEmail">
               <v-text-field
-                :value="user.login"
+                :model-value="user.login"
                 :prepend-icon="$icons.mdiAccount"
                 label="Login"
                 hint="Loginu nie można zmienić"

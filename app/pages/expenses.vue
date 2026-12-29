@@ -37,11 +37,11 @@
     <v-row>
       <v-col cols="12" md="5">
         <v-card class="mb-6">
-          <v-card-title class="justify-space-between">
+          <v-card-title class="d-flex align-center justify-space-between">
             <v-btn icon title="Poprzedni miesiąc" @click="month = shiftMonth(month, -1)">
               <v-icon>{{ $icons.mdiChevronLeft }}</v-icon>
             </v-btn>
-            <span class="text-capitalize">{{ monthLabel(month) }}</span>
+            <span class="text-capitalize month-label">{{ monthLabel(month) }}</span>
             <v-btn icon title="Następny miesiąc" :disabled="month >= thisMonth" @click="month = shiftMonth(month, 1)">
               <v-icon>{{ $icons.mdiChevronRight }}</v-icon>
             </v-btn>
@@ -470,6 +470,16 @@ export default {
   width: 100%;
   margin-top: 10px;
   margin-bottom: 10px;
+}
+
+/* v-card-title's own white-space: nowrap/overflow: hidden is meant for a single text title -
+   here it holds two buttons too, so the label needs its own shrink + ellipsis or it overlaps them */
+.month-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
 }
 
 @media (min-width: 600px) {
