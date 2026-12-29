@@ -64,6 +64,9 @@ app.use('/tracking', tracking)
 const account = require('./routes/account')
 app.use('/account', account)
 
+const contact = require('./routes/contact')
+app.use('/contact', contact)
+
 // Unknown /api/* route - JSON 404 instead of falling through to the Nuxt app page
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' })

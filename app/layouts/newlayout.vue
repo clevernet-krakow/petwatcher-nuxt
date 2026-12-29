@@ -1,6 +1,6 @@
 <template>
   <v-app>
-    <v-app-bar color="primary" theme="dark" elevation="2">
+    <v-app-bar color="primary" theme="dark" elevation="2" class="px-3">
       <NuxtLink to="/main" class="app-title d-flex align-center">
         <v-avatar color="white" size="34" class="mr-2">
           <v-icon color="primary" size="22">
@@ -12,7 +12,7 @@
       <v-spacer />
       <!-- on phones these live in the bottom navigation -->
       <template v-if="wide">
-        <v-btn v-for="item in nav.slice(1, 4)" :key="item.to" variant="text" :to="item.to" :prepend-icon="item.icon" class="px-3">
+        <v-btn v-for="item in nav.slice(1, -1)" :key="item.to" variant="text" :to="item.to" :prepend-icon="item.icon" class="px-3">
           {{ item.text }}
         </v-btn>
       </template>
@@ -46,7 +46,7 @@
     </v-main>
 
     <v-bottom-navigation v-if="!wide" grow color="primary">
-      <v-btn v-for="item in nav" :key="item.to" :to="item.to">
+      <v-btn v-for="item in bottomNav" :key="item.to" :to="item.to">
         <span>{{ item.text }}</span>
         <v-icon>{{ item.icon }}</v-icon>
       </v-btn>
@@ -76,10 +76,16 @@ export default {
       return [
         { to: '/main', text: 'Pulpit', icon: this.$icons.mdiHome },
         { to: '/map', text: 'Mapa', icon: this.$icons.mdiMapMarker },
+        { to: '/contact', text: 'Napisz', icon: this.$icons.mdiEmail },
         { to: '/expenses', text: 'Wydatki', icon: this.$icons.mdiCash },
         { to: '/contacts', text: 'Kontakty', icon: this.$icons.mdiPhone },
         { to: '/account', text: 'Konto', icon: this.$icons.mdiAccountCog }
       ]
+    },
+    // on phones, "Konto" is left out - it's already reachable through the avatar menu above,
+    // which is visible at every width, so the bottom bar doesn't need a 6th, redundant button
+    bottomNav () {
+      return this.nav.filter(item => item.to !== '/account')
     }
   },
   // refresh login/avatar from the server (e.g. sessions from before avatars existed)

@@ -86,5 +86,8 @@ export default $fetch => ({
     create: event => $fetch('/api/events', { method: 'POST', body: { event } }),
     update: (id, event) => $fetch(`/api/events/${id}`, { method: 'POST', body: { event } }),
     remove: id => $fetch(`/api/events/${id}`, { method: 'DELETE' })
+  },
+  contact: {
+    send: message => $fetch('/api/contact', { method: 'POST', body: { message } })
   }
 })
