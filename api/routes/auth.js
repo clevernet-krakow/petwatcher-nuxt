@@ -8,6 +8,7 @@ const {
 } = require('../users')
 const { asyncHandler, pickStrings } = require('../utils')
 const { sendMail } = require('../mailer')
+const { render: renderEmail } = require('../email-templates')
 const router = express.Router()
 
 const loadUsersCollection = () => getCollection('users')
@@ -52,7 +53,7 @@ router.post('/register', asyncHandler(async (req, res) => {
       await sendMail({
         to: user.email,
         subject: 'Witaj w Petwatcher!',
-        html: `<p>Cześć ${user.login},</p><p>Twoje konto w Petwatcher zostało utworzone. Miłego korzystania!</p>`,
+        html: await renderEmail('welcome', { login: user.login }),
         text: `Cześć ${user.login}, Twoje konto w Petwatcher zostało utworzone.`
       })
     } catch (e) {
@@ -109,7 +110,7 @@ router.post('/forgot-password', asyncHandler(async (req, res) => {
     await sendMail({
       to: user.email,
       subject: 'Petwatcher - reset hasła',
-      html: `<p>Cześć ${user.login},</p><p>Kliknij w link, aby ustawić nowe hasło (ważny 1 godzinę):</p><p><a href="${link}">${link}</a></p><p>Jeśli to nie Ty, zignoruj tę wiadomość.</p>`,
+      html: await renderEmail('reset-password', { login: user.login, link }),
       text: `Reset hasła: ${link} (link ważny 1 godzinę)`
     })
   } catch (e) {

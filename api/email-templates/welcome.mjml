@@ -1,0 +1,33 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-all font-family="Helvetica, Arial, sans-serif" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f4f4f4">
+    <mj-section background-color="#00897b" padding="24px">
+      <mj-column>
+        <mj-text align="center" color="#ffffff" font-size="22px" font-weight="700">
+          🐾 Petwatcher
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#ffffff" padding="24px">
+      <mj-column>
+        <mj-text font-size="16px" color="#333333">
+          Cześć {{login}},
+        </mj-text>
+        <mj-text font-size="16px" color="#333333">
+          Twoje konto w Petwatcher zostało utworzone. Miłego korzystania!
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#f4f4f4" padding="12px">
+      <mj-column>
+        <mj-text align="center" font-size="12px" color="#999999">
+          Petwatcher — monitoring Twoich zwierzaków
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

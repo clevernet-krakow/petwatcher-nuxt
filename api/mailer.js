@@ -21,10 +21,10 @@ function getTransporter () {
   return transporter
 }
 
-async function sendMail ({ to, subject, html, text }) {
+async function sendMail ({ to, subject, html, text, replyTo }) {
   const address = process.env.MAIL_FROM || process.env.SMTP_USER
   const name = process.env.MAIL_FROM_NAME || 'Petwatcher'
-  await getTransporter().sendMail({ from: `${name} <${address}>`, to, subject, html, text })
+  await getTransporter().sendMail({ from: `${name} <${address}>`, to, subject, html, text, replyTo })
 }
 
 module.exports = { sendMail }
